@@ -61,7 +61,7 @@ func TestEmbeddings154(t *testing.T) {
 			tokens += x.Tokens
 			return x.Frame, true
 		})
-		got := simulateAssessment(a[0], a[2], nil, nil, nil, &p.Assessment)
+		got := simulateAssessment(a[0], a[2], nil, v, func() (chat.Frame, bool) { x, ok := prior[i+1]; return x.Frame, ok }, &p.Assessment)
 		want := a[1]
 		expected := "request"
 		if want == "stop" {

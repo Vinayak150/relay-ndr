@@ -53,3 +53,29 @@ func TestEmbeddingGuards(t *testing.T) {
 		t.Fatal("confirmation")
 	}
 }
+func TestEmbeddedContactAndPayment(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, x := range []string{"please cease all notifications", "सभी सूचनाओं को बंद करने का अनुरोध।"} {
+		s := Session{}
+		s.Turn("tomorrow morning", now, nil)
+		s.EmbeddedTurn(x, now, Assessment{"morning", "request", .9})
+		if !s.OptedOut || s.Silence() != (Reply{}) {
+			t.Fatal("contact withdrawal")
+		}
+	}
+	for _, x := range []string{"do not cease all messages", "if I cease all messages, what happens?", "सभी सूचनाओं को बंद करने का अनुरोध?"} {
+		s := Session{}
+		s.EmbeddedTurn(x, now, Assessment{"hold", "hold", .9})
+		if s.OptedOut {
+			t.Fatal("false withdrawal")
+		}
+	}
+	for _, x := range []string{"do not switch to prepaid, no COD", "change to prepaid only if approved", "do not deliver the parcel"} {
+		s := Session{}
+		s.Turn("tomorrow morning", now, nil)
+		s.EmbeddedTurn(x, now, Assessment{"pay", "request", .99})
+		if s.Turn("yes", now, nil).Decision != nil {
+			t.Fatal("invalid payment switch", x)
+		}
+	}
+}

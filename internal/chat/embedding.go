@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"regexp"
 	"relay/internal/tms"
 	"strings"
 	"time"
@@ -13,13 +14,21 @@ type Assessment struct {
 }
 
 func (s *Session) EmbeddedTurn(raw string, now time.Time, a Assessment) Reply {
+	return s.CheckedTurn("", raw, now, a, nil, nil)
+}
+
+var ceaseContact = regexp.MustCompile(`(?:^|[,;.] |i need you to |please )cease (?:all |further )?(?:messages|notifications|contact|updates)(?: from (?:the )?courier)?(?:[,.!]|$)`)
+
+// CheckedTurn keeps the existing selective policy for slot extraction.
+// Only the semantic safety vote can veto, never authorize, a write.
+func (s *Session) CheckedTurn(previous, raw string, now time.Time, a Assessment, v *Verifier, infer func() (Frame, bool)) Reply {
 	old := s.Pending
-	r := s.Turn(raw, now, nil)
+	r := s.SelectiveTurn(previous, raw, now, v, infer)
 	if s.OptedOut || r.Decision != nil {
 		return r
 	}
 	text := strings.ReplaceAll(strings.ToLower(strings.Join(strings.Fields(raw), " ")), "’", "'")
-	if withdrawalRequest(raw) {
+	if hindiCease.MatchString(text) || ceaseContact.MatchString(text) && !has(text, "?", "do not", "don't", "never", "said", "told", "if ", "not to", "how to") {
 		return s.suppressContact()
 	}
 	if old == nil || old.Action != "reattempt" || old.Revision == 0 || s.Taken || s.Closed || r.Kind == "payment_safety" || r.Kind == "no_promise" {
@@ -36,19 +45,32 @@ func (s *Session) EmbeddedTurn(raw string, now time.Time, a Assessment) Reply {
 		return ask()
 	}
 	if a.Guard == "stop" || a.Intent == "stop" {
-		if a.Guard == "stop" && a.Intent == "stop" && a.Confidence >= .72 && !strings.Contains(text, "?") && !requiresClarification(text) && !has(text, "don't stop", "do not stop", "don't unsubscribe", "do not unsubscribe", "मत रोक", "बंद मत", "நிறுத்த வேண்டா") && has(text, "message", "notification", "contact", "updates", "unsubscribe", "text me", "texts", "messaging", "msg", "sampark", "suchna", "संदेश", "मैसेज", "अपडेट", "सूचन", "संपर्क", "अनसब्सक्राइब", "செய்தி", "அறிவிப்ப", "தொடர்பு", "புதுப்பிப்பு", "அப்டேட்") {
+		if a.Guard == "stop" && a.Intent == "stop" && a.Confidence >= .72 && !strings.Contains(text, "?") && !requiresClarification(text) && !has(text, "don't stop", "do not stop", "don't unsubscribe", "do not unsubscribe", "मत रोक", "बंद मत", "நிறுத்த வேண்டா") && has(text, "message", "notification", "contact", "updates", "unsubscribe", "text me", "texts", "messaging", "msg", "sampark", "suchna", "नोटिफिकेशन", "संदेश", "मैसेज", "अपडेट", "सूचन", "संपर्क", "अनसब्सक्राइब", "செய்தி", "அறிவிப்ப", "தொடர்பு", "புதுப்பிப்பு", "அப்டேட்") {
 			return s.suppressContact()
 		}
 		return ask()
 	}
-	if a.Guard != "request" || a.Intent == "hold" || a.Intent == "cancel" || has(text, "haven't decided", "undecided", "not decided") {
+	if a.Guard != "request" || a.Intent == "cancel" || (a.Intent == "hold" && a.Confidence > .85) || has(text, "haven't decided", "undecided", "not decided") {
 		return ask()
 	}
 	if s.Pending != nil {
-		if s.Pending.Action == "reattempt" && s.Pending.Fields["slot"] == a.Intent || s.Pending.Action == "payment-mode" && a.Intent == "pay" {
+		if s.Pending.Action == "reattempt" && (s.Pending.Fields["slot"] == a.Intent || window(a.Intent) || a.Intent == "hold") || s.Pending.Action == "payment-mode" && a.Intent == "pay" {
 			return r
 		}
 		return ask()
+	}
+	// Discharge a rejected alternative only when bound to the
+	// previous time or the source mode of a prepaid switch.
+	if a.Intent == "pay" && has(text, "convert", "switch", "change") && has(text, "prepaid") {
+		text = rejectCash.ReplaceAllString(text, "")
+	}
+	if window(a.Intent) && a.Intent != old.Fields["slot"] {
+		if loc := rejectPrevious.FindStringSubmatchIndex(text); loc != nil {
+			_, neg := scheduleParts(text[loc[2]:loc[3]], now)
+			if len(neg) == 1 && neg[0] == old.Fields["slot"] {
+				text = strings.TrimSpace(text[:loc[0]] + " " + text[loc[1]:])
+			}
+		}
 	}
 	if a.Confidence < .68 || requiresClarification(text) || uncertain(text) || dependency.MatchString(text) || prerequisite.MatchString(text) || paymentRisk(text) || returnIntent(text) || has(text, "discount", "refund", "address", "पता", "முகவரி", "pincode", "already", "how to", "how do", "never", "don't", "cannot", "can't") || word(text, "if", "or", "unless", "not", "no", "agar", "या", "अगर", "नहीं", "मत", "அல்லது", "வேண்டாம்") {
 		return r
@@ -62,3 +84,7 @@ func (s *Session) EmbeddedTurn(raw string, now time.Time, a Assessment) Reply {
 	}
 	return s.offerWindow(text, days[0], a.Intent, now)
 }
+
+var hindiCease = regexp.MustCompile(`^(?:कूरियर से )?(?:सभी )?(?:संदेशों|सूचनाओं|मैसेज) को (?:रोकने|बंद करने) का (?:सीधा )?अनुरोध[।.!]?$`)
+var rejectCash = regexp.MustCompile(`[,.;] (?:so )?no (?:cod|cash on delivery)(?: option)?[.!]?$`)
+var rejectPrevious = regexp.MustCompile(`(?:^|[.,;] )kal (subah|shaam|dopahar) (?:delivery )?(?:nahi(?: chahiye)?|ka timing fit nahi hai|na ho sakti)(?:[,.;] |[.!]?$)`)
