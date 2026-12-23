@@ -72,3 +72,11 @@ var words = map[string][4]string{
 	"clarify":        {"Please tell me exactly what you want changed.", "Kya badalna hai, bataiye.", "कृपया बताएँ क्या बदलना है।", "எதை மாற்ற வேண்டும் என்று சொல்லுங்கள்."},
 	"remind":         {"Do you still need help with delivery?", "Delivery mein abhi bhi madad chahiye?", "डिलीवरी में अभी भी मदद चाहिए?", "டெலிவரிக்கு இன்னும் உதவி வேண்டுமா?"},
 }
+
+// CarrierReply describes the requested change, never the delivery outcome.
+func (s Session) CarrierReply(applied bool) string {
+	if applied {
+		return s.choose("The carrier recorded your change.", "Courier ne aapka change record kar liya.", "कूरियर ने आपका बदलाव दर्ज कर लिया है।", "கூரியர் உங்கள் மாற்றத்தைப் பதிவு செய்துள்ளது.")
+	}
+	return s.choose("I couldn't verify the change. Please check with support.", "Change verify nahi hua. Support se check karein.", "बदलाव की पुष्टि नहीं हुई। कृपया सहायता टीम से संपर्क करें।", "மாற்றத்தை உறுதிப்படுத்த முடியவில்லை. உதவிக் குழுவை அணுகவும்.")
+}

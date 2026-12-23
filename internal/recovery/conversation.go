@@ -17,6 +17,7 @@ var ErrStale = errors.New("conversation advanced; refresh before replying")
 type Case struct{ Tenant, NDR, AWB string }
 type Opening struct{ Language, Reason, City string }
 type TurnResult struct {
+	Language  string
 	Version   int64
 	Reply     chat.Reply
 	Operation string
@@ -122,5 +123,5 @@ func (r Runner) saveTurn(ctx context.Context, c Case, event string, v int64, s c
 	if err = tx.Commit(ctx); err != nil {
 		return TurnResult{}, err
 	}
-	return TurnResult{Version: v + 1, Reply: reply, Operation: id}, nil
+	return TurnResult{Version: v + 1, Language: s.Language, Reply: reply, Operation: id}, nil
 }

@@ -47,3 +47,10 @@ CREATE TABLE IF NOT EXISTS relay_turns (
  PRIMARY KEY(tenant,ndr,event_id),
  FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
 );
+
+CREATE TABLE IF NOT EXISTS relay_checks (
+ seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ operation uuid NOT NULL REFERENCES relay_operations(id),
+ outcome text NOT NULL CHECK(outcome IN ('unknown','applied','conflict')),
+ checked_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
