@@ -1,0 +1,74 @@
+package chat
+
+import (
+	"fmt"
+	"strings"
+	"unicode"
+)
+
+func (s *Session) detect(t string) {
+	for _, c := range t {
+		if unicode.Is(unicode.Devanagari, c) {
+			s.Language = "hi"
+			return
+		}
+		if unicode.Is(unicode.Tamil, c) {
+			s.Language = "ta"
+			return
+		}
+	}
+	if word(t, "kal", "parso", "chahiye", "haan", "nahi", "galat", "hai", "karo", "bhej", "subah", "shaam") {
+		s.Language = "hinglish"
+	} else if word(t, "tomorrow", "please", "want", "would", "correct", "instead", "deliver", "evening", "morning") {
+		s.Language = "en"
+	}
+}
+func (s *Session) choose(a, b, c, d string) string {
+	switch s.Language {
+	case "hi":
+		return c
+	case "ta":
+		return d
+	case "hinglish":
+		return b
+	}
+	return a
+}
+func (s *Session) say(k string) Reply {
+	v := words[k]
+	return Reply{Kind: k, Text: s.choose(v[0], v[1], v[2], v[3])}
+}
+func (s *Session) confirmation() Reply {
+	p := s.Pending
+	f := p.Fields
+	r := s.say(p.Action)
+	switch p.Action {
+	case "reattempt":
+		r.Text = fmt.Sprintf(r.Text, f["date"], s.say(f["slot"]).Text)
+	case "address":
+		r.Text = fmt.Sprintf(s.say("confirm_address").Text, strings.Join([]string{f["line1"], f["landmark"], f["city"], f["pincode"]}, ", "))
+	}
+	r.Kind = "confirm"
+	return r
+}
+
+var words = map[string][4]string{
+	"missed":          {"We missed you. When can we try delivery again?", "Delivery miss ho gayi. Kab dobara aayein?", "डिलीवरी नहीं हो पाई। दोबारा कब आएँ?", "டெலிவரி செய்ய முடியவில்லை. மீண்டும் எப்போது வரலாம்?"},
+	"refused":         {"Do you still want the parcel or should we return it?", "Parcel chahiye ya wapas bhejein?", "पार्सल चाहिए या वापस भेजें?", "பார்சல் வேண்டுமா அல்லது திருப்பி அனுப்பலாமா?"},
+	"cash":            {"Would you like a prepaid link or another delivery slot?", "Online pay karna hai ya doosra slot chahiye?", "ऑनलाइन भुगतान करना है या दूसरा समय चाहिए?", "ஆன்லைனில் பணம் செலுத்த வேண்டுமா அல்லது வேறு நேரம் வேண்டுமா?"},
+	"slot":            {"Choose today or the next three days, except Sunday. Morning, afternoon or evening?", "Aaj se agle 3 din tak Sunday chhodkar din aur time batayein: subah, dopahar ya shaam.", "आज से अगले तीन दिनों में रविवार छोड़कर दिन और समय बताएँ। सुबह, दोपहर या शाम?", "இன்று முதல் அடுத்த மூன்று நாட்களில் ஞாயிறு தவிர நாள் மற்றும் நேரம் சொல்லுங்கள். காலை, மதியம் அல்லது மாலை?"},
+	"address":         {"Please send your house number, street, landmark and PIN.", "House number, area, landmark aur PIN bhejiye.", "घर नंबर, गली, पास की पहचान और पिनकोड भेजें।", "வீட்டு எண், தெரு, அடையாளம் மற்றும் அஞ்சல் குறியீட்டை அனுப்புங்கள்."},
+	"pin":             {"Please check the six-digit delivery PIN.", "6 digit PIN check karke bhejiye.", "छह अंकों का पिनकोड जाँचकर भेजें।", "ஆறு இலக்க அஞ்சல் குறியீட்டைச் சரிபார்க்கவும்."},
+	"confirm_address": {"Update the address to %s?", "Naya address %s confirm karein?", "क्या पता %s कर दें?", "முகவரியை %s என மாற்றலாமா?"},
+	"morning":         {"morning", "subah", "सुबह", "காலை"}, "afternoon": {"afternoon", "dopahar", "दोपहर", "மதியம்"}, "evening": {"evening", "shaam", "शाम", "மாலை"},
+	"reattempt":      {"Try delivery on %s, %s?", "%s ko %s delivery karein?", "%s को %s डिलीवरी करें?", "%s அன்று %s டெலிவரி செய்யலாமா?"},
+	"rto":            {"Confirm return to sender?", "Parcel wapas bhejna confirm karein?", "पार्सल वापस भेजने की पुष्टि करें?", "பார்சலைத் திருப்பி அனுப்ப உறுதி செய்கிறீர்களா?"},
+	"payment-mode":   {"Switch to prepaid so the carrier sends a payment link?", "Prepaid karein? Courier payment link bhejega.", "प्रीपेड करें? कूरियर भुगतान लिंक भेजेगा।", "முன்பணம் செலுத்தும் முறைக்கு மாற்றலாமா? கூரியர் இணைப்பை அனுப்பும்."},
+	"processing":     {"Thanks. Checking with the carrier.", "Shukriya. Courier se check kar rahe hain.", "धन्यवाद। कूरियर से जाँच रहे हैं।", "நன்றி. கூரியரிடம் சரிபார்க்கிறோம்."},
+	"opt_out":        {"Messages stopped.", "Messages band kar diye.", "संदेश बंद कर दिए हैं।", "செய்திகள் நிறுத்தப்பட்டன."},
+	"close_politely": {"Sorry for the trouble. Our support team can help.", "Sorry, support team madad kar sakti hai.", "खेद है। सहायता टीम से संपर्क कर सकते हैं।", "மன்னிக்கவும். உதவிக் குழுவை அணுகலாம்."},
+	"no_promise":     {"I cannot offer that. Try delivery again or return the parcel?", "Ye offer nahi kar sakte. Dobara delivery ya return?", "यह संभव नहीं है। दोबारा डिलीवरी या वापसी?", "அது சாத்தியமில்லை. மீண்டும் டெலிவரியா அல்லது திருப்பி அனுப்பவா?"},
+	"redirect":       {"How can I help with this delivery?", "Delivery mein kya madad chahiye?", "डिलीवरी में क्या मदद चाहिए?", "டெலிவரிக்கு என்ன உதவி வேண்டும்?"},
+	"clarify":        {"Please tell me exactly what you want changed.", "Kya badalna hai, bataiye.", "कृपया बताएँ क्या बदलना है।", "எதை மாற்ற வேண்டும் என்று சொல்லுங்கள்."},
+	"remind":         {"Do you still need help with delivery?", "Delivery mein abhi bhi madad chahiye?", "डिलीवरी में अभी भी मदद चाहिए?", "டெலிவரிக்கு இன்னும் உதவி வேண்டுமா?"},
+}
