@@ -18,6 +18,8 @@ type Reply struct {
 	Decision   *Decision
 }
 type Session struct {
+	WindowUntil                                  int64
+	DeliveryOnly, InferredClock                  bool
 	Language, Reason, City                       string
 	Pending                                      *Decision
 	Policy                                       Policy
@@ -109,6 +111,9 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	}
 	s.Responded = true
 	prior := s.Pending
+	deadline := s.WindowUntil
+	s.WindowUntil = 0
+	s.DeliveryOnly, s.InferredClock = false, false
 	s.Pending = nil
 	if has(text, "idiot", "go to hell", "worst company", "बेकार", "பயனற்ற", "bekaar", "pagal", "stop wasting") {
 		s.Closed = true
@@ -134,7 +139,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 			s.Takeover()
 			return s.policyReply()
 		}
-		if prior.Action == "reattempt" && !tms.ValidSlot(now, prior.Fields["date"], prior.Fields["slot"]) {
+		if prior.Action == "reattempt" && (!tms.ValidSlot(now, prior.Fields["date"], prior.Fields["slot"]) || deadline > 0 && now.Unix() >= deadline) {
 			return s.say("slot")
 		}
 		if prior.Action == "address" && !validAddress(prior.Fields, check) {
@@ -151,8 +156,18 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if len([]rune(text)) > 600 {
 		return s.Question(TopicScope)
 	}
-	if requiresClarification(text) || uncertain(text) {
+	if prior != nil && prior.Action == "payment-mode" {
+		text = scopedTemporalText(text)
+	}
+	if requiresClarification(text) || uncertain(text) || deliveryVerb.MatchString(text) && prerequisite.MatchString(text) {
 		return s.Question(s.Topics(text, now)[0])
+	}
+	if p, ok := planDelivery(text, prior, now); ok {
+		if !tms.ValidSlot(now, p.day, p.window) {
+			return s.say("slot")
+		}
+		s.DeliveryOnly, s.InferredClock = p.separatePayment, p.inferredClock
+		return s.offerWindow(text, p.day, p.window, now)
 	}
 	// An irreversible return and a new delivery slot are incompatible.
 	// Never privilege the first recognized action in a mixed request.
@@ -267,7 +282,7 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	if !tms.ValidSlot(now, date, slot) {
 		return s.say("slot")
 	}
-	r := s.propose("reattempt", map[string]string{"date": date, "slot": slot, "note": "Customer confirmed"})
+	r := s.offerWindow(text, date, slot, now)
 	if r.Kind == "confirm" && clockSlot(text, slots) != "" {
 		r.Text = s.choose("Only a delivery window is available. ", "Exact time fix nahi kar sakte. ", "केवल समय का स्लॉट उपलब्ध है। ", "குறிப்பிட்ட நேரத்திற்கு உத்தரவாதம் இல்லை. ") + r.Text
 	}

@@ -44,7 +44,7 @@ func (s *Session) confirmation() Reply {
 	r := s.say(p.Action)
 	switch p.Action {
 	case "reattempt":
-		r.Text = fmt.Sprintf(r.Text, f["date"], s.say(f["slot"]).Text)
+		r.Text = s.scopeNote() + fmt.Sprintf(r.Text, f["date"], s.say(f["slot"]).Text)
 	case "address":
 		r.Text = fmt.Sprintf(s.say("confirm_address").Text, strings.Join([]string{f["line1"], f["landmark"], f["city"], f["pincode"]}, ", "))
 	}
