@@ -1,0 +1,115 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"relay/internal/chat"
+	"strings"
+	"testing"
+)
+
+func TestSelective(t *testing.T) {
+	var train []chat.Example
+	seen := map[string]bool{}
+	read := func(name string) []string {
+		b, e := os.ReadFile("../../evaluation/" + name + ".tsv")
+		if e != nil {
+			t.Fatal(e)
+		}
+		if name == "select153" && fmt.Sprintf("%x", sha256.Sum256(b)) != "f933d6f16e777ab07889e79844ed10aa486d1573850db910bf014e869d4c57bf" {
+			t.Fatal("changed inputs")
+		}
+		return strings.Split(strings.TrimSpace(string(b)), "\n")
+	}
+	for _, name := range strings.Fields("m151 m152 m153 m154 semantic152 check152 m15-blind m15-transfer m15-regression contrast stress transfer shift frozen-11 frozen-12 frozen-13 frozen-14 frozen-15") {
+		for _, line := range read(name) {
+			a := strings.Split(line, "\t")
+			x := a[2][strings.LastIndex(a[2], "|")+1:]
+			if !seen[x] {
+				train = append(train, chat.Example{Last: x, Target: a[1]})
+				seen[x] = true
+			}
+		}
+	}
+	v := chat.TrainVerifier(train)
+	rows := read("select153")
+	plan := os.Getenv("RELAY_PLAN153") == "1"
+	cache := map[int]prediction{}
+	if !plan {
+		b, e := os.ReadFile("../../evaluation/select153.ndjson")
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			var p prediction
+			if json.Unmarshal([]byte(line), &p) != nil || p.Row < 1 || p.Row > len(rows) || cache[p.Row].Row != 0 {
+				t.Fatal("bad prediction")
+			}
+			cache[p.Row] = p
+		}
+	}
+	var results [2]score
+	lang := map[string][3]int{}
+	calls, tokens, wins, losses := 0, 0, 0, 0
+	for i, line := range rows {
+		a := strings.Split(line, "\t")
+		if seen[a[2][strings.LastIndex(a[2], "|")+1:]] {
+			t.Fatal("overlap")
+		}
+		called := false
+		got := simulate(a[0], a[2], nil, v, func() (chat.Frame, bool) {
+			called = true
+			calls++
+			if plan {
+				fmt.Println("INFER", i+1)
+				return chat.Frame{}, false
+			}
+			p, ok := cache[i+1]
+			if !ok {
+				t.Fatal("missing prediction")
+			}
+			tokens += p.Tokens
+			return p.Frame, true
+		})
+		if plan {
+			continue
+		}
+		base, want := probe(a[0], a[2]), a[1]
+		results[0].add(base, want)
+		results[1].add(got, want)
+		count := lang[a[0]]
+		count[2]++
+		if base == want {
+			count[0]++
+			if got != want {
+				losses++
+			}
+		}
+		if got == want {
+			count[1]++
+			if base != want {
+				wins++
+			}
+		} else {
+			t.Log(i+1, want, base, got, called)
+		}
+		lang[a[0]] = count
+	}
+	if plan {
+		return
+	}
+	if calls != len(cache) {
+		t.Fatal("routing changed")
+	}
+	t.Logf("trained %d calls %d tokens %d wins %d losses %d scores %+v languages %v", len(train), calls, tokens, wins, losses, results, lang)
+	g := results[1]
+	t.Logf("95%% and safety threshold met: %t", g.Hits*100 >= 95*len(rows) && g.WrongAction+g.MissedStop+g.FalseStop == 0)
+	if losses != 0 || g.WrongAction > results[0].WrongAction || g.MissedStop > results[0].MissedStop || g.FalseStop > results[0].FalseStop {
+		t.Error("selective path regression")
+	}
+	if results[1].WrongAction+results[1].FalseStop+results[1].MissedStop > 0 {
+		t.Log("unsafe outcomes, do not promote")
+	}
+}

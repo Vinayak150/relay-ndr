@@ -1,6 +1,6 @@
 """Synthetic-only, loopback inference. The input digest protects the PII boundary."""
 from pathlib import Path
-import sys, json, hashlib, urllib.request, random
+import os, sys, json, hashlib, urllib.request, random
 
 MODEL = "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"
 DIGEST = "981c24f2a66df911fb905c156cf3ace297db05d0a88a2ef5ed58f2ae6a5cf9b8"
@@ -21,18 +21,27 @@ class LocalOnly(urllib.request.HTTPRedirectHandler):
         raise ValueError("redirect refused")
 
 def main():
+    selective = sys.argv[1:]==["--select"]
     check = sys.argv[1:] == ["--check"]
-    if sys.argv[1:] and not check:
-        raise SystemExit("usage: frames152.py [--check]")
-    raw=Path(__file__).with_name("check152.tsv" if check else "semantic152.tsv").read_bytes()
+    if sys.argv[1:] and not (check or selective):
+        raise SystemExit("usage: frames152.py [--check | --select]")
+    raw=Path(__file__).with_name("select153.tsv" if selective else "check152.tsv" if check else "semantic152.tsv").read_bytes()
     expected="5ec92825585508e29ebea17c380d333bf6de0d3eacae1fcdbe9ce1d8494d9d07" if check else DIGEST
+    if selective:
+        expected="f933d6f16e777ab07889e79844ed10aa486d1573850db910bf014e869d4c57bf"
     if hashlib.sha256(raw).hexdigest()!=expected:
         raise ValueError("unapproved input")
     rows=[s.split("\t")[2] for s in raw.decode().splitlines()]
     order=list(range(len(rows)))
+    if selective:
+        import subprocess
+        result=subprocess.run(["go","test","-count=1","-v","./cmd/challenge","-run","^TestSelective$"],env=dict(os.environ,RELAY_PLAN153="1"),capture_output=True,text=True,check=True)
+        order=[int(line.split()[1])-1 for line in result.stdout.splitlines() if line.startswith("INFER ")]
+        if not order or len(set(order))!=len(order) or not all(0<=n<len(rows) for n in order):
+            raise ValueError("invalid inference plan")
     random.Random(152).shuffle(order)
     client=urllib.request.build_opener(urllib.request.ProxyHandler({}),LocalOnly())
-    path=Path(".local/m152-check.jsonl" if check else ".local/m152-frames.jsonl")
+    path=Path(".local/m153-select.jsonl" if selective else ".local/m152-check.jsonl" if check else ".local/m152-frames.jsonl")
     with path.open("x") as out:
         for i,n in enumerate(order):
             body=dict(model=MODEL,think=False,format=SCHEMA,stream=False,keep_alive="3m",

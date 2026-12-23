@@ -14,6 +14,9 @@ func probe(lang, turns string) string {
 }
 
 func replay(lang, turns string, frame *chat.Frame) string {
+	return simulate(lang, turns, frame, nil, nil)
+}
+func simulate(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer func() (chat.Frame, bool)) string {
 	now := time.Date(2026, 12, 23, 10, 0, 0, 0, time.FixedZone("IST", 19800))
 	s := chat.Session{Language: lang}
 	var last chat.Reply
@@ -29,7 +32,9 @@ func replay(lang, turns string, frame *chat.Frame) string {
 			}
 			continue
 		}
-		if frame != nil && i == len(parts)-1 {
+		if v != nil && i == len(parts)-1 {
+			last = s.SelectiveTurn(t, now, v, infer)
+		} else if frame != nil && i == len(parts)-1 {
 			last = s.ShadowTurn(t, now, *frame)
 		} else {
 			last = s.Turn(t, now, nil)
