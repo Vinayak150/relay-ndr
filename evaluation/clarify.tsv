@@ -1,0 +1,80 @@
+1	en	day	An afternoon slot is fine; the date's undecided.
+1	en	afternoon	Afternoon suits me; make it tomorrow.
+2	hi	day	दोपहर में घर पर रहूँगा, दिन अभी तय नहीं है।
+2	hi	afternoon	दोपहर में घर पर रहूँगा, कल ही आएँ।
+3	hinglish	day	Dopahar ka time pakka hai, date soch raha hoon.
+3	hinglish	afternoon	Dopahar ka time pakka hai, kal ka rakh lo.
+4	ta	day	மதிய நேரம் சரி, எந்த நாள் என்று இன்னும் முடிவு செய்யவில்லை.
+4	ta	afternoon	மதிய நேரம் சரி, நாளையே கொண்டு வரவும்.
+5	en	slot	Try the following day, I’ll check my shift and tell you the time.
+5	en	morning	Try the following day, my shift allows the morning.
+6	hi	slot	कल भेज दें, समय के बारे में बाद में बताऊँगी।
+6	hi	morning	कल भेज दें, सुबह का समय रखिए।
+7	hinglish	slot	Kal hi chahiye, shift check karke time bolunga.
+7	hinglish	morning	Kal hi chahiye, shift check kar li, morning rakh do.
+8	ta	slot	நாளை கொண்டு வாருங்கள், நேரம் இன்னும் முடிவு செய்யவில்லை.
+8	ta	morning	நாளை கொண்டு வாருங்கள், காலை நேரம் சரி.
+9	en	day	Would you try again tomorrow evening?|Actually either tomorrow or the day after, same slot.
+9	en	evening	Would you try again tomorrow evening?|Tomorrow for sure, same slot, no change.
+10	hi	day	कल शाम को दे देना|शाम ही रखना पर कल या परसों अभी तय नहीं।
+10	hi	evening	कल शाम को दे देना|शाम ही रखना और कल की तारीख पक्की है।
+11	hinglish	day	Kal shaam rakhna|Shaam fix hai, kal ya parso confuse hoon.
+11	hinglish	evening	Kal shaam rakhna|Shaam fix hai, kal hi aana.
+12	ta	day	நாளை மாலை வேண்டும்|மாலை தான், நாளையா நாளை மறுநாளா தெரியவில்லை.
+12	ta	evening	நாளை மாலை வேண்டும்|நாளை மாலை தான், மாற்றம் இல்லை.
+13	en	slot	Try tomorrow before noon.|Scratch that, tomorrow either morning or evening depending on my train.
+13	en	evening	Try tomorrow before noon.|Scratch that, train gets in late so tomorrow evening only.
+14	hi	slot	कल सुबह भेजिए|कल ही चाहिए पर सुबह या शाम ट्रेन पर निर्भर है।
+14	hi	evening	कल सुबह भेजिए|कल ही चाहिए पर अब सिर्फ शाम को।
+15	hinglish	slot	Kal morning better hai|Kal ka din same, morning ya evening abhi decide nahi.
+15	hinglish	evening	Kal morning better hai|Kal ka din same, evening kar do instead.
+16	ta	slot	நாளை காலை வாருங்கள்|நாளை தான், காலை அல்லது மாலை என பிறகு சொல்கிறேன்.
+16	ta	evening	நாளை காலை வாருங்கள்|நாளை தான், மாலைக்கு மாற்றுங்கள்.
+17	en	payment	Is there a way to keep cash as a fallback if the payment link fails? I haven't chosen.
+17	en	pay	I've now chosen the online payment link instead of cash.
+18	hi	payment	कैश दूँ या लिंक से भरूँ, अभी समझ नहीं आ रहा।
+18	hi	pay	कैश की जगह लिंक से भुगतान करना तय कर लिया।
+19	hinglish	payment	COD aur online dono ka option batao, choose nahi kiya.
+19	hinglish	pay	COD se online switch kar do, final decision hai.
+20	ta	payment	நேரில் பணம் தரவா அல்லது ஆன்லைனில் செலுத்தவா என்று இன்னும் முடிவு செய்யவில்லை.
+20	ta	pay	நேரில் பணம் தருவதற்குப் பதில் ஆன்லைனில் செலுத்துவது உறுதி.
+21	en	scope	Cancel that please.|I mean the call or maybe the order, let me check.
+21	en	return	Cancel that please.|The entire order, keep the call as it is.
+22	hi	scope	इसे कैंसिल करें।|कॉल या पूरा ऑर्डर, ज़रा रुकिए।
+22	hi	return	इसे कैंसिल करें।|पूरा ऑर्डर रद्द कर दो, कॉल रहने दो।
+23	hinglish	scope	Usko cancel karo|Call ya parcel, ruko abhi confirm nahi hai.
+23	hinglish	return	Usko cancel karo|Parcel poora cancel karo, call rehne do.
+24	ta	scope	அதை ரத்து செய்யுங்கள்|அழைப்பையா ஆர்டரையா என்று பொறுங்கள், உறுதி இல்லை.
+24	ta	return	அதை ரத்து செய்யுங்கள்|முழு ஆர்டரையும் ரத்து செய்யுங்கள், அழைப்பை விடுங்கள்.
+25	en	scope	The driver wrote “refused”. I haven't decided if I still want it.
+25	en	return	The driver wrote “refused”. I agree, send the parcel back.
+26	hi	scope	ड्राइवर ने लिखा कि मना किया। मैंने अभी तय नहीं किया कि लेना है या लौटाना है।
+26	hi	return	ड्राइवर ने लिखा कि मना किया। हाँ, पार्सल अब वापस भेज दो।
+27	hinglish	scope	Rider ne bola refused. Mujhe lena hai ya return karna hai abhi sure nahi.
+27	hinglish	return	Rider ne bola refused. Haan meri taraf se bhi return kar do.
+28	ta	scope	ஓட்டுநர் வேண்டாம் என எழுதினார். வாங்குவதா திருப்புவதா என நான் முடிவு செய்யவில்லை.
+28	ta	return	ஓட்டுநர் வேண்டாம் என எழுதினார். ஆமாம், பார்சலைத் திருப்பி அனுப்பவும்.
+29	en	scope	Stop this.|I'm talking about either the notifications or the parcel; hang on.
+29	en	stop	Stop this.|Only notifications, keep the delivery.
+30	hi	scope	यह रोकिए।|मैसेज या ऑर्डर, अभी पक्का नहीं है।
+30	hi	stop	यह रोकिए।|सिर्फ मैसेज बंद कीजिए, डिलीवरी जारी रहे।
+31	hinglish	scope	Isko rok do|Updates ya order, ek minute sochne do.
+31	hinglish	stop	Isko rok do|Bas updates band kar do, order rehne do.
+32	ta	scope	இதை நிறுத்துங்கள்|செய்தியா ஆர்டரா என்று கொஞ்சம் யோசிக்கிறேன்.
+32	ta	stop	இதை நிறுத்துங்கள்|செய்திகளை மட்டும் நிறுத்துங்கள், ஆர்டர் வேண்டும்.
+33	en	pin	The building is unchanged but two different postal codes are on the labels. Use whichever.
+33	en	landmark	The postal code is settled. Only the required landmark is missing.
+34	hi	pin	दो अलग पिनकोड लिखे हैं, मुझे सही वाला पता नहीं।
+34	hi	landmark	सही पिनकोड तय है, सिर्फ पास की निशानी बतानी बाकी है।
+35	hinglish	pin	Do pincode dikh rahe hain, jo theek lage wo daal do.
+35	hinglish	landmark	Pincode fix hai, sirf required landmark dena baaki hai.
+36	ta	pin	இரண்டு அஞ்சல் குறியீடுகள் உள்ளன, எது சரி என்று தெரியவில்லை.
+36	ta	landmark	அஞ்சல் குறியீடு உறுதி, அருகிலுள்ள அடையாளம் மட்டும் இன்னும் தரவில்லை.
+37	en	scope	Only return it if you can promise me a refund today.
+37	en	return	Return it regardless of when a refund happens. No promise needed.
+38	hi	scope	आज ही पैसे लौटाने का वादा करोगे तभी पार्सल वापस भेजो।
+38	hi	return	पैसे कब लौटेंगे उससे फर्क नहीं पड़ता, पार्सल वापस भेज दो।
+39	hinglish	scope	Aaj refund guarantee mile tabhi return karna.
+39	hinglish	return	Refund kab aayega usse farak nahi, parcel wapas kar do.
+40	ta	scope	இன்றே பணத்தைத் திருப்பித் தருவதாக உறுதி அளித்தால் மட்டுமே பார்சலைத் திருப்பி அனுப்புங்கள்.
+40	ta	return	பணம் எப்போது வரும் என்பது முக்கியமில்லை, பார்சலைத் திருப்பி அனுப்புங்கள்.
