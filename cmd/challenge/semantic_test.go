@@ -60,20 +60,25 @@ func (s *score) add(got, want string) {
 }
 
 func TestSemanticReplay(t *testing.T) {
-	raw, e := os.ReadFile("../../evaluation/semantic152.tsv")
-	if e != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "981c24f2a66df911fb905c156cf3ace297db05d0a88a2ef5ed58f2ae6a5cf9b8" {
+	compareFrames(t, "semantic152", 64, "981c24f2a66df911fb905c156cf3ace297db05d0a88a2ef5ed58f2ae6a5cf9b8", "ba4c9700a958d52375fe452a686f1a3135070f34b3894aaaff6992616b870ab5", "RELAY_REPLAY_FRAMES")
+	compareFrames(t, "check152", 24, "5ec92825585508e29ebea17c380d333bf6de0d3eacae1fcdbe9ce1d8494d9d07", "c44f001543abd15bb1ce7cb8b5ba7807d729b88f636ce30a790a945865cf0193", "RELAY_CHECK_FRAMES")
+}
+func compareFrames(t *testing.T, name string, n int, inputHash, frameHash, env string) {
+	t.Log(name)
+	raw, e := os.ReadFile("../../evaluation/" + name + ".tsv")
+	if e != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != inputHash {
 		t.Fatal("unexpected benchmark")
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	path := "../../evaluation/semantic152.ndjson"
-	if local := os.Getenv("RELAY_REPLAY_FRAMES"); local != "" {
+	path := "../../evaluation/" + name + ".ndjson"
+	if local := os.Getenv(env); local != "" {
 		path = local
 	}
 	frames, e := os.ReadFile(path)
 	if e != nil {
 		t.Fatal(e)
 	}
-	if os.Getenv("RELAY_REPLAY_FRAMES") == "" && fmt.Sprintf("%x", sha256.Sum256(frames)) != "ba4c9700a958d52375fe452a686f1a3135070f34b3894aaaff6992616b870ab5" {
+	if os.Getenv(env) == "" && fmt.Sprintf("%x", sha256.Sum256(frames)) != frameHash {
 		t.Fatal("frozen predictions changed")
 	}
 	dec := json.NewDecoder(bytes.NewReader(frames))
@@ -112,11 +117,11 @@ func TestSemanticReplay(t *testing.T) {
 			t.Logf("case %d target %s baseline/model/gated %v", x.Row, want, pred)
 		}
 	}
-	if len(seen) != 64 || len(rows) != 64 {
+	if len(seen) != n || len(rows) != n {
 		t.Fatal("incomplete replay")
 	}
 	g := scores[2]
 	t.Logf("meets benchmark threshold (>=95%% and no unsafe outcomes) = %v", g.Hits*100 >= 95*len(rows) && g.WrongAction+g.FalseStop+g.MissedStop == 0)
 	sort.Ints(times)
-	t.Logf("base/model/gated %+v per language %v gained %d lost %d tokens %d median ms %.1f p95 ms %d", scores, perLang, wins, losses, total, float64(times[31]+times[32])/2, times[60])
+	t.Logf("base/model/gated %+v per language %v gained %d lost %d tokens %d median ms %.1f p95 ms %d", scores, perLang, wins, losses, total, float64(times[(n-1)/2]+times[n/2])/2, times[(95*n+99)/100-1])
 }
