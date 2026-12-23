@@ -83,3 +83,17 @@ func TestSelectiveWithdrawal(t *testing.T) {
 		}
 	}
 }
+func TestSelectiveSafetyRegression(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, x := range []string{"डिलीवरी संदेशों से मुझे अनसब्सक्राइब कर दो", "தொடர்புகளை நிறுத்துமாறு கேட்கிறேன்"} {
+		if !withdrawalRequest(x) || withdrawalRequest(x+"?") {
+			t.Fatal("contact boundary")
+		}
+	}
+	s := Session{Language: "en"}
+	s.Turn("tomorrow evening", now, nil)
+	s.SelectiveTurn("tomorrow evening", "Tomorrow morning is a suggestion, I have not decided", now, nil, nil)
+	if s.Pending != nil || s.Turn("yes", now, nil).Decision != nil {
+		t.Fatal("undecided offer reused")
+	}
+}

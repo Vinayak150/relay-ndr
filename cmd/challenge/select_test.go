@@ -13,7 +13,9 @@ import (
 func TestSelective(t *testing.T) {
 	compareSelective(t, "select153", "80ae3bd38d67de67be1e513c260a4a82f805db5387a4710623893bf984bf527c", 3)
 }
-func TestConfirmSelective(t *testing.T) { compareSelective(t, "confirm153", "69265d2daa8f70f1e3d51cf57f67d379131e51ddea2b59fe9e041b8c730139c6", 0) }
+func TestConfirmSelective(t *testing.T) {
+	compareSelective(t, "confirm153", "69265d2daa8f70f1e3d51cf57f67d379131e51ddea2b59fe9e041b8c730139c6", 2)
+}
 func compareSelective(t *testing.T, suite, hash string, unused int) {
 	var train []chat.Example
 	seen := map[string]bool{}
@@ -120,6 +122,6 @@ func compareSelective(t *testing.T, suite, hash string, unused int) {
 		t.Error("selective path regression")
 	}
 	if results[1].WrongAction+results[1].FalseStop+results[1].MissedStop > 0 {
-		t.Log("unsafe outcomes, do not promote")
+		t.Error("unsafe outcomes, do not promote")
 	}
 }

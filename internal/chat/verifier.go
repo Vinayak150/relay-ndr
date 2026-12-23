@@ -106,8 +106,15 @@ func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier
 	old := s.Pending
 	before := *s
 	r := s.Turn(raw, now, nil)
-	if !s.OptedOut && r.Decision == nil && directWithdrawal.MatchString(strings.Trim(strings.Join(strings.Fields(raw), " "), " .!।")) {
+	if !s.OptedOut && r.Decision == nil && withdrawalRequest(raw) {
 		return s.suppressContact()
+	}
+	if !s.Closed && !s.OptedOut && !s.Taken && r.Decision == nil && old != nil && old.Action == "reattempt" && has(strings.ToLower(raw), "haven't decided", "haven’t decided", "have not decided", "still undecided", "not my decision") {
+		s.Pending = nil
+		s.WindowUntil = 0
+		s.InferredClock = false
+		s.DeliveryOnly = false
+		return s.Question(TopicSlot)
 	}
 	if old == nil || old.Action != "reattempt" || old.Revision == 0 || r.Decision != nil || s.Closed || s.OptedOut || s.Taken || s.Pending != nil || r.Kind == "payment_safety" || r.Kind == "no_promise" || len([]rune(raw)) > 500 || v == nil || infer == nil {
 		return r
@@ -170,3 +177,12 @@ func (s *Session) verifiedOffer(raw string, now time.Time, old *Decision, label 
 
 var oldReference = regexp.MustCompile(` instead of (?:the )?(?:previous|earlier|old|original) (?:slot|window|time)$`)
 var directWithdrawal = regexp.MustCompile(`^(?:(?:कृपया )?(?:सभी )?(?:सूचनाओं|संदेशों|अपडेट्स) से (?:स्थायी रूप से )?अनसब्सक्राइब (?:करें|कर दो|कर दीजिए)|(?:தயவுசெய்து )?எதிர்கால (?:அனைத்து )?(?:செய்திகளையும்|அறிவிப்புகளையும்) (?:நீக்கவும்|நிறுத்தவும்))$`)
+
+// Restrict suppression to a direct request about communications. No
+// substring matches on the parcel itself, questions or reported speech.
+var deliveryWithdrawal = regexp.MustCompile(`^(?:(?:कृपया )?(?:भविष्य में )?(?:डिलीवरी )?(?:अपडेट्स|संदेशों|सूचनाओं) से (?:मुझे )?अनसब्सक्राइब (?:कर दें|करें|कर दो)|(?:எதிர்கால )?(?:விநியோகங்களைப் பற்றிய |விநியோக )?(?:(?:தொடர்புகளை|அப்டேட்களை|செய்திகளை) (?:நிறுத்துமாறு|நீக்குமாறு)|(?:புதுப்பிப்புகளிலிருந்து|அறிவிப்புகளிலிருந்து) விலகுமாறு) (?:நேரடியாக )?கேட்கிறேன்|எதிர்கால (?:விநியோக )?(?:அப்டேட்களை|புதுப்பிப்புகளை) (?:நீக்கவும்|நிறுத்தவும்))$`)
+
+func withdrawalRequest(raw string) bool {
+	text := strings.Trim(strings.Join(strings.Fields(raw), " "), " .!।")
+	return directWithdrawal.MatchString(text) || deliveryWithdrawal.MatchString(text)
+}
