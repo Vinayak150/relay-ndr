@@ -9,8 +9,6 @@ CREATE TABLE IF NOT EXISTS relay_operations (
  due timestamptz NOT NULL DEFAULT now(),
  UNIQUE(tenant,ndr,revision)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS relay_one_open ON relay_operations(tenant,awb)
- WHERE state IN ('pending','sending','uncertain','review');
 CREATE TABLE IF NOT EXISTS relay_events (
  seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  operation uuid NOT NULL REFERENCES relay_operations(id),
@@ -26,3 +24,26 @@ CREATE OR REPLACE TRIGGER relay_history AFTER INSERT OR UPDATE OF state ON relay
 
 CREATE INDEX IF NOT EXISTS relay_due ON relay_operations(tenant,due,id)
  WHERE state IN ('pending','sending','uncertain');
+
+-- Replace the old uniqueness rule atomically. A communication preference
+-- must never wait behind a shipment under manual review.
+DO $$
+BEGIN
+ IF to_regclass('relay_open_by_kind') IS NULL THEN
+   CREATE UNIQUE INDEX relay_open_by_kind ON relay_operations(tenant,awb,(action='opt-out'))
+     WHERE state IN ('pending','sending','uncertain','review');
+   DROP INDEX IF EXISTS relay_one_open;
+ END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS relay_sessions (
+ tenant text NOT NULL, ndr text NOT NULL, awb text NOT NULL,
+ version bigint NOT NULL DEFAULT 0, snapshot jsonb NOT NULL,
+ PRIMARY KEY(tenant,ndr)
+);
+CREATE TABLE IF NOT EXISTS relay_turns (
+ tenant text NOT NULL, ndr text NOT NULL, event_id text NOT NULL,
+ version bigint NOT NULL, operation uuid REFERENCES relay_operations(id),
+ PRIMARY KEY(tenant,ndr,event_id),
+ FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);

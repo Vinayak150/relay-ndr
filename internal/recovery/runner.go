@@ -36,11 +36,19 @@ var ErrBusy = errors.New("operation in flight or awaiting retry")
 // Enqueue accepts only validated and confirmed decisions from the policy layer.
 // The generated UUID survives process restarts and every attempt uses the saved bytes.
 func (r Runner) Enqueue(ctx context.Context, d Decision) (string, error) {
+	return enqueue(ctx, r.DB, d)
+}
+
+type queryRower interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func enqueue(ctx context.Context, db queryRower, d Decision) (string, error) {
 	if d.Tenant == "" || d.NDR == "" || d.AWB == "" || !json.Valid(d.Payload) {
 		return "", errors.New("invalid decision")
 	}
 	var id string
-	err := r.DB.QueryRow(ctx, `INSERT INTO relay_operations AS o(tenant,ndr,awb,revision,action,payload)
+	err := db.QueryRow(ctx, `INSERT INTO relay_operations AS o(tenant,ndr,awb,revision,action,payload)
  VALUES($1,$2,$3,$4,$5,$6)
  ON CONFLICT(tenant,ndr,revision) DO UPDATE SET revision=o.revision
  WHERE o.awb=excluded.awb AND o.action=excluded.action AND o.payload=excluded.payload
