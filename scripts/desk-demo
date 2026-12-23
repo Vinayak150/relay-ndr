@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export RELAY_DESK_TOKEN="$(openssl rand -hex 24)"
+printf 'Synthetic demo only. Open http://127.0.0.1:8092 after startup.\nTemporary demo token: %s\n' "$RELAY_DESK_TOKEN" >/dev/tty
+exec ./scripts/local go run ./cmd/desk -demo

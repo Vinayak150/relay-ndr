@@ -82,7 +82,7 @@ func (r Runner) Apply(ctx context.Context, c Case, event string, seen int64, tex
 			}
 		}
 		reply := s.Turn(text, now, check)
-		result, err := r.saveTurn(ctx, c, event, v, s, reply)
+		result, err := r.saveTurn(ctx, c, event, v, s, reply, text)
 		if errors.Is(err, ErrStale) {
 			continue
 		}
@@ -90,7 +90,7 @@ func (r Runner) Apply(ctx context.Context, c Case, event string, seen int64, tex
 	}
 }
 
-func (r Runner) saveTurn(ctx context.Context, c Case, event string, v int64, s chat.Session, reply chat.Reply) (TurnResult, error) {
+func (r Runner) saveTurn(ctx context.Context, c Case, event string, v int64, s chat.Session, reply chat.Reply, text string) (TurnResult, error) {
 	tx, err := r.DB.Begin(ctx)
 	if err != nil {
 		return TurnResult{}, err
@@ -120,8 +120,25 @@ func (r Runner) saveTurn(ctx context.Context, c Case, event string, v int64, s c
 	if err != nil {
 		return TurnResult{}, err
 	}
+	if err = recordTurn(ctx, tx, c, v+1, s, reply, text); err != nil {
+		return TurnResult{}, err
+	}
 	if err = tx.Commit(ctx); err != nil {
 		return TurnResult{}, err
 	}
 	return TurnResult{Version: v + 1, Language: s.Language, Reply: reply, Operation: id}, nil
+}
+
+// OperatorInboxTurn accepts a customer message on a handle that predates
+// takeover only while a human controls the case. Never replay it into automation.
+// The exact version passed to Apply fences any intervening release.
+func (r Runner) OperatorInboxTurn(ctx context.Context, c Case, event, text string, now time.Time) (TurnResult, error) {
+	v, s, e := r.load(ctx, c)
+	if e != nil {
+		return TurnResult{}, e
+	}
+	if !s.Taken || s.OptedOut {
+		return TurnResult{}, ErrStale
+	}
+	return r.Apply(ctx, c, event, v, text, now, nil)
 }

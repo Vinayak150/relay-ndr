@@ -73,6 +73,7 @@ func (s *server) routes(enabled bool) http.Handler {
 	if enabled {
 		mux.HandleFunc("POST /api/eval/conversations", s.open)
 		mux.HandleFunc("POST /api/eval/conversations/{id}/messages", s.turn)
+		mux.HandleFunc("POST /api/eval/conversations/{id}/sync", s.syncDesk)
 	}
 	return mux
 }
@@ -310,7 +311,11 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 		}
 		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && strings.EqualFold(city, p.City)
 	}
-	out, err := runner.Apply(ctx, conv.c, rand.Text(), v, in.Text, time.Now(), check)
+	event, now := rand.Text(), time.Now()
+	out, err := runner.Apply(ctx, conv.c, event, v, in.Text, now, check)
+	if err == recovery.ErrStale {
+		out, err = runner.OperatorInboxTurn(ctx, conv.c, event, in.Text, now)
+	}
 	msg := out.Reply.Text
 	if err == nil && out.Operation != "" {
 		applied, _ := runner.Dispatch(ctx, conv.c, out.Operation, key.token)

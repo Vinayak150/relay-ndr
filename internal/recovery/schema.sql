@@ -6,7 +6,7 @@ SELECT pg_advisory_xact_lock(hashtext('relay'), hashtext('schema-init'));
 CREATE TABLE IF NOT EXISTS relay_schema_versions(version integer PRIMARY KEY);
 DO $bootstrap$
 BEGIN
-IF EXISTS (SELECT 1 FROM relay_schema_versions WHERE version=5) THEN
+IF EXISTS (SELECT 1 FROM relay_schema_versions WHERE version=6) THEN
  RETURN;
 END IF;
 
@@ -81,6 +81,13 @@ CREATE TABLE IF NOT EXISTS relay_handoffs (
 ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS case_id uuid NOT NULL DEFAULT gen_random_uuid();
 CREATE UNIQUE INDEX IF NOT EXISTS relay_case_id ON relay_sessions(case_id);
 
-INSERT INTO relay_schema_versions VALUES(5);
+CREATE TABLE IF NOT EXISTS relay_dialogue(
+ tenant text NOT NULL, ndr text NOT NULL, version bigint NOT NULL,
+ role text NOT NULL CHECK(role IN ('customer','operator','assistant')),
+ body text NOT NULL, sealed bytea, created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(tenant,ndr,version,role),
+ FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);
+INSERT INTO relay_schema_versions VALUES(6);
 END
 $bootstrap$;

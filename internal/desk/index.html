@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Operator Desk</title>
+<style>
+:root{color-scheme:light;--paper:#f6f4ed;--white:#fffef9;--ink:#172b29;--muted:#526461;--line:#d8e0d8;--teal:#08685e;--mint:#e2f2ea}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header,main{max-width:1280px;margin:auto;padding:24px clamp(16px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.05em}h2{font-size:20px;letter-spacing:-.035em}small,.muted{color:var(--muted)}small{font-weight:650}.eyebrow{color:var(--teal);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}form,.bar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--white);color:var(--ink)}button{font-weight:650;cursor:pointer}button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.primary{background:var(--teal);border-color:var(--teal);color:white}.layout{display:grid;grid-template-columns:minmax(280px,2fr) minmax(0,3fr);gap:18px;align-items:start}.card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #172b2908}.bar{margin:12px 0}.bar input{flex:1;min-width:110px}.queue{display:grid;gap:6px;max-height:62vh;overflow:auto;padding:3px}.row{text-align:left;width:100%;overflow-wrap:anywhere}.row[aria-pressed=true],.brief{background:var(--mint);border-color:#aacfc0}.row small{display:block}.brief{margin:14px 0;padding:14px;border-radius:10px}.brief p,li p{white-space:pre-wrap;overflow-wrap:anywhere}.meta{overflow-wrap:anywhere;margin-top:4px}.status{min-height:24px;margin:8px 0;color:var(--muted)}.warning{color:#963d14}ol{list-style:none;padding:0;margin:8px 0 0}li{border-top:1px solid var(--line);padding:10px 0}#token{max-width:100%}@media(max-width:720px){.layout{grid-template-columns:1fr}.queue{max-height:36vh}header,main{padding-top:16px;padding-bottom:16px}}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}#metrics div{padding:14px;border-radius:12px;background:#153b36;color:#d9eee6;font-size:13px}#metrics strong{display:block;font-size:26px;color:white;font-variant-numeric:tabular-nums}.row small{font-weight:500;margin-top:3px}.actions{margin:10px 0}#actions button:not(:first-child){background:#e2f2ea}#history{border-top:1px solid var(--line);padding-top:14px}#events small{text-transform:uppercase;letter-spacing:.08em;font-size:11px}#events p{margin-top:4px}@media(max-width:720px){#metrics{grid-template-columns:repeat(2,1fr)}.bar input{width:100%}.row{min-width:0}form{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+<div><div class="eyebrow">Operator desk</div><h1>Relay</h1></div>
+<form id="auth" autocomplete="off">
+<input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
+<button class="primary">Connect</button>
+<button type="button" id="logout">Disconnect</button></form>
+</header>
+<main>
+<p id="connection" class="status" role="status">Enter your operator token to load the queue.</p>
+<div id="metrics" aria-label="Queue overview"></div><div class="layout">
+<section class="card" aria-labelledby="queueTitle">
+<h2 id="queueTitle">Case queue</h2>
+<div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
+<p id="count" class="status"></p>
+<div id="queue" class="queue"></div>
+</section>
+<section class="card" aria-labelledby="caseTitle">
+<div class="eyebrow">Case workspace</div>
+<h2 id="caseTitle">Select a case</h2>
+<p id="meta" class="muted meta"></p>
+<div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
+<div class="actions">
+<button id="refresh" type="button" hidden>Refresh case</button>
+<div id="actions" class="actions"></div>
+</div>
+<p id="notice" class="status" role="status"></p>
+<section id="history" hidden><h2>Timeline</h2><ol id="events"></ol></section>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const filter = byId('filter'), search = byId('search'), queue = byId('queue');
+const modes = {all:'All', mine:'Mine', auto:'Auto', human:'Human', closed:'Closed', suppressed:'Suppressed'};
+let token = '', session = 0, polling, rows = [], selected, revision, request = 0;
+let stale = false, writing = false, loading = false, queueReady = false;
+const path = '/desk/cases';
+const api = (url, options = {}) => fetch(url, {
+  ...options, cache:'no-store', headers:{Authorization:'Bearer ' + token, ...options.headers}
+});
+function status(id, message, warning = false) {
+  byId(id).textContent = message;
+  byId(id).classList.toggle('warning', warning);
+}
+function button(label, click) {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.textContent = label;
+  node.onclick = click;
+  return node;
+}
+const matches = (row, mode) => mode === 'all' || (mode === 'mine' ? row.mine : row.mode === mode);
+function renderQueue() {
+  const mode = filter.value || 'all';
+  filter.replaceChildren(...Object.entries(modes).map(([key, label]) =>
+    new Option(label + (queueReady ? ' · ' + rows.filter(row => matches(row,key)).length : ''), key)));
+  filter.value = mode;
+  byId('metrics').replaceChildren(...(queueReady ? [
+    ['Open automation',rows.filter(x=>x.mode==='auto').length],
+    ['My cases',rows.filter(x=>x.mine).length],
+    ['Needs review',rows.filter(x=>['review','uncertain'].includes(x.state)).length],
+    ['Verified changes',rows.filter(x=>x.receipt==='applied').length]
+  ].map(([label,value])=>{const box=document.createElement('div'),num=document.createElement('strong');num.textContent=value;box.append(num,label);return box}) : []));
+  const query = search.value.trim().toLowerCase();
+  const visible = rows.filter(row => matches(row,mode) &&
+    [row.id,row.owner,row.mode,row.language,row.action,row.state,row.receipt,row.advice]
+      .some(value => String(value ?? '').toLowerCase().includes(query)));
+  byId('count').textContent = queueReady ? visible.length + ' of ' + rows.length + ' cases' : '';
+  queue.replaceChildren(...visible.map(row => {
+    const node = button("Case " + row.id.slice(0,8).toUpperCase(), () => {
+      if (selected === row.id || writing) return;
+      request++;
+      loading = false;
+      selected = row.id;
+      revision = undefined;
+      stale = false;
+      byId('events').replaceChildren();
+      loadCase();
+    });
+    node.className = 'row';
+    node.setAttribute('aria-pressed', String(row.id === selected));
+    const info = document.createElement('small');
+    info.textContent = [modes[row.mode],row.state,row.language,row.mine ? 'Assigned to you' : row.owner || 'Unassigned'].filter(Boolean).join(' · ');
+    node.append(info);
+    return node;
+  }));
+}
+function renderCase() {
+  const row = rows.find(item => item.id === selected);
+  const queueBehind = row && row.version < revision;
+  if (!stale && !loading && !writing && selected && revision !== undefined && row?.version !== revision && !queueBehind) {
+    stale = true;
+    byId('events').replaceChildren();
+    status('notice','Case changed. Refresh before taking action.',true);
+  }
+  byId('caseTitle').textContent = selected ? 'Case details' : 'Select a case';
+  byId('meta').textContent = [selected,row?.action,row?.receipt,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
+  byId('brief').hidden = !selected;
+  byId('advice').textContent = row?.advice || 'No next-step advice available.';
+  byId('history').hidden = revision === undefined;
+  byId('refresh').hidden = !selected;
+  byId('refresh').disabled = loading || writing;
+  const commands = [];
+  if (row && revision !== undefined && row.version === revision && !stale && !loading && !writing) {
+    if (!row.owner && row.mode !== 'suppressed') commands.push(['claim','Claim case']);
+    if (row.mine) {
+      commands.push(['release','Release case']);
+      if (row.mode === 'human') commands.push(['checking','Checking shipment'],['clarify','Request details'],['wait','Ask to wait']);
+    }
+  }
+  byId('actions').replaceChildren(...commands.map(([action,label]) => button(label, () => submit(action))));
+}
+async function poll() {
+  if (!token || polling === session) return;
+  const current = polling = session;
+  try {
+    const response = await api(path);
+    if (response.status===401 && current===session) { token=''; rows=[]; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
+    if (!response.ok) throw Error(response.status);
+    const data = await response.json();
+    if (current !== session) return;
+    rows = data;
+    queueReady = true;
+    status('connection','Queue synced at ' + new Date().toLocaleTimeString());
+    renderQueue();
+    renderCase();
+  } catch {
+    if (current === session) status('connection','Queue refresh failed. Retrying every four seconds.',true);
+  } finally {
+    if (polling === current) polling = undefined;
+  }
+}
+async function loadCase() {
+  if (!selected || loading || writing) return;
+  const current = ++request;
+  loading = true;
+  status('notice','Loading case…');
+  renderQueue();
+  renderCase();
+  try {
+    const response = await api(path + '/' + encodeURIComponent(selected));
+    if (!response.ok) throw Error(response.status);
+    const detail = await response.json();
+    if (current !== request) return;
+    byId('events').replaceChildren(...detail.events.map(event => {
+      const item = document.createElement('li'), heading = document.createElement('small'), body = document.createElement('p');
+      heading.textContent = event.role + ' · Revision ' + event.version;
+      body.textContent = event.text;
+      item.append(heading,body);
+      return item;
+    }));
+    revision = detail.version;
+    stale = false;
+    status('notice',detail.events.length ? '' : 'No timeline events.');
+    poll();
+  } catch {
+    if (current !== request) return;
+    status('notice','Could not refresh the case. Try again.',true);
+  } finally {
+    if (current === request) {
+      loading = false;
+      renderCase();
+    }
+  }
+}
+async function submit(action) {
+  if (writing || loading || stale || revision === undefined) return;
+  const current = session;
+  writing = true;
+  renderCase();
+  status('notice','Sending action…');
+  let message, warning = true;
+  try {
+    const response = await api(path + '/' + encodeURIComponent(selected), {
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:revision,action})
+    });
+    if (response.status === 204) {
+      byId('events').replaceChildren();message = 'Action recorded. Refresh to continue.';
+      warning = false;
+    } else if (response.status === 409) {
+      message = 'Case changed. Refresh before taking action.';
+    } else {
+      message = 'Action failed. Refresh before retrying.';
+    }
+  } catch {
+    message = 'Action outcome unavailable. Refresh before retrying.';
+  } finally {
+    if (current === session) {
+      writing = false;
+      stale = true;
+      renderCase();
+      status('notice',message,warning);
+      poll();
+    }
+  }
+}
+byId('auth').onsubmit = event => {
+  event.preventDefault();
+  const input = byId('token');
+  if (!input.value.trim()) return;
+  token = input.value.trim();
+  input.value = '';
+  session++;
+  request++;
+  rows = [];
+  selected = revision = undefined;
+  stale = writing = loading = queueReady = false;
+  byId('events').replaceChildren();
+  status('notice','');
+  status('connection','Connecting…');
+  renderQueue();
+  renderCase();
+  poll();
+};
+byId('logout').onclick = () => location.reload();
+byId('refresh').onclick = async () => {await poll(); await loadCase()};
+search.oninput = filter.onchange = renderQueue;
+renderQueue();
+setInterval(poll,4000);
+</script>
+</body>
+</html>

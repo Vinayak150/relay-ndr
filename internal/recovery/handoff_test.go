@@ -210,3 +210,46 @@ func TestHandoffSchemaBootstrap(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestOperatorReplyRacesSTOP(t *testing.T) {
+	r, c, _ := setupCase(t)
+	ctx := t.Context()
+	if e := r.Handoff(ctx, c, 0, "one", true); e != nil {
+		t.Fatal(e)
+	}
+	start := make(chan struct{})
+	result := make(chan error, 12)
+	for range cap(result) {
+		go func() { <-start; result <- r.OperatorReply(ctx, c, 1, "one", "checking") }()
+	}
+	close(start)
+	stop, e := r.Apply(ctx, c, "stop", 0, "STOP", time.Now(), nil)
+	if e != nil || stop.Operation == "" {
+		t.Fatal("STOP", e)
+	}
+	wins := 0
+	for range cap(result) {
+		e := <-result
+		if e == nil {
+			wins++
+		} else if !errors.Is(e, ErrStale) && !errors.Is(e, ErrConflict) {
+			t.Fatal(e)
+		}
+	}
+	if wins > 1 {
+		t.Fatal("duplicate operator replies")
+	}
+	v, s, e := r.load(ctx, c)
+	if e != nil || !s.OptedOut || v != stop.Version {
+		t.Fatal("reply after STOP", e)
+	}
+	if e = r.OperatorReply(ctx, c, v, "one", "wait"); e == nil {
+		t.Fatal("operator overrode STOP")
+	}
+	if e = r.Handoff(ctx, c, v, "one", false); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = r.OperatorInboxTurn(ctx, c, "late", "yes", time.Now()); !errors.Is(e, ErrStale) {
+		t.Fatal("late inbox turn", e)
+	}
+}

@@ -1,0 +1,118 @@
+// Package desk exposes the local operator surface independently of carrier writes.
+package desk
+
+import (
+	"crypto/sha256"
+	"crypto/subtle"
+	_ "embed"
+	"encoding/json"
+	"io"
+	"net/http"
+	"regexp"
+	"relay/internal/recovery"
+)
+
+//go:embed index.html
+var page []byte
+
+type Access struct{ Tenant, Actor, Token string }
+
+func New(run recovery.Runner, access Access) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /desk/cases", func(w http.ResponseWriter, r *http.Request) {
+		rows, e := run.DB.Query(r.Context(), recovery.QueueSQL, access.Tenant)
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		defer rows.Close()
+		list := []map[string]any{}
+		for rows.Next() {
+			var id, owner, mode, action, state, receipt, advice, language string
+			var v int64
+			if rows.Scan(&id, &v, &owner, &mode, &action, &state, &receipt, &advice, &language) != nil {
+				w.WriteHeader(503)
+				return
+			}
+			switch {
+			case mode == "suppressed":
+				advice = "Contact stopped. No further messages."
+			case mode == "human" && action == "-":
+				advice = "Review the latest customer turn. Release clears past approvals."
+			case mode == "auto" && action == "-":
+				advice = "Automation active. Claim before responding."
+			}
+			list = append(list, map[string]any{"id": id, "version": v, "owner": owner, "mine": owner == access.Actor, "mode": mode, "state": state, "action": action, "receipt": receipt, "advice": advice, "language": language})
+		}
+		if rows.Err() != nil {
+			w.WriteHeader(503)
+			return
+		}
+		json.NewEncoder(w).Encode(list)
+	})
+	mux.HandleFunc("/desk/cases/{id}", func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		c := recovery.Case{Tenant: access.Tenant}
+		if run.DB.QueryRow(ctx, "SELECT ndr,awb FROM relay_sessions WHERE tenant=$1 AND case_id=$2", c.Tenant, r.PathValue("id")).Scan(&c.NDR, &c.AWB) != nil {
+			w.WriteHeader(404)
+			return
+		}
+		if r.Method == "GET" {
+			v, events, e := run.Transcript(ctx, c, access.Actor)
+			if e != nil {
+				w.WriteHeader(409)
+				return
+			}
+			json.NewEncoder(w).Encode(map[string]any{"version": v, "events": events})
+			return
+		}
+		if r.Method != "POST" {
+			w.WriteHeader(405)
+			return
+		}
+		var in struct {
+			Version *int64
+			Action  string
+		}
+		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+		d.DisallowUnknownFields()
+		if d.Decode(&in) != nil || d.Decode(new(any)) != io.EOF || in.Version == nil {
+			w.WriteHeader(400)
+			return
+		}
+		var e error
+		switch in.Action {
+		case "claim", "release":
+			e = run.Handoff(ctx, c, *in.Version, access.Actor, in.Action == "claim")
+		case "checking", "clarify", "wait":
+			e = run.OperatorReply(ctx, c, *in.Version, access.Actor, in.Action)
+		default:
+			w.WriteHeader(400)
+			return
+		}
+		if e != nil {
+			w.WriteHeader(409)
+			return
+		}
+		w.WriteHeader(204)
+	})
+	expected := sha256.Sum256([]byte("Bearer " + access.Token))
+	enabled := len(access.Token) >= 32 && regexp.MustCompile("^[A-Za-z0-9_-]{1,48}$").MatchString(access.Actor) && access.Tenant != ""
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		if r.URL.Path == "/" && r.Method == "GET" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(page)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		got := sha256.Sum256([]byte(r.Header.Get("Authorization")))
+		if !enabled || subtle.ConstantTimeCompare(expected[:], got[:]) != 1 {
+			w.WriteHeader(401)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
