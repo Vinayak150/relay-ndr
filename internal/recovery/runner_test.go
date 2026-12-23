@@ -97,3 +97,33 @@ func TestLostAcknowledgement(t *testing.T) {
 	}
 	t.Log("12 concurrent retry callers, 2 HTTP requests, 1 effect,", history)
 }
+
+func TestExpiredFinalLease(t *testing.T) {
+	url := os.Getenv("RELAY_DB")
+	if url == "" {
+		t.Skip("requires local DB")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err = db.Exec(ctx, Schema); err != nil {
+		t.Fatal(err)
+	}
+	var tenant, id string
+	err = db.QueryRow(ctx, `insert into relay_operations(tenant,ndr,awb,revision,action,payload,state,attempts,due)
+ values(gen_random_uuid()::text,'ndr','DLV002',1,'rto','{}','sending',4,now()-interval '1 minute') returning tenant,id::text`).Scan(&tenant, &id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := Runner{DB: db}
+	state, err := r.Deliver(ctx, tenant, id, "test")
+	if state != "review" || err != nil {
+		t.Fatal(state, err)
+	}
+	if _, err = r.Enqueue(ctx, Decision{tenant, "ndr", "DLV002", "reattempt", 2, []byte("{}")}); err == nil {
+		t.Fatal("conflicting action was accepted")
+	}
+}
