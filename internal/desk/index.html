@@ -153,7 +153,14 @@ async function poll() {
         const m=await res.json();
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
         const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
-        if(current===session) byId('outcomes').textContent=m.opened+' simulated chats · '+m.on_time+' opened within 30 min · '+m.late+' late · '+m.unknown_time+' timing unknown · '+m.unresolved+' unresolved · '+m.responded+' responded · '+ratio+' verified recovery actions · median '+med+' · delivered after recovery '+(m.delivered??'—')+' · cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2));
+        const rescued=m.rescued_percent==null?'Awaiting delivery data':m.rescued_percent.toFixed(1)+'%';
+        if(current===session) byId('outcomes').textContent=[
+          m.contacted+' contacted (simulated chats)',m.responded+' responded',
+          m.resolved+' resolved (incl. verified returns)',m.unresolved+' without verified resolution',
+          'Median time to resolve '+med,'Rescued '+rescued,
+          'Cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2)),
+          ratio+' verified recovery actions',m.on_time+' opened within 30 min',m.late+' late',m.unknown_time+' timing unknown'
+        ].join(' · ');
       }
     } catch { if(current===session) byId('outcomes').textContent='Recovery metrics unavailable.'; }
 
@@ -181,7 +188,8 @@ async function loadCase() {
     if (current !== request) return;
     byId('events').replaceChildren(...detail.events.map(event => {
       const item = document.createElement('li'), heading = document.createElement('small'), body = document.createElement('p');
-      heading.textContent = event.role + ' · Revision ' + event.version;
+      const at=new Date(event.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'});
+      heading.textContent = at+' IST · '+event.role+' · Revision '+event.version;
       body.textContent = event.text;
       item.append(heading,body);
       return item;

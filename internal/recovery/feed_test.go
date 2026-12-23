@@ -33,7 +33,7 @@ func TestReconcileFeed(t *testing.T) {
 		t.Fatal(e, s.Language, s.Reason)
 	}
 	_, history, err := r.Transcript(ctx, item, "")
-	if err != nil || len(history) != 1 || history[0].Role != "assistant" || history[0].Version != 0 || history[0].Text == "" || history[0].Text != s.Open().Text {
+	if err != nil || len(history) != 3 || history[2].Role != "assistant" || history[2].Version != 0 || history[2].Text == "" || history[2].Text != s.Open().Text {
 		t.Fatal("expected one localized opening after two scans", err)
 	}
 }

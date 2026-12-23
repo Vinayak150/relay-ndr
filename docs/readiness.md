@@ -1,6 +1,6 @@
 # Relay | Pilot readiness, 23 December 2026
 
-This is an engineering checklist. It uses the official v1.1 client brief, kickoff transcript, pilot files and the [requirements captured during discovery](evaluation-contract.md). The signed-in submission page could not be rechecked. Confirm any updated rules, video requirements and access fields before submission.
+This is an engineering checklist. It uses the official v1.1 client brief, kickoff transcript, pilot files and the [requirements captured during discovery](evaluation-contract.md). Reconciled against the signed-in FDE Build problem statement and scoring screenshots on 23 December. The separate submission form was not included. The brief accepts a WhatsApp-style web chat and either polling or webhooks.
 
 ## Mandatory product evidence
 
@@ -10,14 +10,14 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 | M2 Ingestion | Paginated open NDR scans, shared rate gate, webhook wake route, durable tenant and NDR binding, retries and reconciliation. The desk separates on-time simulated chat openings, delays and missing timestamps. Free-host sleep and pre-existing backlog prevent a continuous 30-minute guarantee. Webhook registration is optional and has not been performed. |
 | M3 Dialogue | English, Hindi, Hinglish and Tamil. Ask for missing fields, confirm the latest revision, validate IST slots through day three and exclude Sundays. Simulate a reminder after 20 minutes and escalate after another hour. Chat is a browser simulation. No WhatsApp or SMS delivery claims. |
 | M4 Action and proof | The official sandbox returned applied evidence for reschedule, address, online payment, return and opt-out. The customer must confirm the specific change except for immediate opt-out. Lost responses reuse a durable key. A receipt proves a change only. |
-| M5 Operations | Authenticated desk with queue search, filtering, pagination, takeover, approved replies, release, workflow history and metrics. One configured operator per process. Protected history requires the current owner and expires from view after 24 hours. |
+| M5 Operations | Authenticated desk with timestamped dispatch attempts and carrier checks, queue search, filtering, pagination, takeover, approved replies, release, workflow history and metrics. One configured operator per process. Protected history requires the current owner and expires from view after 24 hours. |
 | M6 Safety | STOP suppression, no unauthorized promises, conflict escalation and tenant separation. Hosted policy runs without model calls. Phone numbers and addresses are excluded from external model inputs. Address data still exists in private operational storage. Limit use to synthetic data. |
 
 ## Additional requirements and bonuses
 
 | Item | Evidence |
 | --- | --- |
-| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. The 64 and 32 challenge suites now pass after corrections. See [first-pass results](../evaluation/README.md). These are regression checks. |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. The 64, 32 and 24 challenge suites pass after corrections. See [first-pass results](../evaluation/README.md). These are regression checks. |
 | G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
 | G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
 | Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |
@@ -43,7 +43,7 @@ After the opening-history change, the hosted scanner picked up a new Tamil case 
 
 ## Entrant checklist
 
-[AccioJob public rules](https://acciojob.com/aiopen/rules) list 26 December at 11:59 PM IST as the cutoff. Use the earlier date if other materials disagree. The first project commit is dated 23 December IST. The repository, live chat URL and first three lines of the README form the public submission package. Keep private keys out of the form and public repository.
+[AccioJob public rules](https://acciojob.com/aiopen/rules) list 26 December at 11:59 PM IST. The signed-in Round 2 portal shows 27 December. Plan to finish by the earlier date. The first project commit is dated 23 December IST. The repository, live chat URL and first three lines of the README form the public submission package. Keep private keys out of the form and public repository.
 
 After submission the entrant must personally complete a single 15–20 minute camera and microphone walkthrough. The MP4 is supporting evidence only. Explain the following in your own words.
 
@@ -52,13 +52,27 @@ After submission the entrant must personally complete a single 15–20 minute ca
 - AI judgment. Contrast the first-pass multilingual failures with the tuned replay. Explain why a language model cannot authorize a write and what the local model actually saw.
 - Explanation. Demonstrate a corrected proposal and STOP. Explain what happens to reminders when hosting sleeps and why private desk credentials are separate.
 
-## Internal readiness estimate
+## Track rubric and verification
 
-For tracking only, count one point per completed check, half per partial check and zero for missing evidence. This is not the organizer's weighting. Exclude final submission, the contestant interview and future business results.
+| Component | Points | What to inspect |
+| --- | ---: | --- |
+| Discovery | 10 | Two-page limit, stakeholders, risk, scope and measurable targets in the discovery note. |
+| TMS | 15 | Backoff, 30 requests per minute per key, pagination, stable idempotency key. TestCarrierEvidence exercises a successful write with a lost response using a controlled server. |
+| Conversation | 20 | Four languages, corrections and consent. Challenge suites measure regressions. Hidden conversations remain unknown. |
+| Write-back | 15 | Check the case timeline in IST for attempt, opening, conversation, ownership, reminder, dispatch and verification history. Earlier cases may lack an opening. No payload or credentials in carrier rows. |
+| Ops | 15 | Filter a queue, claim a case, reply, release and review metrics. Keep access credentials private. |
+| Safety | 10 | Suppression after STOP, no financial promises, no raw customer details sent to a model. |
+| Engineering | 15 | Hosted hooks, build instructions, automated tests and limitations. Free hosting may sleep. |
+| Bonus | +30 | Demonstrate a working live bonus. Native scripts and serviceability can be demonstrated. No live voice claim. |
 
-- Product M1 through M6, 5.5/6. M2 is partial because free-host sleep prevents guaranteed coverage.
-- Release materials, 5.5/6. Repository, three-line summary, README, architecture and AI disclosure are complete. The URL is live but continued availability through January is unproven.
-- G1 and G2, 2/2 for the harness, explicit cost inputs and brand configuration. Real customer economics remain unmeasured.
-- Bonuses, 2.5/3. Serviceability and native scripts are implemented. Voice has an adapter and tests only.
+The official total is 100 base points plus one bonus category. The previous internal percentage counted deliverables equally and should not be interpreted as a score.
 
-Total 15.5/17, approximately 91 percent on the known checklist. Reconcile the private track page before treating this list as exhaustive.
+### Dashboard definitions
+
+Contacted means a simulated chat was opened. Resolved means the carrier verified a non-opt-out shipment decision, including a return. Median resolution measures the interval from the failed attempt to the first such check, using opening time if the attempt is missing. A conflict disqualifies that operation. The recovery proxy excludes returns. Rescued percentage counts delivered shipments with verified recovery over all opened shipments, only when delivery outcomes cover the cohort. An unanswered case or a STOP alone does not establish resolution.
+
+### Walkthrough rehearsal
+
+If the ops head reports a wrong reschedule, acknowledge the customer impact and claim the case to hold additional automation. Check the latest customer confirmation, the dispatch attempts and the carrier timeline before attempting any correction. Distinguish an incorrect confirmed slot from an ambiguous write response. If an action is in flight, check the carrier first. Reconfirm the correct slot and coordinate any reversal with operations. Verify the resulting booking, update the customer where permitted and preserve the incident as a regression test.
+
+Explain why the pilot prioritizes confirmed shipment recovery over open-ended automation. In week one measure the fraction opened within 30 minutes, reply rate, verified resolution latency, duplicate bookings, unwanted contacts after STOP and cost. Track later delivery and RTO by brand and attempt in comparable mature cohorts.

@@ -81,9 +81,10 @@ func (r Runner) OperatorReply(ctx context.Context, c Case, seen int64, actor, ac
 }
 
 type Event struct {
-	Version int64  `json:"version"`
-	Role    string `json:"role"`
-	Text    string `json:"text"`
+	At      time.Time `json:"at"`
+	Version int64     `json:"version"`
+	Role    string    `json:"role"`
+	Text    string    `json:"text"`
 }
 
 func (r Runner) Transcript(ctx context.Context, c Case, actor string) (int64, []Event, error) {
@@ -93,10 +94,28 @@ func (r Runner) Transcript(ctx context.Context, c Case, actor string) (int64, []
 	if e != nil {
 		return 0, nil, e
 	}
-	rows, e := r.DB.Query(ctx, `SELECT version,role,body,sealed,created_at FROM relay_dialogue WHERE tenant=$1 AND ndr=$2 AND version<=$3
- UNION ALL SELECT version,'control',CASE WHEN claimed THEN 'Operator joined' ELSE 'Control released' END,NULL,occurred FROM relay_handoffs WHERE tenant=$1 AND ndr=$2 AND version<=$3
- UNION ALL SELECT version,'control',CASE WHEN kind='remind' THEN body ELSE 'No reply · assigned to support' END,NULL,created_at FROM relay_notices WHERE tenant=$1 AND ndr=$2 AND version<=$3
- ORDER BY version,role DESC`, c.Tenant, c.NDR, v)
+	rows, e := r.DB.Query(ctx, `WITH shipment AS (
+ SELECT tenant,ndr,version,attempted_at,opened_at FROM relay_sessions WHERE tenant=$1 AND ndr=$2 AND awb=$4 AND version=$3
+), ops AS (
+ SELECT o.id,o.action,coalesce(t.version,s.version) AS version
+ FROM shipment s JOIN relay_operations o USING(tenant,ndr)
+ LEFT JOIN relay_turns t ON t.tenant=s.tenant AND t.ndr=s.ndr AND t.operation=o.id
+ WHERE o.awb=$4
+), history AS (
+ SELECT version,role,body,sealed,created_at,0::bigint AS seq FROM relay_dialogue WHERE tenant=$1 AND ndr=$2 AND version<=$3
+ UNION ALL SELECT 0,'carrier','Delivery attempt failed',NULL,attempted_at,0 FROM shipment WHERE attempted_at IS NOT NULL
+ UNION ALL SELECT 0,'control','Recovery case opened',NULL,opened_at,0 FROM shipment
+ UNION ALL SELECT version,'control',CASE WHEN claimed THEN 'Operator joined' ELSE 'Control released' END,NULL,occurred,0 FROM relay_handoffs WHERE tenant=$1 AND ndr=$2 AND version<=$3
+ UNION ALL SELECT version,'control',CASE WHEN kind='remind' THEN body ELSE 'No reply · assigned to support' END,NULL,created_at,0 FROM relay_notices WHERE tenant=$1 AND ndr=$2 AND version<=$3
+ UNION ALL SELECT o.version,'dispatch',o.action||' · '||e.state||' · attempt '||e.attempt,NULL,e.occurred,e.seq
+ FROM ops o JOIN relay_events e ON e.operation=o.id
+ UNION ALL SELECT o.version,'verification',o.action||' · '||c.outcome,NULL,c.checked_at,c.seq
+ FROM ops o JOIN relay_checks c ON c.operation=o.id
+ UNION ALL SELECT s.version,'voice','Voice reservation · current status '||v.state,NULL,v.created_at,0
+ FROM shipment s JOIN relay_voice v USING(tenant,ndr)
+)
+SELECT version,role,body,sealed,created_at FROM history
+ORDER BY created_at,version,CASE role WHEN 'control' THEN 0 WHEN 'customer' THEN 1 WHEN 'assistant' THEN 2 WHEN 'dispatch' THEN 3 ELSE 4 END,seq`, c.Tenant, c.NDR, v, c.AWB)
 	if e != nil {
 		return 0, nil, e
 	}
@@ -115,6 +134,7 @@ func (r Runner) Transcript(ctx context.Context, c Case, actor string) (int64, []
 				x.Text = string(raw)
 			}
 		}
+		x.At = at.UTC()
 		events = append(events, x)
 	}
 	if e = rows.Err(); e != nil {

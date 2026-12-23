@@ -68,7 +68,9 @@ func requiresClarification(t string) bool {
 		has(t, "करूँ", "செய்தால்", "कितना", "எதற்கு", "கட்டணம்", "avoid cancel", "what happens", "want delivery", "want my package")) {
 		return true
 	}
-	if pay && (word(t, "fail", "failed", "failure", "declined", "pending", "cashback", "charged", "deducted") ||
+	// A deferred payment question cannot authorize a prepaid switch.
+	if pay && (has(t, "after delivery", "on delivery", "after receiving", "upon receipt", "delivery ke baad", "डिलीवरी के बाद", "डिलीवरी पर", "டெலிவரிக்கு பிறகு", "வந்த பிறகு") ||
+		word(t, "fail", "failed", "failure", "declined", "pending", "cashback", "charged", "deducted") ||
 		has(t, "तरीका", "असफल", "कट गए", "कट गया", "தோல்வி", "keep cod", "keep it cod", "cash hi")) {
 		return true
 	}

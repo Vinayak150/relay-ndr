@@ -197,7 +197,7 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 		offset = 0
 	}
 	count := 0
-	for k, ws := range map[string][]string{"morning": {"morning", "subah", "सुबह", "காலை"}, "afternoon": {"afternoon", "dopahar", "दोपहर", "மதியம்"}, "evening": {"evening", "shaam", "sham", "शाम", "மாலை"}} {
+	for k, ws := range map[string][]string{"morning": {"morning", "subah", "savere", "savera", "सुबह", "सवेरे", "காலை"}, "afternoon": {"afternoon", "dopahar", "दोपहर", "மதியம்"}, "evening": {"evening", "shaam", "sham", "शाम", "மாலை"}} {
 		if word(text, ws...) {
 			slot = k
 			count++

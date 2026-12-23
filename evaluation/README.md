@@ -54,3 +54,7 @@ After inspecting errors, we retested both sides of pairs 5–8 and 21–24 using
 To run inference again use python3 -B evaluation/qwen.py and optionally python3 -B evaluation/diagnose_qwen.py in a clean checkout with .local created and that exact model installed. Ledgers are opened exclusively under .local to protect prior runs. Pass a fresh complete ledger path to score_qwen.py. The score checks completeness and rejects duplicate IDs. The diagnostic is intentionally a subset.
 
 Decision: no operational use. Preserve explicit channel consent outside model inference. A future advisory model should only rank questions allowed by known missing fields. Never infer a return from schedule-only context. Evaluate improvements on newly authored cases before changing this decision. Do not compare raw percentages to the earlier GPT-OSS run, which used a different task and label set.
+
+## Additional 24-case synthetic challenge
+
+The portal.tsv filename denotes the audit stage. These are self-authored probes, separate from organizer data and hidden tests. Six per language, frozen before replay. The first pass scored 22/24. A deferred payment question followed by yes could authorize prepaid, and the Hinglish morning alias savere was missed. With those fixes the replay scores 24/24. Run `go run ./cmd/challenge evaluation/portal.tsv`. The harness appends a bare yes to check whether a proposal could authorize a change.
