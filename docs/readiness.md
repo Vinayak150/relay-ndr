@@ -38,3 +38,27 @@ A free instance can sleep. Check both the application and the database throughou
 ## Hosted observations
 
 The first scan and existing test cases accounted for 2,015 unique sessions across 10 brands. Nine simulated chats opened within 30 minutes and 2,006 were late. This historical sandbox backlog cannot establish prospective service levels. The scan did not add shipment writes. Chrome verified queue pagination, filtering, operator claim and release at that size. New cases created after the opening-history change persist a localized first message at version zero. Earlier messages are never fabricated retroactively.
+
+After the opening-history change, the hosted scanner picked up a new Tamil case in 302 seconds without an evaluator open or shipment write. A Hindi case received STOP during a pending change. A later yes returned no messages, the sync endpoint showed suppression and the only new operation was verified opt-out. These two checks increased the total to 2,017 distinct sessions. A single timely example cannot establish continuous coverage.
+
+## Entrant checklist
+
+[AccioJob public rules](https://acciojob.com/aiopen/rules) list 26 December at 11:59 PM IST as the cutoff. Use the earlier date if other materials disagree. The first project commit is dated 23 December IST. The repository, live chat URL and first three lines of the README form the public submission package. Keep private keys out of the form and public repository.
+
+After submission the entrant must personally complete a single 15–20 minute camera and microphone walkthrough. The MP4 is supporting evidence only. Explain the following in your own words.
+
+- Problem understanding. Why does a verified slot change differ from a successful delivery? What would a matched control tell operations?
+- Build quality. Trace a lost response through the transaction, idempotency key and carrier timeline. Explain which failures demand human review.
+- AI judgment. Contrast the first-pass multilingual failures with the tuned replay. Explain why a language model cannot authorize a write and what the local model actually saw.
+- Explanation. Demonstrate a corrected proposal and STOP. Explain what happens to reminders when hosting sleeps and why private desk credentials are separate.
+
+## Internal readiness estimate
+
+For tracking only, count one point per completed check, half per partial check and zero for missing evidence. This is not the organizer's weighting. Exclude final submission, the contestant interview and future business results.
+
+- Product M1 through M6, 5.5/6. M2 is partial because free-host sleep prevents guaranteed coverage.
+- Release materials, 5.5/6. Repository, three-line summary, README, architecture and AI disclosure are complete. The URL is live but continued availability through January is unproven.
+- G1 and G2, 2/2 for the harness, explicit cost inputs and brand configuration. Real customer economics remain unmeasured.
+- Bonuses, 2.5/3. Serviceability and native scripts are implemented. Voice has an adapter and tests only.
+
+Total 15.5/17, approximately 91 percent on the known checklist. Reconcile the private track page before treating this list as exhaustive.
