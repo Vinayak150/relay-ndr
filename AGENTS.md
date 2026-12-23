@@ -2,3 +2,5 @@ Relay is a solo India AI Open FDE Build project. Work only in this repo. No publ
 Use small explicit Go modules of responsibility, typed contracts and deterministic tests. No direct model writes. Bind actions to tenant, NDR, shipment and confirmed revision. Never claim success before verification. Report actual tests, limitations and files concisely. Read only relevant files. Use docker-compose on this Mac. Do not edit global settings.
 
 Live monitor: record each milestone with ./scripts/monitor task "M# | short task" and finish with ./scripts/monitor done "M# | result". Record corrections or failures with fix or error and a short sanitized message. Run ./scripts/monitor verify for local PostgreSQL race tests and vet. Do not include secrets, raw output or customer data in events. Keep events untracked. CLI metadata comes from .local/cli.log when available.
+
+Use deterministic commands and direct edits for routine work. If a separate model run is useful, prefer Sol for ordinary bounded coding and Astra High for hard concurrency, policy or integration questions. Avoid duplicate reviews and report only measured usage.

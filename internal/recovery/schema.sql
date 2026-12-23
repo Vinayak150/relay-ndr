@@ -23,3 +23,6 @@ BEGIN
 END $$;
 CREATE OR REPLACE TRIGGER relay_history AFTER INSERT OR UPDATE OF state ON relay_operations
  FOR EACH ROW EXECUTE FUNCTION relay_record_event();
+
+CREATE INDEX IF NOT EXISTS relay_due ON relay_operations(tenant,due,id)
+ WHERE state IN ('pending','sending','uncertain');
