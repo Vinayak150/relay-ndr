@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+test -s .local/db-password || openssl rand -hex 24 > .local/db-password
+export RELAY_DB_PASSWORD=$(cat .local/db-password)
+export RELAY_DB="postgres://relay:$RELAY_DB_PASSWORD@127.0.0.1:55439/relay?sslmode=disable"
+if command -v docker-compose >/dev/null; then
+  docker-compose up -d --wait db
+else
+  docker compose up -d --wait db
+fi
+exec "$@"

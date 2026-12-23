@@ -1,0 +1,110 @@
+// Package recovery persists one operation per confirmed shipment decision.
+package recovery
+
+import (
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"math"
+	"relay/internal/tms"
+	"time"
+)
+
+//go:embed schema.sql
+var Schema string
+
+type Decision struct {
+	Tenant, NDR, AWB, Action string
+	Revision                 int64
+	Payload                  json.RawMessage
+}
+type Writer interface {
+	Write(context.Context, string, string, string, string, []byte) error
+}
+type Runner struct {
+	DB  *pgxpool.Pool
+	TMS Writer
+}
+
+var ErrConflict = errors.New("confirmed revision has different contents")
+var ErrBusy = errors.New("operation in flight or awaiting retry")
+
+// Enqueue accepts only validated and confirmed decisions from the policy layer.
+// The generated UUID survives process restarts and every attempt uses the saved bytes.
+func (r Runner) Enqueue(ctx context.Context, d Decision) (string, error) {
+	if d.Tenant == "" || d.NDR == "" || d.AWB == "" || !json.Valid(d.Payload) {
+		return "", errors.New("invalid decision")
+	}
+	var id string
+	err := r.DB.QueryRow(ctx, `INSERT INTO relay_operations AS o(tenant,ndr,awb,revision,action,payload)
+ VALUES($1,$2,$3,$4,$5,$6)
+ ON CONFLICT(tenant,ndr,revision) DO UPDATE SET revision=o.revision
+ WHERE o.awb=excluded.awb AND o.action=excluded.action AND o.payload=excluded.payload
+ RETURNING id::text`, d.Tenant, d.NDR, d.AWB, d.Revision, d.Action, []byte(d.Payload)).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrConflict
+	}
+	return id, err
+}
+
+// Deliver leases a single attempt without holding database locks across HTTP.
+// A stale worker cannot overwrite a newer attempt's result.
+func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, error) {
+	if token == "" {
+		return "", errors.New("missing token")
+	}
+	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review' WHERE tenant=$1 AND id=$2 AND state='sending' AND attempts>=4 AND due<=now()", tenant, id); err != nil {
+		return "", err
+	}
+	var awb, action string
+	var payload []byte
+	var attempt int
+	err := r.DB.QueryRow(ctx, `UPDATE relay_operations SET state='sending',attempts=attempts+1,due=now()+interval '45 seconds'
+ WHERE tenant=$1 AND id=$2 AND state IN ('pending','uncertain','sending') AND due<=now() AND attempts<4
+ RETURNING awb,action,payload,attempts`, tenant, id).Scan(&awb, &action, &payload, &attempt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		var state string
+		err = r.DB.QueryRow(ctx, "SELECT state FROM relay_operations WHERE tenant=$1 AND id=$2", tenant, id).Scan(&state)
+		if err != nil {
+			return "", err
+		}
+		switch state {
+		case "accepted", "rejected", "review":
+			return state, nil
+		}
+		return state, ErrBusy
+	}
+	if err != nil {
+		return "", err
+	}
+	request, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	writeErr := r.TMS.Write(request, token, awb, action, id, payload)
+	state := "accepted"
+	delay := 1 << attempt
+	if writeErr != nil {
+		state = "uncertain"
+		var limited *tms.RateLimitError
+		if errors.As(writeErr, &limited) {
+			delay = max(delay, int(math.Ceil(limited.RetryAfter.Seconds())))
+		}
+		if errors.Is(writeErr, tms.ErrRejected) && attempt == 1 {
+			state = "rejected"
+		} else if attempt >= 4 || errors.Is(writeErr, tms.ErrRejected) {
+			state = "review"
+		}
+	}
+	tag, err := r.DB.Exec(ctx, `UPDATE relay_operations SET state=$4,due=now()+$5*interval '1 second'
+ WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending'`, tenant, id, attempt, state, delay)
+	if err != nil {
+		return "", fmt.Errorf("persist result: %w", err)
+	}
+	if tag.RowsAffected() != 1 {
+		return "", ErrBusy
+	}
+	return state, writeErr
+}
