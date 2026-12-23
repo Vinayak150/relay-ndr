@@ -10,7 +10,7 @@ Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators nee
 
 ## Review without a login
 
-Open [the interactive demo](https://relay-ndr.onrender.com/review). Select **Claim case**, **Request details**, then **Release case**. Filter **Needs review** to inspect a lost response. Select **Suppressed** to verify that STOP removes the reply controls. Open **No response** to play the English, Hindi or Tamil voice preview. These eSpeak NG recordings use the provider scripts. No numbers are dialed. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
+Open [the interactive demo](https://relay-ndr.onrender.com/review). Start with **Carrier events only** on the lost response. Check the missing receipt. Select **Choose a different slot**, then **Claim case**, **Request details** and **Release case**. Select **Suppressed** to verify that STOP removes the reply controls. Open **No response** to play the English, Hindi or Tamil voice preview. These eSpeak NG recordings use the provider scripts. No numbers are dialed. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
 
 ## Try the local desk
 

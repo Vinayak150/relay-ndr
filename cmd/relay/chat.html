@@ -1,47 +1,52 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Delivery conversation</title><style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-:root{--ink:#16223d;--muted:#566681;--line:#dfe5ef;--blue:#304ee3;--navy:#111d38;--pale:#edf2ff;--shadow:0 3px 8px #14295706,0 1px 2px #14295705;color-scheme:light}
-body{background:#f3f6fb;color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select,a{font:inherit;color:inherit}a{color:var(--blue);text-underline-offset:3px}
-button,select,input{border:1px solid #d2daea;border-radius:9px;min-height:40px;background:white;padding:8px 13px;max-width:100%;min-width:0}
-button,summary,select{cursor:pointer}button{font-weight:600;box-shadow:0 1px 2px #10204a0a}
-button:hover,select:hover{border-color:#9caeee;background:#f6f8ff}
-button:disabled{opacity:.55;cursor:wait}
-.primary,#actions button:only-child,#actions button:nth-child(3){background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 3px 6px #2947e324,inset 0 1px #ffffff30}
-.primary:hover,#actions button:only-child:hover,#actions button:nth-child(3):hover{background:#203cbf}
-:focus-visible{outline:3px solid #6484ff;outline-offset:3px}
-h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.22;letter-spacing:-.035em}h1{font-size:24px}h2{font-size:21px}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#496080}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#1b211f;--muted:#56605c;--line:#dcded8;--accent:#b9380b;--paper:#f5f5f0;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,input,select,a{font:inherit;color:inherit}
+button,input,select,.cta{border:1px solid #a7ada8;background:white;border-radius:8px;padding:9px 14px;min-height:42px;min-width:0;max-width:100%}
+button,a,summary,select{cursor:pointer}
+button,.cta{font-weight:600;font-size:14px}
+a{color:var(--accent);text-underline-offset:4px}
+button:hover,.cta:hover{border-color:#454f48;background:#f6f6f3}
+button:disabled{opacity:.6;cursor:wait}
+button.primary,.primary,.cta.primary{color:white;background:var(--accent);border-color:var(--accent);box-shadow:inset 0 1px #ffffff30,0 2px 3px #5b290c14}
+button.primary:hover,.cta.primary:hover{background:#932b08}
+:focus-visible{outline:3px solid #336bdd;outline-offset:2px;box-shadow:0 0 0 2px white}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.035em}
+h2{font-size:20px}h3{font-size:17px}
+.eyebrow{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 @media(prefers-reduced-motion:no-preference){
-button,a,input,select{transition:background .18s,border-color .18s,box-shadow .18s,transform .16s}
-button:active:not(:disabled),.primary:active{transform:translateY(1px)}
-@keyframes appear{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}
-main,#thread p,#events li,#voice:not([hidden]){animation:appear .28s ease-out both}
+button,a,select{transition:background-color .16s,border-color .16s,transform .16s}
+button:active:not(:disabled),.cta:active{transform:translateY(1px)}
+@keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#thread p,#events li,.welcome,#voice:not([hidden]){animation:reveal .2s ease-out both}
 }
-body{background:radial-gradient(ellipse at 50% 0,#dce5ff,transparent 60%),#f2f5fb;min-height:100dvh;display:grid;place-items:center;padding:30px 16px}
-main{width:min(100%,510px);min-width:0;border:1px solid #dce4f3;background:white;box-shadow:0 25px 70px #18295114,0 2px 7px #18295108;border-radius:22px;overflow:hidden}
-header{display:flex;gap:13px;align-items:center;background:linear-gradient(114deg,#101c37,#223875);padding:24px;color:white}
-header h1{font-size:21px}header p{font-size:13px;color:#ccd6ff;margin-top:3px}
+@media(max-width:680px){input,select{font-size:16px}button,select,.cta{min-height:44px}}
+body{background:radial-gradient(#dcded6 1px,transparent 1px) 0 0/20px 20px,var(--paper);min-height:100dvh;display:grid;place-items:center;padding:30px 16px}
+main{width:min(100%,510px);min-width:0;border:1px solid var(--line);background:white;box-shadow:0 25px 70px #18295114,0 2px 7px #18295108;border-radius:16px;overflow:hidden}
+header{display:flex;gap:13px;align-items:center;background:#18201f;padding:24px;color:white}
+header h1{font-size:21px}header p{font-size:13px;color:#dae3de;margin-top:3px}
 #start{display:grid;gap:8px;padding:28px 28px 12px}#start p,#status,footer{font-size:13px;line-height:1.55;color:var(--muted)}
 #start h2{font-size:24px}label{font-weight:600;margin-top:11px}input{font-size:16px;width:100%;padding:12px}button{min-height:46px}#start button{margin-top:14px}
 footer{margin:10px 28px 0;padding:17px 0 21px;display:flex;justify-content:space-between;border-top:1px solid var(--line)}footer a{text-decoration:none;font-weight:600}footer a:hover{text-decoration:underline}
-#thread:not(:empty){padding:22px;overflow:auto;height:clamp(240px,52dvh,560px);background:#f4f7fc;display:flex;flex-direction:column;gap:13px}
-#thread p{max-width:87%;align-self:flex-start;border:1px solid #dce4f0;background:white;box-shadow:var(--shadow);padding:11px 15px;font-size:15px;border-radius:16px 16px 16px 4px;overflow-wrap:anywhere;white-space:pre-wrap}
-#thread .me{align-self:flex-end;background:#304ee3;border-color:#304ee3;color:white;border-radius:16px 16px 4px 16px}
-#status:not(:empty){padding:10px 24px 6px;color:#344b8b}#status.warn{color:#98321a}
+#thread:not(:empty){padding:22px;overflow:auto;height:clamp(240px,52dvh,560px);background:#f3f4ee;display:flex;flex-direction:column;gap:13px}
+#thread p{max-width:87%;align-self:flex-start;border:1px solid var(--line);background:white;box-shadow:0 1px 2px #0001;padding:11px 15px;font-size:15px;border-radius:16px 16px 16px 4px;overflow-wrap:anywhere;white-space:pre-wrap}
+#thread .me{align-self:flex-end;background:#164f47;border-color:#164f47;color:white;border-radius:16px 16px 4px 16px}
+#status:not(:empty){padding:10px 24px 6px;color:#214b44}#status.warn{color:#98321a}
 #send{display:flex;gap:10px;margin:15px 22px}#send input{flex:1}
 @media(max-width:520px){body{padding:14px 10px}#start{padding:22px 19px 12px}header{padding:20px}footer{margin-inline:20px}#thread:not(:empty){padding:16px}#send{margin:12px 14px}}
-</style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="#4564FF"/><path d="M7 14l6-6h10l-6 6zM7 27l7-8h8l-7 8z" fill="#FFF"/><path d="M19 16l8-8a9 9 0 0 1-1 12l-2 1 5 6h-8l-4-6 5-5z" fill="#97EBFF"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery recovery · Evaluation sandbox</p></div></header><form id="start"><h2>Open a shipment</h2><p>Use an open AWB and its matching sandbox key. Confirmed changes update the test shipment.</p><label for="awb">Shipment AWB</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><input id="message" placeholder="Type your message…" aria-label="Message" autocomplete="off" required maxlength="4000"><button class="primary">Send</button></form><footer><a href="/review">← Reviewer demo</a><a href="/">Operator desk</a></footer></main>
+</style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><h2>Open a test shipment</h2><p>Enter the tracking number (AWB) and key for the same sandbox. Confirmed changes update that test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><input id="message" placeholder="Type your message…" aria-label="Message" autocomplete="off" required maxlength="4000"><button class="primary">Send</button></form><footer><a href="/review">← No-key demo</a><a href="/">Operator desk</a></footer></main>
 <script>
 "use strict";const $=id=>document.getElementById(id);let handle="",busy=false,cursor=0,suppressed=false;
-function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;if(me)p.className="me";$("thread").append(p);p.scrollIntoView({block:"nearest"})}
+function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);p.scrollIntoView({block:"nearest"})}
 async function api(path,data){const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});return await r.json()}
 function messages(d){for(const m of d.messages||[])add(m.text)}
 function lock(x){busy=x;for(const b of document.querySelectorAll("button"))b.disabled=x}
 let syncFailures=0, uncertain=false;
 function notify(text,warn=false){$("status").textContent=text;$("status").classList.toggle("warn",warn)}
 function reopen(){
- handle="";cursor=0;syncFailures=0;
+ handle="";cursor=0;syncFailures=0;$("message").value="";
  $("start").hidden=false;$("send").hidden=true;
  $("thread").replaceChildren();
  notify("Session unavailable. Reopen the same shipment and check its status before repeating any change.",true);
@@ -54,7 +59,7 @@ $("start").onsubmit=async e=>{
   const d=await api("",{awb:$("awb").value.trim(),tms_api_key:$("key").value.trim()});
   if(!d.conversation_id)throw Error();
   $("key").value="";handle=d.conversation_id;uncertain=false;
-  messages(d);$("start").hidden=true;$("send").hidden=false;notify("Connected");
+  messages(d);$("start").hidden=true;$("send").hidden=false;notify("Connected");$("message").focus();
  }catch(err){
   notify(err.status===409?"This shipment is busy. Check its status and try again shortly.":err.status===404?"No open NDR found for this AWB and key.":"Could not open the shipment. Check the sandbox and credentials.",true)
  }finally{lock(false)}

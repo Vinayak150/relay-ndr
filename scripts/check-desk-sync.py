@@ -1,0 +1,55 @@
+from playwright.sync_api import sync_playwright
+import sys
+root=sys.argv[1]
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='chrome',headless=True)
+ for width in [390,1360]:
+  p=b.new_page(viewport={'width':width,'height':900})
+  p.set_default_timeout(4500)
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  row=dict(id='synthetic-case',owner='',language='en',action='reattempt',state='uncertain',receipt='unknown',mode='human',version=2,advice='Check carrier')
+  def desk(route):
+   url=route.request.url
+   assert route.request.method=='GET'
+   if url.endswith('metrics'):route.fulfill(json=dict(contacted=1,recovery_proxy=None,rescued_percent=None,median_resolution_seconds=None))
+   elif url.endswith('cases'):route.fulfill(json=[row])
+   else:route.fulfill(json=dict(version=row['version'],events=[dict(version=2,at='2026-12-24T00:00:00Z',role='dispatch',text='Unknown')]))
+  p.route('**/desk/**',desk)
+  p.goto(root)
+  p.click('#access summary')
+  p.fill('#token','local-test-only')
+  p.click('#auth button')
+  p.click('.row')
+  p.get_by_text('Claim case',exact=True).wait_for()
+  row.update(version=3,mode='suppressed',advice='Contact stopped. No further messages.')
+  p.evaluate('poll()')
+  p.get_by_text('Case changed. Refresh before taking action.').wait_for()
+  assert p.locator('#actions button').count()==0
+  p.click('#refresh')
+  p.get_by_text('Contact stopped. No further messages.',exact=True).wait_for()
+  assert p.locator('#actions button').count()==0
+  p.click('#logout')
+  sent=[]
+  def chat(route):
+   url=route.request.url
+   if url.endswith('/sync'):route.fulfill(json=dict(version=2,messages=[],suppressed=True))
+   elif url.endswith('/messages'):
+    sent.append(route.request.post_data_json['text'])
+    route.fulfill(json=dict(messages=[dict(text='अब कोई संदेश नहीं भेजा जाएगा।')]))
+   else:route.fulfill(json=dict(conversation_id='local',messages=[dict(text='வணக்கம்')]))
+  p.route('**/api/eval/**',chat)
+  p.goto(root+'/chat')
+  p.fill('#awb','synthetic')
+  p.fill('#key','test-only')
+  p.click('#start button')
+  p.locator('#thread p[lang=ta]').wait_for()
+  assert p.input_value('#key')==''
+  p.fill('#message','STOP')
+  p.click('#send button')
+  p.locator('#thread p[lang=hi]').wait_for()
+  p.evaluate('sync()')
+  p.locator('#send').wait_for(state='hidden')
+  assert sent==['STOP'] and not errors
+  print('Synthetic operator and chat passed',width)
+  p.close()

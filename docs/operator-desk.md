@@ -21,3 +21,11 @@ The queue polls every four seconds. Operator actions require a matching displaye
 ## Verification
 
 Run `./scripts/monitor verify`. To include browser tests set RELAY_TEST_CHROME to the absolute path of the Chrome executable. Tests use an isolated profile, a loopback server and synthetic PostgreSQL records.
+
+### Reviewer walkthrough
+
+Open /review without a token. The synthetic queue starts with the missing carrier response. Choose **Carrier events only** to isolate dispatch attempts and verification results. A missing response leaves the result unknown. A verified change still needs separate delivery evidence.
+
+Select **Choose a different slot**, claim the case, send **Request details** and release it. Inspect the Tamil address update, the Hindi opt-out and the recorded voice preview. Changing cases clears the timeline filter. Filtering a selection off the page clears its controls. The Attention filter includes unassigned human cases and carrier exceptions. The narrower Needs review filter matches uncertain and review states.
+
+Run `python3 scripts/check-review.py http://127.0.0.1:8093` using Python Playwright and Chrome with the app running. The browser check exercises demo isolation, keyboard filtering, case handoff, opt-out and audio at four widths.

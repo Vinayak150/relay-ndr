@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 root=sys.argv[1].rstrip('/')
 with sync_playwright() as playwright:
  b=playwright.chromium.launch(channel='chrome',headless=True)
- for w in (1360,390):
+ for w in (1360,940,390,320):
   p=b.new_page(viewport={'width':w,'height':880})
   p.set_default_timeout(10000)
   calls=[];errors=[]
@@ -15,12 +15,26 @@ with sync_playwright() as playwright:
   btn('Claim case').wait_for()
   assert p.locator('.row').count()==5 and not p.locator('#auth').is_visible()
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  case=lambda ref:p.locator(f'[data-case-id="{ref}"]')
+  assert case('SEA-2187').get_attribute('aria-pressed')=='true'
+  assert 'may have succeeded' in p.inner_text('#advice')
+  btn('Carrier events only').focus()
+  p.keyboard.press('Space')
+  assert p.locator('#events li:visible').count()==3
+  assert not p.locator('#events li[data-role=customer]').first.is_visible()
+  p.select_option('#filter','attention')
+  assert p.locator('.row').count()==2
+  p.select_option('#filter','all')
+  case('SKY-1042').click()
+  p.locator('#events li[data-role=assistant]').last.wait_for()
+  assert p.locator('#events li:visible').count()==3 and not p.is_visible('#evidence')
   btn('Claim case').click()
   btn('Request details').click()
   p.locator('#events li[data-role="operator"]').wait_for()
   btn('Release case').click()
   btn('Claim case').wait_for()
   p.select_option('#filter','review')
+  assert not btn('Claim case').count() and not p.is_visible('#history')
   assert p.locator('.row').count()==1
   p.locator('.row').click()
   p.locator('#events').filter(has_text='Response lost').wait_for()
@@ -29,7 +43,7 @@ with sync_playwright() as playwright:
   p.locator('#events').filter(has_text='Opt-out applied').wait_for()
   assert not btn('Claim case').count()
   p.select_option('#filter','all')
-  p.locator('.row').last.click()
+  case('BAY-5931').click()
   for lang in ['en','hi','ta']:
    p.select_option('#speech',lang)
    assert p.locator('#scriptCopy').get_attribute('lang')==lang
@@ -39,11 +53,11 @@ with sync_playwright() as playwright:
     p.wait_for_timeout(100)
    else:raise AssertionError((lang,p.inner_text('#audioNote')))
    btn('Stop preview').click()
-  p.locator('.row').first.click()
+  case('SUN-3105').click()
   assert not p.is_visible('#voice')
   p.locator('#reset').click()
   btn('Claim case').wait_for()
-  assert p.locator('#events li').count()==3
+  assert p.locator('#events li').count()==6
   assert not errors and set(calls)=={'document'}, (calls,errors)
   print(w,'passed',calls)
   p.close()
