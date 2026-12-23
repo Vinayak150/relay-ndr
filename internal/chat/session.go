@@ -126,6 +126,9 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 			"मैं इस भुगतान अनुरोध की पुष्टि नहीं कर सकता। अनजान लिंक न खोलें और ओटीपी या यूपीआई पिन किसी को न बताएं। विक्रेता के आधिकारिक ऐप या वेबसाइट पर अपना ऑर्डर जाँचें।",
 			"இந்தப் பணக் கோரிக்கையை என்னால் சரிபார்க்க முடியாது. அறிமுகமற்ற இணைப்பைத் திறக்காதீர்கள். OTP அல்லது UPI PIN பகிராதீர்கள். விற்பனையாளரின் அதிகாரப்பூர்வ செயலி அல்லது இணையதளத்தில் ஆர்டரைச் சரிபார்க்கவும்.")}
 	}
+	if nonShipmentObject(text) {
+		return s.Question(TopicScope)
+	}
 	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
 	}
@@ -159,6 +162,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if match := keepAndPay.FindStringSubmatch(text); match != nil && (prior == nil || prior.Action != "address") {
 		text = match[1]
 	}
+	text = signedWindows(text, prior, now)
 	text = scopedReplacement(text, prior, now)
 	if text == "" {
 		return s.Question(TopicScope)

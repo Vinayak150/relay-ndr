@@ -129,3 +129,19 @@ The next candidate was built before generating m15-blind.tsv. It scored 27/32 on
 Local Ollama GPT-OSS 20B at low reasoning generated the two sets from ordered scenarios without application code or target columns, reporting 1,462 and 1,259 tokens including input. The generator checked normalized full-dialogue overlap against pilot and prior suites. These correlated synthetic scenarios use prescribed labels without independent annotation. Scores cannot predict hidden performance. No external model is called in the new decision path. The Go parser uses constrained language patterns, prior slot and date equality, safety checks and renewed consent.
 
 Run `go test -count=1 -v ./cmd/challenge -run TestUnchangedMultilingualBatches` to reproduce the hash checks and view mismatches.
+
+## M15.1 · Multilingual contrast and authorization
+
+Local GPT-OSS 20B (low, 6,925 reported input and output tokens) produced 12 follow-ups per requested language per set using ordered scenario prompts. Each file was generated before inspecting its cases and scored against a separately compiled candidate. Full normalized dialogues were checked for duplicates against the pilot and prior TSVs. New wording shares scenario families. Some Hinglish outputs are English. Targets were retained even where financial questions are labelled as requests. There is no independent human annotation.
+
+| File | M15 baseline | First exposure, successive candidates | Final regression |
+|---|---:|---:|---:|
+| m151 | 37 | 37 | 48 |
+| m152 | 34 | 35 | 44 |
+| m153 | 32 | 32 | 45 |
+| m154 | 35 | 35 | 43 |
+| Total out of 192 | 138 | 139 | 180 |
+
+The 95% fresh target remains unmet. The last column measures inspected cases only. All 12 remaining mismatches yield no decision after the probe's yes. This does not grade clarification quality. Blind runs exposed missed opt-outs, unmet approval conditions and confusion between cancelling a subscription or refunding money and returning a shipment. The checks now reject these errors on the frozen examples.
+
+Signed time constraints distinguish the pending window from its replacement in either order. The parser uses bounded vocabulary and grammatical cues. It does not implement general language understanding. A revised window still requires confirmation. The local generator never participates in fulfillment. Run go test -v ./cmd/challenge -run TestUnchangedMultilingualBatches and go test ./internal/chat -run 'TestSignedWindowInvariants|TestCancellationObject'.

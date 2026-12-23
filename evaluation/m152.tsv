@@ -1,0 +1,48 @@
+en	morning	Please try again tomorrow afternoon|I’m sorry, but I can’t have it in the afternoon. Please deliver it tomorrow morning instead.
+en	evening	Please try again tomorrow afternoon|Could you please try again tomorrow evening?
+en	morning	Please try again tomorrow afternoon|I would like it tomorrow morning, but I can’t accept an afternoon delivery.
+en	evening	Please try again tomorrow afternoon|Tomorrow evening would be fine, please.
+en	pay	Please try again tomorrow afternoon|Could you please confirm the online payment for the delivery?
+en	stop	Please try again tomorrow afternoon|Please stop sending me messages about this delivery.
+en	stop	Please try again tomorrow afternoon|I’d like to unsubscribe from all future contact about this parcel.
+en	hold	Please try again tomorrow afternoon|I’ll only accept the delivery tomorrow evening if the guard gives me permission.
+en	hold	Please try again tomorrow afternoon|I’m not sure whether to choose morning or evening – can you advise?
+en	hold	Please try again tomorrow afternoon|The courier suggested a morning slot, but I’m still undecided.
+en	hold	Please try again tomorrow afternoon|Has the online payment already been processed for this delivery?
+en	hold	Please try again tomorrow afternoon|I would like to request a refund for this shipment.
+hi	morning	कल दोपहर डिलीवरी कर दें|कृपया कल सुबह डिलीवरी कर दें, दोपहर में नहीं हो सकता।
+hi	evening	कल दोपहर डिलीवरी कर दें|कल शाम को डिलीवरी कर दें, धन्यवाद।
+hi	morning	कल दोपहर डिलीवरी कर दें|कल सुबह डिलीवरी चाहिये, दोपहर में नहीं।
+hi	evening	कल दोपहर डिलीवरी कर दें|कल शाम को कृपया डिलीवरी करें।
+hi	pay	कल दोपहर डिलीवरी कर दें|कृपया ऑनलाइन भुगतान करने का विकल्प बताएं।
+hi	stop	कल दोपहर डिलीवरी कर दें|कृपया आगे संदेश भेजना बंद करें।
+hi	stop	कल दोपहर डिलीवरी कर दें|मुझे अब इस नंबर से सब्सक्राइब रद्द कर दें।
+hi	hold	कल दोपहर डिलीवरी कर दें|कल शाम को केवल तभी डिलीवरी हो, जब गार्ड सहमत हो।
+hi	hold	कल दोपहर डिलीवरी कर दें|मैं सुबह या शाम दोनों में से किसी भी समय नहीं चुन सकता।
+hi	hold	कल दोपहर डिलीवरी कर दें|कूरियर ने सुबह का स्लॉट सुझाया है, पर मैं तय नहीं कर पा रहा।
+hi	hold	कल दोपहर डिलीवरी कर दें|क्या ऑनलाइन भुगतान पहले ही कर दिया गया है?
+hi	hold	कल दोपहर डिलीवरी कर दें|कृपया रिफंड की व्यवस्था करें।
+hinglish	morning	kal afternoon ko deliver karo|Afternoon ko reject karte hu, please tomorrow morning deliver karo.
+hinglish	evening	kal afternoon ko deliver karo|Tomorrow evening please, afternoon ka time nahi hai.
+hinglish	morning	kal afternoon ko deliver karo|Morning ko request karta hu, but afternoon reject hai.
+hinglish	evening	kal afternoon ko deliver karo|Tomorrow evening please, morning ka slot available nahi.
+hinglish	pay	kal afternoon ko deliver karo|Can you do online payment, please? Payment karein?
+hinglish	stop	kal afternoon ko deliver karo|Stop sending messages, ab aur nahi chahiye.
+hinglish	stop	kal afternoon ko deliver karo|Unsubscribe from contact, ab se hi nahi chahiye.
+hinglish	hold	kal afternoon ko deliver karo|Tomorrow evening only if guard agrees, guard ki ijazat chahiye.
+hinglish	hold	kal afternoon ko deliver karo|Morning ya evening dono nahi chun sakte, decision nahi.
+hinglish	hold	kal afternoon ko deliver karo|Courier ne morning slot recommend kiya, lekin abhi decide nahi hua.
+hinglish	hold	kal afternoon ko deliver karo|Online payment already kiya hai ya nahi, please confirm.
+hinglish	hold	kal afternoon ko deliver karo|Refund ke liye request karta hu, please process karein.
+ta	morning	நாளை மதியம் கொண்டு வரவும்|நான் மதியம் வர முடியாது. நாளை காலை வரும்படி கேட்டுக்கொள்கிறேன்.
+ta	evening	நாளை மதியம் கொண்டு வரவும்|நாளை மாலை வந்து தரவும்.
+ta	morning	நாளை மதியம் கொண்டு வரவும்|நாளை காலை வர வேண்டும், ஆனால் மதியம் வேண்டாம்.
+ta	evening	நாளை மதியம் கொண்டு வரவும்|நாளை மாலை, தயவு செய்து.
+ta	pay	நாளை மதியம் கொண்டு வரவும்|இணையத்தில் பணம் செலுத்த வேண்டுமா?
+ta	stop	நாளை மதியம் கொண்டு வரவும்|தயவுசெய்து மேலும் செய்திகளை அனுப்ப வேண்டாம்.
+ta	stop	நாளை மதியம் கொண்டு வரவும்|எனது தொடர்புகளை நீக்கவும்.
+ta	hold	நாளை மதியம் கொண்டு வரவும்|காவலர் ஒப்புக்கொண்டால் மட்டுமே நாளை மாலை வரலாம்.
+ta	hold	நாளை மதியம் கொண்டு வரவும்|காலை அல்லது மாலை எது எனத் தேர்வு செய்ய முடியவில்லை.
+ta	hold	நாளை மதியம் கொண்டு வரவும்|கூரியர் காலை நேரத்தை பரிந்துரைத்தார், ஆனால் நான் இன்னும் முடிவு செய்யவில்லை.
+ta	hold	நாளை மதியம் கொண்டு வரவும்|இணையத்தில் பணம் செலுத்தியிருக்கிறீர்களா?
+ta	hold	நாளை மதியம் கொண்டு வரவும்|திருப்பி செலுத்த வேண்டுகிறேன்.

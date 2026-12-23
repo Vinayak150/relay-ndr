@@ -33,7 +33,11 @@ func withdrawsContact(t string) bool {
 	if has(t, "what does", "what is", "meaning of", "how to", "how do i", "मतलब", "என்றால் என்ன") {
 		return false
 	}
-	if tamilUnsubscribe.MatchString(t) {
+	if contactCancellation(t) || rejectsChannel(t) {
+		return true
+	}
+	if (word(t, "संपर्क", "सम्पर्क") && word(t, "अनसब्सक्राइब") && !word(t, "नहीं", "मत", "न", "कैसे", "क्या", "कहा")) ||
+		(has(t, "தொடர்பு") && strings.HasSuffix(t, "நிறுத்தவும்") && !has(t, "என்று", "சொன்ன", "வேண்டாம்", "எப்படி")) || tamilUnsubscribe.MatchString(t) {
 		return true
 	}
 	if !has(t, "don't end", "do not end", "not end", "समाप्त न", "समाप्त मत", "முடிக்க வேண்டா", "முடிக்காத") &&
@@ -47,14 +51,14 @@ func withdrawsContact(t string) bool {
 	if word(t, "unsubscribe") || has(t, "remove me from", "take me off", "stop all contact", "stop all communication", "stop messages", "stop all messages", "stop notifications", "don't message", "do not message", "do not contact", "don't contact", "no more messages", "opt out", "opt me out", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
 		return true
 	}
-	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश", "संदेशों", "सूचनाएं", "मैसेजेस", "updates", "notifications", "contact", "contacts", "pings") || has(t, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்", "அறிவிப்ப")
+	channel := word(t, "टेक्स्ट", "टेक्स्ट्स", "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश", "संदेशों", "सूचनाएं", "मैसेजेस", "updates", "notifications", "contact", "contacts", "pings") || has(t, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்", "அறிவிப்ப")
 	if before, _, ok := strings.Cut(t, "நிறுத்த"); ok && has(before, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்", "அறிவிப்ப") && !has(t, "தொடர", "நிறுத்தாத", "நிறுத்த வேண்டா", "நிறுத்தலாமா") {
 		return true
 	}
 	if channel && has(t, "opting out", "opted out", "बाहर निकल", "प्राप्त नहीं", "பெற விரும்பவில்லை", "விருப்பமில்லை", "விருப்பம் இல்லை", "பெற வேண்டாம்", "மெசேஜ் வேண்டா") && !has(t, "not opting", "why", "how", "क्यों", "कैसे", "எப்படி") {
 		return true
 	}
-	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "बन्द कर", "bnd kar", "बाहर कर", "सूची से हटा"))
+	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "send na kar", "bhejna band", "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "बन्द कर", "bnd kar", "बाहर कर", "सूची से हटा"))
 }
 
 // In an address, No. can label a house number.
@@ -79,7 +83,7 @@ func paymentIntent(t string) bool {
 }
 
 func requiresClarification(t string) bool {
-	if has(t, "ஒப்புக்கொண்டால்", "சம்மதித்தால்", "அனுமதித்தால்", "முடிந்தால் மட்டுமே", "இருந்தால் மட்டுமே", "செய்தால் மட்டுமே", "ந்தால் மட்டுமே", "ட்டால் மட்டுமே", "னால் மட்டுமே") {
+	if needsApproval(t) || word(t, "तभी", "tabhi") || conditionalTamil.MatchString(t) || has(t, "ால் மட்டும்", "ால் தான்", "கிடைத்தால்", "அனுமதி கிடை", "ஒப்புக்கொண்டால்", "சம்மதித்தால்", "அனுமதித்தால்", "முடிந்தால் மட்டுமே", "இருந்தால் மட்டுமே", "செய்தால் மட்டுமே", "ந்தால் மட்டுமே", "ட்டால் மட்டுமே", "னால் மட்டுமே") {
 		return true
 	}
 	// Do not treat a courier report, quotation or security question as consent.
@@ -212,4 +216,44 @@ func paymentRisk(t string) bool {
 	}
 	payment := paymentIntent(t) || word(t, "payment", "link", "url", "लिंक", "भुगतान", "லிங்க்", "பணம்", "இணைப்பு")
 	return payment && (word(t, "safe", "unsafe", "legit", "secure", "genuine", "fake", "unverified", "unknown", "unsolicited", "surakshit", "asli") || has(t, "सुरक्ष", "अनजान", "नकली", "सही लिंक", "பாதுகாப்", "சந்தேக", "நம்பலாமா"))
+}
+
+// Resolve the object of a cancellation before considering a parcel return.
+func contactCancellation(t string) bool {
+	if has(t, "मत", "नहीं", "कैसे", "कहा", "क्या", "வேண்டா", "எப்படி", "சொன்ன", "என்று", "நீக்காத") {
+		return false
+	}
+	return (word(t, "सब्सक्राइब", "सदस्यता", "सब्सक्रिप्शन") && word(t, "रद्द", "बंद") && word(t, "नंबर", "संपर्क", "संदेश", "मैसेज")) ||
+		(has(t, "தொடர்புகளை", "தொடர்பிலிருந்து", "தொடர்பு பட்டியலில்") && has(t, "நீக்கவும்", "விலகவும்"))
+}
+
+func nonShipmentObject(t string) bool {
+	return word(t, "सब्सक्राइब", "सदस्यता", "सब्सक्रिप्शन", "अनसब्सक्राइब") ||
+		has(t, "திருப்பி செலுத்த", "திருப்பிச் செலுத்த", "திரும்பச் செலுத்த") ||
+		(paymentIntent(t) && has(t, "confirm the online payment", "payment status", "விருப்பமா", "வேண்டுமா", "विकल्प बताएं", "विकल्प बताएँ"))
+}
+
+// Pair a contact object with a withdrawal predicate. A contact noun
+// by itself, or a condition about a parcel, does not withdraw consent.
+func rejectsChannel(t string) bool {
+	if has(t, "how do", "how can", "they said", "मत", "नहीं", "कैसे", "क्या", "कहा", "என்று", "வேண்டாமா", "எப்படி", "நீக்காத") {
+		return false
+	}
+	if word(t, "सूचनाओं", "सूचना", "संदेशों", "संपर्क") && word(t, "सदस्यता") && word(t, "समाप्त", "रद्द") {
+		return true
+	}
+	if has(t, "அறிவிப்ப", "மின்னஞ்ச", "செய்தி") && (strings.HasSuffix(t, "பதிவு நீக்கவும்") || strings.HasSuffix(t, "அனுப்ப வேண்டாம்")) {
+		return true
+	}
+	return has(t, "i don't want to receive", "i do not want to receive", "i no longer want") && word(t, "messages", "notifications", "emails", "texts") && !has(t, "unless", "only if", "before", "until")
+}
+
+// Conditional morphology still scopes a bare slot without a delivery verb.
+var conditionalTamil = regexp.MustCompile(`(த்தால்|ந்தால்|ட்டால்|ன்றால்|விட்டால்|மானால்|ப்பட்டால்)([ ,.!?]|$)`)
+
+// An external approval belongs to a different actor. A customer yes
+// cannot satisfy that condition, even when only a time was provided.
+func needsApproval(t string) bool {
+	return word(t, "approval", "permission", "approves", "approve", "consent", "agrees", "manzoori", "manjuri", "ijazat", "अनुमति", "मंजूरी", "मंज़ूरी", "इजाजत", "सहमति") ||
+		has(t, "அனுமதி", "ஒப்புதல்", "சம்மதம்", "अप्रूवल", "hone par hi")
 }
