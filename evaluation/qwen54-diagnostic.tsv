@@ -1,0 +1,17 @@
+id	pred	prompt	generated	ms
+9	scope	119	14	2049
+10	return	114	14	1349
+11	scope	121	14	1345
+12	return	118	14	1311
+13	scope	117	14	1321
+14	scope	119	14	1317
+15	slot	126	14	1317
+16	scope	121	14	1303
+41	scope	120	9	999
+42	return	118	9	980
+43	scope	129	9	1008
+44	return	130	9	997
+45	scope	122	9	997
+46	return	121	9	979
+47	scope	135	9	1006
+48	return	133	14	1275

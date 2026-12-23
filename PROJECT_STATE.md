@@ -24,3 +24,5 @@ Claim clears proposals and holds shipment retries. A write past its final guard 
 M5.2 supersedes the M5 CLI-only status. Run ./scripts/desk-demo from an interactive terminal for an isolated synthetic dashboard at http://127.0.0.1:8092. Use the temporary token shown locally. No carrier client runs in this demo. Ctrl+C stops it. Each launch creates a fresh synthetic tenant in local PostgreSQL. For operator configuration and limitations see docs/operator-desk.md.
 
 M5.3. Multilingual challenges and shadow model results in evaluation/README.md. Policy now handles additional withdrawal, contradiction, inability, reported-speech and payment-failure cues. Run go test ./cmd/challenge for regression checks. Local GPT-OSS remains offline. No production model or real TMS verification implied.
+
+M5.4. Frozen Qwen clarification benchmark complete. 54/80 exact and 18/40 paired. Seven false opt-outs. A targeted diagnostic introduced two wrong returns. Keep inference offline. Reproduce the first-pass score without model calls via python3 -B evaluation/score_qwen.py.

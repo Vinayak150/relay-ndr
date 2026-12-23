@@ -16,3 +16,5 @@ M5 takeover. ChatGPT made direct Go and SQL edits with no separate CLI model run
 M5.2. Local Codex CLI gpt-6.2-sol medium generated the first operator dashboard HTML and checked JavaScript syntax. The run reported 24,802 tokens. ChatGPT implemented the Go endpoints, data handling, tests, demo and subsequent UI changes directly. Tests exposed an overbroad relaxation of version checks, now restricted to a dedicated human-controlled path. Chrome exercised synthetic cases on loopback only.
 
 M5.3. Direct Go and Python changes via ChatGPT. No new Codex CLI model. Local Ollama gpt-oss:20b with low reasoning classified 64 synthetic cases in isolation. The 29/64 label score and two invalid outputs rule out using this configuration for action selection. See evaluation/README.md for first runs, test limitations and counters.
+
+M5.4. Local Ollama Qwen3.8 27B UD-Q4_K_M, thinking disabled. 80 independent synthetic turns or turn sequences, plus a 16-case post-hoc prompt diagnostic. 16,966 total local tokens. No Codex CLI run. Inference was offline and isolated from operational data. See evaluation/README.md for risks and reproducible scores.
