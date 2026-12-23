@@ -1,0 +1,13 @@
+.local/
+.env*
+!.env.example
+*.log
+*.zip
+*.jsonl
+*.pem
+.DS_Store
+node_modules/
+dist/
+__pycache__/
+.venv/
+coverage/
