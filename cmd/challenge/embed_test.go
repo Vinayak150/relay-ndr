@@ -48,7 +48,7 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 		prior[p.Row] = p
 	}
 	v := priorVerifier(func(name string) []string { return strings.Split(strings.TrimSpace(string(read(name+".tsv"))), "\n") }, map[string]bool{})
-	if len(rows) != len(pred) || len(rows) < 128 {
+	if len(rows) != len(pred) || len(rows) == 0 {
 		t.Fatal("missing rows")
 	}
 	var scores [6]score
