@@ -43,3 +43,9 @@ The voice adapter is an outbound test notification for a consenting verified num
 Cost per rescue uses total cohort cost in paise divided by delivered cases with verified recovery. Import final cost and delivery records into relay_economics by tenant and NDR. Missing coverage or zero rescues yields an unavailable metric. The sandbox lacks these final business outcomes.
 
 See [architecture](ARCHITECTURE.md), [discovery](docs/discovery.md), [operator guide](docs/operator-desk.md) and [AI usage](docs/ai-usage.md).
+
+## Test no-response calls locally
+
+Run `sh scripts/pbx/check.sh` with Docker, Compose, Go, Python 3 and FFmpeg. It builds Asterisk, disables container networking and dials only the loopback SIP endpoint. PostgreSQL records a synthetic reminder and handoff. The test rejects early dialing and duplicate attempts. A local receiver answers the call and records the audio. The verifier compares duration and the signal envelope with the expected clip. The untracked .local folder contains only synthetic call evidence for this test. No public trunk, recipient number or billing account participates. The web demo plays previews. Public telephone delivery remains unverified.
+
+The hosted poller backs off after incomplete scans, starting at 30 seconds and capping at five minutes. Scans have a four-minute deadline. A successful scan restores the usual five-minute interval. Shutdown cancels temporary recovery workers. This does not eliminate free-tier sleep.

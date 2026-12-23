@@ -238,6 +238,9 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 			break
 		}
 	}
+	if len(slots) > 1 && slots[0] == "" {
+		return s.Question(TopicSlot)
+	}
 	if len(days) > 1 || len(slots) > 1 || word(text, "or", "या", "instead-of") {
 		return s.say("clarify")
 	}

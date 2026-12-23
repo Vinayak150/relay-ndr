@@ -44,6 +44,7 @@ type conversation struct {
 }
 
 type server struct {
+	lifetime      context.Context
 	db            *pgxpool.Pool
 	origin        string
 	recoverTenant func(recovery.Runner, context.Context, string) error
@@ -66,7 +67,7 @@ func handler(db *pgxpool.Pool, enabled bool, origin string) http.Handler {
 }
 
 func newServer(db *pgxpool.Pool, origin string) *server {
-	return &server{db: db, origin: origin, clients: make(map[string]*credential),
+	return &server{lifetime: context.Background(), db: db, origin: origin, clients: make(map[string]*credential),
 		cases: make(map[recovery.Case]*conversation), sessions: make(map[string]*conversation)}
 }
 
@@ -102,7 +103,7 @@ func (s *server) sweep() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.expire(time.Now())
-	if len(s.clients) == 0 {
+	if len(s.clients) == 0 || s.lifetime.Err() != nil {
 		s.timer = nil
 	} else {
 		s.timer.Reset(time.Minute)
@@ -143,11 +144,11 @@ func (s *server) reserve(c recovery.Case, key *credential, token string) (*conve
 	if key.token == "" {
 		key.token = token
 		if s.recoverTenant != nil {
-			ctx, cancel := context.WithCancel(context.Background())
+			ctx, cancel := context.WithCancel(s.lifetime)
 			key.cancel = cancel
 			runner := recovery.Runner{DB: s.db, TMS: key.client}
 			go s.recoverTenant(runner, ctx, token)
-			if s.timer == nil {
+			if s.timer == nil && s.lifetime.Err() == nil {
 				s.timer = time.AfterFunc(time.Minute, s.sweep)
 			}
 		}

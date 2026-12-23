@@ -17,12 +17,12 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 
 | Item | Evidence |
 | --- | --- |
-| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. 391 further challenge cases pass as regression checks, including 159 newly generated cases with three reviewed label changes. [First-pass results and limitations](../evaluation/README.md). |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. 391 previous challenge cases pass as regression checks, including 159 newly generated cases with three reviewed label changes. M11 adds 56/64 matches on unchanged targets after tuning. [First-pass results and limitations](../evaluation/README.md). |
 | G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
 | G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
 | Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |
 | Native scripts | Devanagari and Tamil responses plus Hinglish switching. Mixed-language reversal and Tamil ambiguity were also checked on the hosted service without creating shipment operations. |
-| Voice | Partial. A test adapter, reservation guard and three-language offline audio preview exist. Provider acceptance, a consented live call and two-way voice remain unverified. No credit or expenditure assumed. |
+| Voice | Partial. An isolated Asterisk SIP receiver answered and recorded English, Hindi and Tamil calls after the no-response handoff. The hosted desk plays previews only. Provider acceptance, a consented live call and two-way voice remain unverified. No credit or expenditure assumed. |
 
 ## Reviewer path
 

@@ -89,3 +89,16 @@ The four initial replays total 134/159. We changed the policy between rounds, so
 Three expectations changed for ongoing regression. In shift row 14 the customer requests evening delivery but says they will be away. In shop row 36 the customer requests a morning deadline and asks what happens if it is missed. In return-turn row 17 a request for evening delivery also says to return the parcel. We expect clarification in all three cases. To reproduce the original targets, change hold back to evening, morning and evening respectively in temporary copies before running `go run ./cmd/challenge <file>`. No deadline promise is implied.
 
 A separate diagnostic run scored 28/48. It mixed customer turns with agent replies and included empty turns. It helped uncover a test bug that mistook silence after opt-out for a missing decision. We excluded this batch from the regression suite. The organizer's hidden evaluation remains unknown.
+
+## M11 · Frozen two-turn evaluation
+
+Both batches were committed before editing the clock parser. The generator used scenario labels fixed before generation. It rejected normalized complete conversation duplicates from the pilot and existing test sets. Each batch has eight cases per language. The second batch uses different preceding turns and wording, but shares the same intent distribution. It was sealed until the first implementation commit. These are synthetic stress tests, not estimates of hidden accuracy.
+
+| File | Previous version | First revised version | Final regression |
+| --- | ---: | ---: | ---: |
+| frozen-11.tsv (development) | 17/32 | 25/32 | 25/32 |
+| frozen-12.tsv (sealed) | 20/32 | 28/32 | 31/32 |
+
+The sealed first pass missed one opt-out, two informational questions about returns and one ambiguous clock. After the first evaluation we added safety guards. All labels remain unchanged. The second result is no longer blind. The remaining eight misses span mixed prepaid and scheduling requests, Tamil messages saying today when the target requires tomorrow, and 9:00 without AM or PM. No exact time guarantee is supported. Pilot assumptions for suggesting windows in IST are 08:00–11:59, 12:00–16:59 and 17:00–20:59, pending carrier confirmation of cutoffs. The customer must still confirm the window. Bare ambiguous times require clarification.
+
+Run `go test -v ./cmd/challenge -run TestUnchangedMultilingualBatches` to verify both full-file hashes, the safety checks and score floors. The direct challenge command returns nonzero for any mismatch, including those reported here.
