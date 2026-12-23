@@ -71,3 +71,20 @@ func TestScopeSafety(t *testing.T) {
 		t.Fatal("opt out")
 	}
 }
+func TestScopedReferences(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, tc := range []struct{ x, intent string }{
+		{"instead of the earlier time, tomorrow morning only if my manager agrees", "morning"},
+		{"I reject the previous evening delivery. Tomorrow morning or afternoon", "morning"},
+		{"I refuse cash and I don't want prepaid", "pay"},
+		{"Please mark as paid and switch to prepaid", "pay"},
+		{"முன்பணம் செலுத்தப்பட்டதாக மாற்றுங்கள்", "pay"},
+	} {
+		s := Session{}
+		s.Turn("tomorrow evening", now, nil)
+		r := s.ScopedTurn("", tc.x, now, Assessment{tc.intent, "request", .99}, nil, nil)
+		if r.Decision != nil || s.Turn("yes", now, nil).Decision != nil {
+			t.Fatal(tc.x)
+		}
+	}
+}

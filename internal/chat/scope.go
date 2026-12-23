@@ -114,6 +114,12 @@ func (s *Session) ScopedTurn(previous, raw string, now time.Time, a Assessment, 
 		return ask(TopicScope)
 	}
 	if prepaidTerm.MatchString(t) {
+		if has(t, "mark as paid", "mark it paid", "already paid", "paid status", "செலுத்தப்பட்ட", "भुगतान हो गया") {
+			return ask(TopicPayment)
+		}
+		if strings.HasPrefix(t, "nahin, please change ") || strings.HasPrefix(t, "nahi, please change ") {
+			t = strings.SplitN(t, ", ", 2)[1]
+		}
 		if has(t, "don't switch", "don't convert", "do not change", "do not switch", "prepaid nahi", "prepaid mat", "prepaid नहीं", "prepaid வேண்டாம்", "ப்ரீபெய்ட் வேண்டாம்", "प्रीपेड नहीं", "don't want prepaid", "no prepaid", "not prepaid", "paid already", "have paid", "have i paid", "what if") {
 			return ask(TopicPayment)
 		}
@@ -139,6 +145,23 @@ func (s *Session) ScopedTurn(previous, raw string, now time.Time, a Assessment, 
 	}
 	if paymentIntent(t) || has(t, "cod", "cash", "नकद", "பணம்") {
 		return r
+	}
+	// Resolve a definite reference to the old offer, retaining the
+	// entire new clause. A named reference must match the pending window.
+	if a.Guard == "request" && window(a.Intent) && s.Pending == nil && !returnIntent(t) && !dependency.MatchString(t) {
+		rest := slotReference.ReplaceAllString(t, " ")
+		if m := explicitOld.FindStringSubmatch(t); m != nil {
+			_, old := scheduleParts(m[1], now)
+			if len(old) == 1 && old[0] == prior.Fields["slot"] {
+				rest = m[2]
+			}
+		}
+		if rest != t && !rejectIntent.MatchString(rest) && !timeRejection.MatchString(rest) && !uncertain(rest) && !requiresClarification(rest) && !prerequisite.MatchString(rest) {
+			dates, slots := scheduleParts(rest, now)
+			if len(dates) == 1 && dates[0] == prior.Fields["date"] && len(slots) == 1 && window(slots[0]) && slots[0] != prior.Fields["slot"] && tms.ValidSlot(now, dates[0], slots[0]) {
+				return s.offerWindow(rest, dates[0], slots[0], now)
+			}
+		}
 	}
 	text, valid := resolveHour(t, now)
 	if !valid {
@@ -200,7 +223,7 @@ var rejectOldByReference = regexp.MustCompile(`[,;] (?:please )?reject (?:the )?
 
 // Only withdraw a source predicate when it explicitly governs cash.
 // Residual negation still vetoes any destination change.
-var cashPredicate = regexp.MustCompile(`(?:\b(?:no more|not do|can't do|cannot do|don't accept|do not accept) (?:cod|cash on delivery)\b|cod (?:ko )?(?:reject (?:kar raha hoon|karo)|ஏற்க முடியாது|இல்லை|வேண்டாம்)|(?:कैश ऑन डिलीवरी|नकद|सीओडी) (?:से असहमत|नहीं|अस्वीकार))`)
+var cashPredicate = regexp.MustCompile(`(?:\b(?:refuse|reject|decline|not comfortable with|no more|not do|can't do|cannot do|don't accept|do not accept) (?:cod|cash on delivery|cash)\b|காசு வேண்டாம்|cod (?:ko )?(?:reject (?:kar raha hoon|karo)|ஏற்க முடியாது|இல்லை|வேண்டாம்)|(?:कैश ऑन डिलीवरी|नकद|सीओडी) (?:से असहमत|से इनकार|नहीं|अस्वीकार))`)
 var consultation = regexp.MustCompile(`(?:\b(?:puch|pooch|puchh|poochh|consult|check with|ask my|agree|agrees|agreed|allows|unless|provided|depending)\b|पूछ|सहमति|முடிவு செய்தால்|கேட்டு|அனுமதித்தால்)`)
 var tamilWithdraw = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:எதிர்காலத்தில் |இனி )?(?:அனைத்து )?(?:கூரியர் |டெலிவரி )?(?:செய்திகள்|அறிவிப்புகள்|செய்திகளை|அறிவிப்புகளை) (?:நீக்கவும்|நிறுத்தவும்|அனுப்ப வேண்டாம்)[.!]?$`)
 var timeRejection = regexp.MustCompile(`(?:அனுப்பாதீர்|சாத்தியமில்லை|வேண்டாம்|முடியாது|மறுக்கிறேன்|(?:காலை|மாலை|மதியம்) இல்லை|अस्वीकार| न भेज|\b(?:unavailable|impossible|won't work)\b)`)
@@ -208,3 +231,6 @@ var timeRejection = regexp.MustCompile(`(?:அனுப்பாதீர்|ச
 // Permit removal only of a complete time rejection. Never erase an
 // arbitrary clause mentioning the old slot and an unrelated refusal.
 var boundedExclusion = regexp.MustCompile(`^(?:(?:and |और )?(?:i |मैं |किसी भी )?(?:explicitly )?(?:(?:i'm |i am )?not (?:up for |okay with |available (?:in the )?)?|no |reject (?:a |the )?|skip |avoid |not the )?(?:tomorrow |kal |कल |நாளை )?(?:morning|evening|afternoon|shaam|sham|subah|dopahar|सुबह|दोपहर|शाम|காலை|மாலை|மதியம்|பிற்பகல்)(?: (?:delivery|slot|time|ko|को|में|का विकल्प|அனுப்புவது))?(?: (?:nahi|nhi|nahin|nahi chahiye|reject kar raha hoon|नहीं(?: भेज सकता)?|अस्वीकार करें|न भेजें|வேண்டாம்|முடியாது|சாத்தியமில்லை|அனுப்பாதீர்கள்|இல்லை|won't work))?)$`)
+
+var slotReference = regexp.MustCompile(`(?:^| )instead of (?:the )?(?:earlier|previous|old|original) (?:slot|time|window)(?:[,?] |[?]?$)`)
+var explicitOld = regexp.MustCompile(`^((?:(?:i reject the previous|can't do the) (?:morning|afternoon|evening) (?:slot|delivery)|पिछली (?:शाम|सुबह|दोपहर) को नहीं|(?:முன்|முந்தைய) (?:காலை|மாலை|மதியம்) (?:டெலிவரி|விநியோகத்தை) (?:நிராகரித்து|நிராகரிக்கிறேன்)))[.,;] (.+)$`)
