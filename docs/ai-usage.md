@@ -36,3 +36,7 @@ The voice preview embeds three clips generated with eSpeak NG from the synthetic
 ## M11
 
 Local GPT-OSS 20B with low reasoning generated two batches of customer follow-ups (1,616 and 1,652 reported input plus output tokens). No raw customer data went into generation. The evaluator ran both versions against unchanged files. Clock interpretation, conflict checks and provider controls are ordinary Go code. Development used direct shell edits without an extra coding model run.
+
+## M12
+
+Direct shell edits and Go tests. GPT-OSS 20B at low reasoning through local Ollama generated synthetic follow-ups (1,852 + 1,475 + 1,474 tokens) and reconstructed meaning and constraints on 16 synthetic examples (2,898 tokens). Total measured local input and output was 7,699 tokens. The parser saw no target column. Its reading of today in Tamil agreed with the literal wording, but it guessed AM in a separate example. The deployed Go planner checks the window and requires confirmation. The generative parser stays offline.

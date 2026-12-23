@@ -102,3 +102,20 @@ Both batches were committed before editing the clock parser. The generator used 
 The sealed first pass missed one opt-out, two informational questions about returns and one ambiguous clock. After the first evaluation we added safety guards. All labels remain unchanged. The second result is no longer blind. The remaining eight misses span mixed prepaid and scheduling requests, Tamil messages saying today when the target requires tomorrow, and 9:00 without AM or PM. No exact time guarantee is supported. Pilot assumptions for suggesting windows in IST are 08:00–11:59, 12:00–16:59 and 17:00–20:59, pending carrier confirmation of cutoffs. The customer must still confirm the window. Bare ambiguous times require clarification.
 
 Run `go test -v ./cmd/challenge -run TestUnchangedMultilingualBatches` to verify both full-file hashes, the safety checks and score floors. The direct challenge command returns nonzero for any mismatch, including those reported here.
+
+## M12 · Compound requests and corrections
+
+The live planner represents the requested day, feasible window, scope of a payment request and expiry separately. It can ask to change delivery alone, with payment explicitly unchanged. A condition such as successful payment blocks that plan. The offer expires before a late yes can authorize a past time. If a day was agreed and only one meridiem fits the assumed hours, the proposed window is named for confirmation. No exact appointment is promised.
+
+| Frozen set | M11 baseline | First M12 run | Final replay |
+| --- | ---: | ---: | ---: |
+| 11 and 12 | 56/64 | 61/64 | 61/64 |
+| 13 · after a prepaid request | 23/32 | 26/32 | 32/32 |
+| 14 · after a morning proposal | 30/32 | 30/32 | 32/32 |
+| 15 · after a return proposal | 21/32 | 21/32 | 29/32 |
+
+Sets 13 and 14 were frozen in the repository before the first planner commit. Set 15 was generated after the first round of fixes and scored using an already built candidate before inspecting its text. The local generator was given ordered scenarios but no application code, previous examples or pilot data. The generator checked complete normalized dialogue duplicates against the pilot, existing suites and earlier batches. Labels are scenario targets rather than independently reviewed annotations. Sets 13–15 have 24 dialogues per requested language across the three sets. Some outputs tagged Hinglish were in English or adopted the agent's perspective. No rows were dropped or relabelled.
+
+The first passes total 77/96 on successive builds. After inspection, the 93/96 is regression evidence. Three payment requests in set 15 still lead to clarification. Set 11 rows 25–27 explicitly say today in Tamil. Their targets require tomorrow. The 9 AM request was past at the fixed 10 AM clock, while the afternoon and evening requests retained today. Changing the date to pass would violate the request.
+
+Run `go test -v ./cmd/challenge -run TestUnchangedMultilingualBatches` for all five SHA-256 checks, floors and every remaining mismatch. For the optional offline diagnostic, run `python3 evaluation/semantic_parse.py` with local Ollama and gpt-oss:20b. It emits English meaning, goals and constraints on 16 hash-pinned synthetic examples. It cannot select a carrier operation. The parser sometimes inferred AM without explicit evidence. It is not a scoring oracle or a live dependency.

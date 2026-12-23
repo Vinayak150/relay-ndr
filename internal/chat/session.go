@@ -156,10 +156,11 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if len([]rune(text)) > 600 {
 		return s.Question(TopicScope)
 	}
+	text = bindCorrection(replacementClause(localClock(text), prior, now), prior, now)
 	if prior != nil && prior.Action == "payment-mode" {
 		text = scopedTemporalText(text)
 	}
-	if requiresClarification(text) || uncertain(text) || deliveryVerb.MatchString(text) && prerequisite.MatchString(text) {
+	if requiresClarification(text) || uncertain(text) || prerequisite.MatchString(text) && (deliveryVerb.MatchString(text) || has(text, "भुगतान", "பணம்", "payment", "prepaid")) {
 		return s.Question(s.Topics(text, now)[0])
 	}
 	if p, ok := planDelivery(text, prior, now); ok {

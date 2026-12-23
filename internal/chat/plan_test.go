@@ -67,3 +67,49 @@ func TestRelativeDayAndExpiry(t *testing.T) {
 		}
 	}
 }
+
+func TestReportAndScope(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, text := range []string{"Instead of morning, cancel if possible", "tomorrow evening instead of morning unless I call", "afternoon instead of evening", "someone advised me to cancel", "रद्द करने की सलाह मिली", "திருப்பி அனுப்ப ஆலோசனை வேண்டும்"} {
+		s := Session{}
+		s.Turn("tomorrow morning", now, nil)
+		s.Turn(text, now, nil)
+		if s.Turn("yes", now, nil).Decision != nil {
+			t.Error(text)
+		}
+	}
+}
+
+func TestLocalClockAndOptOut(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, text := range []string{"Stop all messages—now", "I’m opting out of contacts—permanently", "அறிவிப்புகளை நிறுத்துங்கள்"} {
+		s := Session{}
+		if s.Turn(text, now, nil).Kind != "opt_out" || !s.OptedOut {
+			t.Error(text)
+		}
+	}
+	for _, text := range []string{"நாளை 6:35 மணி பிற்பகல் டெலிவரி", "நாளை ௬:௧௦ மணி பிற்பகல் டெலிவரி"} {
+		s := Session{}
+		s.Turn(text, now, nil)
+		if s.Pending == nil || s.Pending.Fields["slot"] != "evening" {
+			t.Error(text)
+		}
+	}
+	s := Session{}
+	s.Turn("நாளை காலை 6:45 மணி பிற்பகல் டெலிவரி", now, nil)
+	if s.Turn("ஆம்", now, nil).Decision != nil {
+		t.Fatal("conflicting dayparts")
+	}
+}
+
+func TestConditionsWithoutPaymentKeyword(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, text := range []string{"कल सुबह डिलीवरी भुगतान होने पर ही", "பணம் செலுத்தப்பட்டால் மட்டுமே நாளை காலை விநியோகிக்கவும்", "the seller wants to cancel", "i've changed my mind and want delivery tomorrow morning only if paid"} {
+		s := Session{}
+		s.Turn("return it", now, nil)
+		s.Turn(text, now, nil)
+		if s.Turn("yes", now, nil).Decision != nil {
+			t.Error(text)
+		}
+	}
+}

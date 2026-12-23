@@ -17,7 +17,7 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 
 | Item | Evidence |
 | --- | --- |
-| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. 391 previous challenge cases pass as regression checks, including 159 newly generated cases with three reviewed label changes. M11 adds 56/64 matches on unchanged targets after tuning. [First-pass results and limitations](../evaluation/README.md). |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. 391 previous challenge cases pass as regression checks, including 159 newly generated cases with three reviewed label changes. M12 replay matches 61/64 unchanged M11 targets and 93/96 new targets. First passes on the new batches total 77/96 across successive builds. [First-pass results and limitations](../evaluation/README.md). |
 | G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
 | G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
 | Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |

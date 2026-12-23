@@ -31,7 +31,12 @@ func scopedTemporalText(t string) string {
 // Enumerate both meridiems. An underspecified time can be proposed only
 // when the day has already been established and one interpretation is feasible.
 func uniqueWindow(t string, prior *Decision, day string) string {
-	if prior == nil || prior.Action != "reattempt" || prior.Revision != 0 || prior.Fields["date"] != day || prior.Fields["slot"] != "" {
+	if prior == nil {
+		return ""
+	}
+	explicitMarker := has(t, "बजे", "மணி", "baje") && deliveryVerb.MatchString(t)
+	anchored := prior.Action == "reattempt" && prior.Revision == 0 && prior.Fields["date"] == day && prior.Fields["slot"] == ""
+	if !anchored && !explicitMarker {
 		return ""
 	}
 	clocks := clockToken.FindAllStringSubmatch(latinDigits(t), -1)
@@ -39,7 +44,7 @@ func uniqueWindow(t string, prior *Decision, day string) string {
 		return ""
 	}
 	c := clocks[0]
-	if len(c[1]) != 1 || c[2] == "" || c[3]+c[4] != "" || c[1] < "8" {
+	if len(c[1]) != 1 || c[2] == "" || c[3]+c[4] != "" || c[1] == "0" || c[1] < "8" && !explicitMarker {
 		return ""
 	}
 	minute, _ := strconv.Atoi(c[2])
@@ -88,10 +93,10 @@ func planDelivery(t string, prior *Decision, now time.Time) (deliveryPlan, bool)
 func (s Session) scopeNote() string {
 	if s.DeliveryOnly {
 		return s.choose(
-			"This confirms only the delivery window. Payment will stay unchanged. ",
-			"Sirf delivery slot confirm hoga. Payment nahi badlega. ",
-			"केवल डिलीवरी का समय तय होगा। भुगतान का तरीका नहीं बदलेगा। ",
-			"டெலிவரி நேரம் மட்டும் உறுதியாகும். பணம் செலுத்தும் முறை மாறாது. ")
+			"Only a window is available, not an exact time. Confirming changes delivery only. Payment stays unchanged. ",
+			"Exact time fix nahi hoga. Sirf delivery slot confirm hoga. Payment nahi badlega. ",
+			"सटीक समय की गारंटी नहीं है। केवल डिलीवरी का स्लॉट तय होगा। भुगतान का तरीका नहीं बदलेगा। ",
+			"சரியான நேரத்திற்கு உத்தரவாதம் இல்லை. டெலிவரி நேரப் பகுதி மட்டும் உறுதியாகும். பணம் செலுத்தும் முறை மாறாது. ")
 	}
 	if s.InferredClock {
 		return s.choose(
@@ -145,4 +150,53 @@ func (s *Session) offerWindow(text, date, slot string, now time.Time) Reply {
 
 // A payment prerequisite can be implicit ("once paid") even when the
 // speaker never says "prepaid". It must veto the entire schedule path.
-var prerequisite = regexp.MustCompile(`(?i)\b(once|until|provided|pending|unless|subject to|depends on|tabhi|sirf|pehle)\b|तभी|पहले भुगतान|सफल होने|शर्त|இருந்தால்|செலுத்திய பிறகு|வெற்றி பெற்றால்`)
+var prerequisite = regexp.MustCompile(`(?i)\b(once|until|provided|pending|unless|subject to|depends on|tabhi|sirf|pehle)\b|तभी|पहले भुगतान|होने पर|के बाद ही|करने पर|सफल होने|शर्त|இருந்தால்|ப்பட்டால்|மட்டுமே|செலுத்திய பிறகு|வெற்றி பெற்றால்`)
+
+// Corrections have a focus and an exclusion. Discharge the exclusion only
+// if it names exactly the pending slot. Do not remove unparsed words.
+func bindCorrection(t string, prior *Decision, now time.Time) string {
+	if prior == nil || prior.Action != "reattempt" || prior.Revision == 0 {
+		return t
+	}
+	for _, link := range []string{" instead of ", " rather than ", " ki jagah "} {
+		left, old, ok := strings.Cut(t, link)
+		if !ok || !word(old, "morning", "afternoon", "evening", "subah", "shaam", "dopahar") || len(strings.Fields(old)) != 1 {
+			continue
+		}
+		_, removed := scheduleParts(old, now)
+		days, want := scheduleParts(left, now)
+		if len(removed) == 1 && removed[0] == prior.Fields["slot"] && len(want) == 1 && want[0] != removed[0] && len(days) <= 1 &&
+			(len(days) == 0 || days[0] == prior.Fields["date"]) {
+			return left
+		}
+	}
+	return t
+}
+
+// A postposed meridiem modifies the numeric clock. A separate named
+// window remains a second constraint and can still contradict that clock.
+var tamilPM = regexp.MustCompile(`\b([0-9]{1,2}:[0-9]{2}) +மணி +பிற்பகல்([ ,.!?]|$)`)
+
+func localClock(t string) string {
+	if !strings.Contains(t, "பிற்பகல்") {
+		return t
+	}
+	return tamilPM.ReplaceAllString(latinDigits(t), "${1} pm${2}")
+}
+
+// A change-of-mind clause revokes the older proposal. A following,
+// independent scheduling clause still has to pass the full safety pipeline.
+func replacementClause(t string, prior *Decision, now time.Time) string {
+	if (prior != nil && prior.Action != "rto") || returnIntent(t) || paymentIntent(t) {
+		return t
+	}
+	for _, prefix := range []string{"i've changed my mind and ", "i changed my mind, ", "i have changed my mind and ", "changed my mind, "} {
+		if rest, ok := strings.CutPrefix(t, prefix); ok && deliveryVerb.MatchString(rest) {
+			days, slots := scheduleParts(rest, now)
+			if len(days) == 1 && len(slots) == 1 {
+				return rest
+			}
+		}
+	}
+	return t
+}
