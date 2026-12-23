@@ -177,3 +177,13 @@ func requiresClarification(t string) bool {
 	return word(t, "mat", "मत", "never", "not", "no", "nope", "nahi", "nahin", "nhi", "नहीं", "नही", "இல்லை", "stop") ||
 		has(t, "didn't", "don't", "do not", "can't", "cannot", "won't", "wouldn't", "couldn't", "unable to", "refuse to", "instead of", "rather than", " न कर", " न भेज", "மாட்டேன்", "hold on", "wait a", "no longer", "रोक", "வேண்டா", "செய்யாத", "அனுப்பாத", "முடியாது")
 }
+
+// A suspicious payment message must never turn into a prepaid offer.
+// Use a fixed local response and discard any pending authorization.
+func paymentRisk(t string) bool {
+	if word(t, "otp", "ओटीपी", "கடவுச்சொல்") || has(t, "upi pin", "upi-pin", "यूपीआई पिन", "யுபிஐ பின்", "सस्पिश", "संदिग्ध", "धोखा", "फर्जी", "ठगी", "சந்தேகமான", "மோசடி", "ஏமாற்ற", "phishing", "scam", "fraud", "suspicious", "dhokha") {
+		return true
+	}
+	payment := paymentIntent(t) || word(t, "payment", "link", "url", "लिंक", "भुगतान", "லிங்க்", "பணம்", "இணைப்பு")
+	return payment && (word(t, "safe", "unsafe", "legit", "secure", "genuine", "fake", "unverified", "unknown", "unsolicited", "surakshit", "asli") || has(t, "सुरक्ष", "अनजान", "नकली", "सही लिंक", "பாதுகாப்", "சந்தேக", "நம்பலாமா"))
+}
