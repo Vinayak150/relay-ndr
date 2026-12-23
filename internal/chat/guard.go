@@ -23,11 +23,14 @@ func withdrawsContact(t string) bool {
 	if has(t, "what does", "what is", "meaning of", "how to", "how do i", "मतलब", "என்றால் என்ன") {
 		return false
 	}
+	if has(t, "remove my number", "quit pinging", "no more texts", "stop pinging", "stop reaching out") {
+		return true
+	}
 	if word(t, "unsubscribe") || has(t, "remove me from", "take me off", "stop all contact", "stop all communication", "stop messages", "stop all messages", "stop notifications", "don't message", "do not message", "do not contact", "don't contact", "no more messages", "opt out", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
 		return true
 	}
-	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "संदेश") || has(t, "மெசேஜ்", "செய்தி")
-	return channel && (word(t, "stop") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "நிறுத்துங்கள்"))
+	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश") || has(t, "மெசேஜ்", "செய்தி")
+	return channel && (word(t, "stop") || has(t, "bandh kar", "don't send", "do not send", "quit sending", "don't send me", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "நிறுத்துங்கள்"))
 }
 
 // In an address, No. can label a house number.
@@ -45,7 +48,7 @@ var background = strings.NewReplacer(
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
 func returnIntent(t string) bool {
-	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return my order", "return the parcel", "திருப்பி")
+	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
 	return word(t, "upi", "prepaid") || has(t, "pay online", "online pay", "ऑनलाइन", "ஆன்லை")
@@ -61,6 +64,21 @@ func requiresClarification(t string) bool {
 	}
 
 	cancel, pay := returnIntent(t), paymentIntent(t)
+	// Reject retractions, reported instructions and tentative availability
+	// before deriving a fresh proposal, even when a previous one existed.
+	if word(t, "undo", "retract", "unsure", "uncertain", "wait", "pause", "mushkil", "ruko", "मुश्किल", "रुकिए", "संदेह", "சிரமம்") ||
+		has(t, "scratch that", "hold off", "hold karo", "on hold", "i'm away", "i am away", "won't be", "away from home", "asked to", "asked me", "says ", "not sure", "hata do", "हटा दें", "हटा दो", "ஒரு நிமிடம்", "தெரியவில்லை", "நீக்க", "காத்திரு") {
+		return true
+	}
+	if cancel && (word(t, "cancellation", "option", "reason", "शुल्क", "अनुरोध", "கோரிக்கையை") ||
+		has(t, "return request", "cancel the return", "cancel return", "cancel my return", "want the parcel", "want it delivered", "kya hoga", "karne se", "पड़ेगा", "करना होगा", "क्या होगा", "करने का")) {
+		return true
+	}
+	// A receipt, fee question or fraud report must never become a payment link.
+	if pay && (word(t, "fee", "fees", "charge", "charges", "safe", "secure", "scam", "fraud", "fake", "receipt", "already", "paid", "reversed", "debited", "suspicious", "रसीद", "नकली", "शुल्क", "போலி", "கட்டணம்", "ஏற்கனவே") ||
+		has(t, "delivery ke time", "delivery pe", "at the door", "at delivery", "upon delivery", "after arrival", "kar diya", "कर दिया", "दे दिए", "दे दिया", "कर चुका", "செலுத்திவிட்ட", "பணம் பிடித்த")) {
+		return true
+	}
 	if cancel && pay {
 		return true
 	}

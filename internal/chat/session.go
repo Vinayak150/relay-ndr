@@ -187,30 +187,18 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 		date = prior.Fields["date"]
 		slot = prior.Fields["slot"]
 	}
-	offset := -1
-	switch {
-	case has(text, "day after tomorrow", "परसों", "மறுநாள்") || word(text, "parso", "parson"):
-		offset = 2
-	case has(text, "the next day", "following day") || word(text, "tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku"):
-		offset = 1
-	case word(text, "today", "aaj", "आज", "இன்று"):
-		offset = 0
-	}
-	count := 0
-	for k, ws := range map[string][]string{"morning": {"morning", "subah", "savere", "savera", "सुबह", "सवेरे", "காலை"}, "afternoon": {"afternoon", "dopahar", "दोपहर", "மதியம்"}, "evening": {"evening", "shaam", "sham", "शाम", "மாலை"}} {
-		if word(text, ws...) {
-			slot = k
-			count++
-		}
-	}
-	if count > 1 || word(text, "or", "या", "instead-of") {
+	days, slots := scheduleParts(text, now)
+	if len(days) > 1 || len(slots) > 1 || word(text, "or", "या", "instead-of") {
 		return s.say("clarify")
 	}
-	if count == 0 && offset < 0 {
+	if len(days)+len(slots) == 0 {
 		return s.say("redirect")
 	}
-	if offset >= 0 {
-		date = now.In(ist).AddDate(0, 0, offset).Format(time.DateOnly)
+	if len(days) == 1 {
+		date = days[0]
+	}
+	if len(slots) == 1 {
+		slot = slots[0]
 	}
 	if date == "" || slot == "" {
 		s.Pending = &Decision{"reattempt", 0, map[string]string{"date": date, "slot": slot}}
