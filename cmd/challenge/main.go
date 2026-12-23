@@ -20,6 +20,9 @@ func simulate(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer fun
 	return simulateAssessment(lang, turns, frame, v, infer, nil)
 }
 func simulateAssessment(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer func() (chat.Frame, bool), a *chat.Assessment) string {
+	return simulateVersion(lang, turns, frame, v, infer, a, false)
+}
+func simulateVersion(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer func() (chat.Frame, bool), a *chat.Assessment, scoped bool) string {
 	now := time.Date(2026, 12, 23, 10, 0, 0, 0, time.FixedZone("IST", 19800))
 	s := chat.Session{Language: lang}
 	var last chat.Reply
@@ -40,7 +43,11 @@ func simulateAssessment(lang, turns string, frame *chat.Frame, v *chat.Verifier,
 			if i > 0 {
 				previous = parts[i-1]
 			}
-			last = s.CheckedTurn(previous, t, now, *a, v, infer)
+			if scoped {
+				last = s.ScopedTurn(previous, t, now, *a, v, infer)
+			} else {
+				last = s.CheckedTurn(previous, t, now, *a, v, infer)
+			}
 		} else if v != nil && i == len(parts)-1 {
 			previous := ""
 			if i > 0 {

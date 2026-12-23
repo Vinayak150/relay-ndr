@@ -22,6 +22,7 @@ class LocalOnly(urllib.request.HTTPRedirectHandler):
 
 # Pinned inputs only. No arbitrary file or network targets.
 SUITES = {
+    "--scope155": ("scope155", "914dcd007e1adc9f290c68e9ff06b8fcf26a149d130c18ae6331bc060ebaf649", "prior155", "TestPlan155"),
     "": ("semantic152", DIGEST, "m152-frames", None),
     "--check": ("check152", "5ec92825585508e29ebea17c380d333bf6de0d3eacae1fcdbe9ce1d8494d9d07", "m152-check", None),
     "--select": ("select153", "f933d6f16e777ab07889e79844ed10aa486d1573850db910bf014e869d4c57bf", "m153-select", "TestSelective"),

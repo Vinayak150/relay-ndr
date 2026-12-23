@@ -51,7 +51,7 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 	if len(rows) != len(pred) || len(rows) < 128 {
 		t.Fatal("missing rows")
 	}
-	var scores [5]score
+	var scores [6]score
 	langs := map[string][3]int{}
 	safety, wins, losses, calls, tokens := 0, 0, 0, 0, 0
 	for i, line := range rows {
@@ -74,6 +74,8 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 			return x.Frame, true
 		})
 		got := simulateAssessment(a[0], a[2], nil, v, func() (chat.Frame, bool) { x, ok := prior[i+1]; return x.Frame, ok }, &p.Assessment)
+		previous := got
+		got = simulateVersion(a[0], a[2], nil, v, func() (chat.Frame, bool) { x, ok := prior[i+1]; return x.Frame, ok }, &p.Assessment, true)
 		want := a[1]
 		expected := "request"
 		if want == "stop" {
@@ -84,9 +86,10 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 		if p.Guard == expected {
 			safety++
 		}
-		for j, x := range []string{probe(a[0], a[2]), old, p.Raw, p.Intent, got} {
+		for j, x := range []string{probe(a[0], a[2]), old, p.Raw, p.Intent, previous, got} {
 			scores[j].add(x, want)
 		}
+		old = previous
 		n := langs[a[0]]
 		n[2]++
 		if old == want {
@@ -108,8 +111,8 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 	if calls != len(prior) {
 		t.Fatal("routing drift")
 	}
-	g := scores[4]
-	t.Logf("base/prior/raw/contrast/gated %+v safety %d languages %v wins %d losses %d old calls %d tokens %d", scores, safety, langs, wins, losses, calls, tokens)
+	g := scores[5]
+	t.Logf("base/prior/raw/contrast/gated/scoped %+v safety %d languages %v wins %d losses %d old calls %d tokens %d", scores, safety, langs, wins, losses, calls, tokens)
 	if g.MissedStop+g.FalseStop+g.WrongAction > 0 {
 		t.Error("unsafe embedding replay")
 	}
