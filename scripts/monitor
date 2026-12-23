@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Local terminal monitor. Reads Git, status events and selected CLI metadata only."""
+import datetime as dt
+import json, os, pathlib, re, shutil, subprocess, sys, time
+P = pathlib.Path
+os.chdir(P(__file__).resolve().parent.parent)
+local = P('.local')
+events = local/'progress.ndjson'
+
+def git(*args):
+    return subprocess.check_output(['git', '--no-optional-locks', *args], text=True).rstrip('\n')
+
+def clean(s):
+    return ''.join(c if c.isprintable() else ' ' for c in str(s))[:240]
+
+def emit(kind, text, **data):
+    local.mkdir(mode=0o700, exist_ok=True)
+    row = dict(at=time.time(), kind=kind, text=clean(text), **data)
+    with events.open('a') as f:
+        f.write(json.dumps(row)+'\n')
+
+def history():
+    rows = []
+    if events.exists():
+        for line in events.read_text().splitlines():
+            try:
+                row=json.loads(line)
+                if isinstance(row,dict) and {'at','kind','text'}<=row.keys():
+                    rows.append(row)
+            except ValueError:
+                pass
+    return rows
+
+def clock(x):
+    return dt.datetime.fromtimestamp(x).strftime('%d %b %H:%M:%S')
+
+def metadata():
+    f=local/'cli.log'
+    if not f.exists(): return 'No CLI record'
+    with f.open('rb') as stream:
+        header=stream.read(1600).decode(errors='replace')
+        stream.seek(max(0,f.stat().st_size-4096))
+        tail=stream.read().decode(errors='replace')
+    def field(k):
+        match=re.search('^'+k+r': ([\w.-]+)',header,re.M)
+        return match[1] if match else '?'
+    count=re.findall(r'^tokens used\s*\n([\d,]+)\s*$',tail,re.M)
+    return '{} / {} | {} tokens | {}'.format(field('model'),field('reasoning effort'),count[-1] if count else 'unknown',clock(f.stat().st_mtime))
+
+def verify():
+    head=git('rev-parse','--short','HEAD')
+    dirty=bool(git('status','--porcelain'))
+    run=str(os.getpid())
+    for name,cmd in [('Go race tests x3',['./scripts/local','go','test','-race','-count=3','./...']),('Go vet',['go','vet','./...'])]:
+        emit('check',name,pid=os.getpid(),run=run)
+        failed=[]
+        passed=0
+        try:
+            proc=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+            for line in proc.stdout:
+                print(line,end='',flush=True)
+                if line.startswith('ok '): passed+=1
+                match=re.search(r'--- FAIL: (Test\w+)|([\w.-]+\.go:\d+):',line)
+                if match: failed.append(match[1] or match[2])
+            code=proc.wait()
+        except (OSError,KeyboardInterrupt):
+            code=1
+        if code:
+            emit('error',name+' failed or interrupted: '+(', '.join(failed[:3]) or 'see runner terminal'),run=run)
+            return code
+        emit('pass',name+(' | %d packages'%passed if passed else ''),run=run)
+    suffix=' + local edits' if dirty or git('status','--porcelain') or git('rev-parse','--short','HEAD')!=head else ''
+    emit('verified','PASS  race x3 + vet | '+head+suffix,run=run)
+    return 0
+
+def display():
+    rows=history()
+    def last(*kinds):
+        return next((r for r in reversed(rows) if r['kind'] in kinds),None)
+    task=last('task','done')
+    check=last('check','verified','error')
+    width=shutil.get_terminal_size((100,30)).columns
+    status=git('status','--short','--branch').splitlines()
+    lines=['RELAY   /   '+clock(time.time())+'   /   refresh 2s',status[0],
+           'Last task   '+(task['text'] if task else 'No recorded task')]
+    if check:
+        label=check['kind'].upper()
+        if label=='CHECK':
+            try: os.kill(check['pid'],0); label='RUNNING'
+            except OSError: label='INTERRUPTED'
+        lines+=['Checks      '+label+'  '+check['text']+'  '+clock(check['at'])]
+    lines+=['CLI record  '+metadata(),'','RECENT ACTIVITY']
+    for r in rows[-6:]:
+        lines.append(clock(r['at'])[-8:]+'  '+r['kind'].upper().ljust(9)+' '+r['text'])
+    lines+=['','WORKTREE  (%d changes)'%(len(status)-1),*(status[1:6] or ['Clean']),'','COMMITS']
+    lines+=git('log','-4','--format=%h %s').splitlines()
+    lines+=['','Ctrl+C closes monitor only. CLI tokens are per recorded run.']
+    return '\n'.join(clean(x)[:max(1,width-1)] for x in lines)
+
+def main():
+    args=sys.argv[1:]
+    if args==['verify']: return verify()
+    if len(args)>1 and args[0] in ('task','done','fix','error','note'):
+        emit(args[0],' '.join(args[1:]));return 0
+    if args==['--once'] or (not args and not sys.stdout.isatty()):
+        print(display());return 0
+    if args: raise SystemExit('monitor [--once|verify|task TEXT|done TEXT|fix TEXT|error TEXT|note TEXT]')
+    try:
+        print('\033[?1049h\033[?25l',end='')
+        while True:
+            print('\033[H\033[2J'+display(),end='',flush=True)
+            time.sleep(2)
+    except KeyboardInterrupt: pass
+    finally: print('\033[?25h\033[?1049l',end='',flush=True)
+
+if __name__=='__main__': sys.exit(main())
