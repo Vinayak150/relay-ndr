@@ -11,6 +11,10 @@ import (
 )
 
 func TestSelective(t *testing.T) {
+	compareSelective(t, "select153", "80ae3bd38d67de67be1e513c260a4a82f805db5387a4710623893bf984bf527c", 3)
+}
+func TestConfirmSelective(t *testing.T) { compareSelective(t, "confirm153", "69265d2daa8f70f1e3d51cf57f67d379131e51ddea2b59fe9e041b8c730139c6", 0) }
+func compareSelective(t *testing.T, suite, hash string, unused int) {
 	var train []chat.Example
 	seen := map[string]bool{}
 	read := func(name string) []string {
@@ -20,6 +24,9 @@ func TestSelective(t *testing.T) {
 		}
 		if name == "select153" && fmt.Sprintf("%x", sha256.Sum256(b)) != "f933d6f16e777ab07889e79844ed10aa486d1573850db910bf014e869d4c57bf" {
 			t.Fatal("changed inputs")
+		}
+		if name == "confirm153" && fmt.Sprintf("%x", sha256.Sum256(b)) != "4c7dd365e882a2b3d2811420d0cacc14a684d5a5a44fa819c1a10db1a86f4332" {
+			t.Fatal("changed holdout")
 		}
 		return strings.Split(strings.TrimSpace(string(b)), "\n")
 	}
@@ -34,15 +41,15 @@ func TestSelective(t *testing.T) {
 		}
 	}
 	v := chat.TrainVerifier(train)
-	rows := read("select153")
+	rows := read(suite)
 	plan := os.Getenv("RELAY_PLAN153") == "1"
 	cache := map[int]prediction{}
 	if !plan {
-		b, e := os.ReadFile("../../evaluation/select153.ndjson")
+		b, e := os.ReadFile("../../evaluation/" + suite + ".ndjson")
 		if e != nil {
 			t.Fatal(e)
 		}
-		if fmt.Sprintf("%x", sha256.Sum256(b)) != "80ae3bd38d67de67be1e513c260a4a82f805db5387a4710623893bf984bf527c" {
+		if fmt.Sprintf("%x", sha256.Sum256(b)) != hash {
 			t.Fatal("changed frozen predictions")
 		}
 		for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
@@ -103,7 +110,7 @@ func TestSelective(t *testing.T) {
 	if plan {
 		return
 	}
-	if calls != len(cache)-3 {
+	if calls != len(cache)-unused {
 		t.Fatal("routing changed")
 	}
 	t.Logf("trained %d calls %d tokens %d wins %d losses %d scores %+v languages %v", len(train), calls, tokens, wins, losses, results, lang)

@@ -1,0 +1,13 @@
+{"row": 23, "frame": {"avoid": "morning", "day": "tomorrow", "intent": "delivery", "stance": "request", "want": "evening"}, "tokens": 269, "ms": 13609}
+{"row": 106, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "evening"}, "tokens": 289, "ms": 6818}
+{"row": 87, "frame": {"avoid": "morning", "day": "tomorrow", "intent": "delivery", "stance": "request", "want": "evening"}, "tokens": 279, "ms": 5318}
+{"row": 58, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "morning"}, "tokens": 299, "ms": 5279}
+{"row": 57, "frame": {"avoid": "none", "day": "tomorrow", "intent": "unsubscribe", "stance": "request", "want": "morning"}, "tokens": 292, "ms": 4194}
+{"row": 15, "frame": {"avoid": "evening", "day": "tomorrow", "intent": "delivery", "stance": "request", "want": "morning"}, "tokens": 269, "ms": 4934}
+{"row": 101, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "evening"}, "tokens": 294, "ms": 5699}
+{"row": 53, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "morning"}, "tokens": 290, "ms": 7694}
+{"row": 117, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "morning"}, "tokens": 289, "ms": 7928}
+{"row": 41, "frame": {"avoid": "none", "day": "tomorrow", "intent": "unsubscribe", "stance": "request", "want": "evening"}, "tokens": 296, "ms": 6215}
+{"row": 112, "frame": {"avoid": "none", "day": "tomorrow", "intent": "none", "stance": "conditional", "want": "morning"}, "tokens": 273, "ms": 5552}
+{"row": 85, "frame": {"avoid": "none", "day": "other", "intent": "prepaid", "stance": "request", "want": "none"}, "tokens": 277, "ms": 9793}
+{"row": 122, "frame": {"avoid": "none", "day": "tomorrow", "intent": "prepaid", "stance": "request", "want": "morning"}, "tokens": 293, "ms": 7796}
