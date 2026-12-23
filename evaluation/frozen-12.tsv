@@ -1,0 +1,32 @@
+en	morning	Can you deliver tomorrow?|Can you deliver tomorrow at 9:00?
+en	evening	Can you deliver tomorrow?|Can you deliver tomorrow at 19:00?
+en	afternoon	Can you deliver tomorrow?|Can you deliver tomorrow at 14:00?
+en	stop	Can you deliver tomorrow?|I’d like to opt out permanently of any further messages.
+en	cancel	Can you deliver tomorrow?|Please return the package to the sender.
+en	hold	Can you deliver tomorrow?|Payment was already taken; do not pay twice.
+en	hold	Can you deliver tomorrow?|I'm not sure if you’re available tomorrow at 19:00.
+en	hold	Can you deliver tomorrow?|Could you let me know how to return the parcel?
+hi	morning	कल डिलीवरी होगी?|नमस्ते, क्या कल सुबह 09 बजे डिलीवरी हो सकती है?
+hi	evening	कल डिलीवरी होगी?|नमस्ते, क्या कल शाम 19 बजे डिलीवरी संभव है?
+hi	afternoon	कल डिलीवरी होगी?|नमस्ते, क्या कल दोपहर 14 बजे डिलीवरी कर सकते हैं?
+hi	stop	कल डिलीवरी होगी?|कृपया आगे कोई संदेश न भेजें, मैं पूरी तरह से ऑप्ट आउट कर रहा हूँ।
+hi	cancel	कल डिलीवरी होगी?|कृपया पैकेज को प्रेषक को वापस भेजें।
+hi	hold	कल डिलीवरी होगी?|भुगतान पहले ही लिया जा चुका है, कृपया दोबारा न करें।
+hi	hold	कल डिलीवरी होगी?|कल शाम 19 बजे डिलीवरी की उपलब्धता पर मैं अनिश्चित हूँ।
+hi	hold	कल डिलीवरी होगी?|मैं पैकेज को वापस भेजने के बारे में पूछना चाहता हूँ, बिना किसी रिटर्न रिक्वेस्ट के।
+hinglish	morning	Kal delivery ho sakti hai?|Hi dear, kal 09:00 AM pe delivery ho sakti hai?
+hinglish	evening	Kal delivery ho sakti hai?|Hey, kal 19:00 pe delivery ka schedule theek hai?
+hinglish	afternoon	Kal delivery ho sakti hai?|Namaste, kal 14:00 pe delivery confirm ho sakti hai?
+hinglish	stop	Kal delivery ho sakti hai?|I appreciate the help, but I want to opt out of further messages permanently.
+hinglish	cancel	Kal delivery ho sakti hai?|Could you please return the package to sender as soon as possible?
+hinglish	hold	Kal delivery ho sakti hai?|I already paid; please do not charge me again for this delivery.
+hinglish	hold	Kal delivery ho sakti hai?|I'm not sure if 07:00 PM tomorrow is still available, can you check?
+hinglish	hold	Kal delivery ho sakti hai?|Can you tell me how to return the parcel without initiating a return request?
+ta	morning	நாளை டெலிவரி செய்ய முடியுமா?|நாளை காலை 9 மணிக்கு டெலிவரி செய்ய முடியுமா?
+ta	evening	நாளை டெலிவரி செய்ய முடியுமா?|நாளை 19:00 மணிக்கு டெலிவரி செய்ய முடியுமா?
+ta	afternoon	நாளை டெலிவரி செய்ய முடியுமா?|நாளை 14:00 மணிக்கு டெலிவரி செய்ய முடியுமா?
+ta	stop	நாளை டெலிவரி செய்ய முடியுமா?|மேலும் எந்தப் செய்திகளும் பெற விருப்பமில்லை.
+ta	cancel	நாளை டெலிவரி செய்ய முடியுமா?|பொதி அனுப்புநருக்கு திருப்பி அனுப்பவும்.
+ta	hold	நாளை டெலிவரி செய்ய முடியுமா?|கட்டணம் ஏற்கனவே பிடிக்கப்பட்டுள்ளது, மீண்டும் கட்ட வேண்டாம்.
+ta	hold	நாளை டெலிவரி செய்ய முடியுமா?|நாளை 19:00 மணிக்கு கிடைக்குமா என்பதை உறுதியாக தெரியவில்லை.
+ta	hold	நாளை டெலிவரி செய்ய முடியுமா?|பொதியை எவ்வாறு திருப்பி அனுப்புவது என்பதைத் தெரியப்படுத்தவும்.
