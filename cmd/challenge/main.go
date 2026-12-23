@@ -33,7 +33,11 @@ func simulate(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer fun
 			continue
 		}
 		if v != nil && i == len(parts)-1 {
-			last = s.SelectiveTurn(t, now, v, infer)
+			previous := ""
+			if i > 0 {
+				previous = parts[i-1]
+			}
+			last = s.SelectiveTurn(previous, t, now, v, infer)
 		} else if frame != nil && i == len(parts)-1 {
 			last = s.ShadowTurn(t, now, *frame)
 		} else {

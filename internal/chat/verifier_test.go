@@ -31,22 +31,22 @@ func TestSelectiveVerifier(t *testing.T) {
 	} {
 		s := fresh()
 		calls := 0
-		r := s.SelectiveTurn(text, now, v, func() (Frame, bool) { calls++; return tc.reply, tc.ok })
+		r := s.SelectiveTurn("", text, now, v, func() (Frame, bool) { calls++; return tc.reply, tc.ok })
 		if calls != 1 || r.Decision != nil || s.Pending != nil || s.Turn("yes", now, nil).Decision != nil {
 			t.Fatal("unverified proposal or missing fallback", calls, r.Kind)
 		}
 	}
 	never := func() (Frame, bool) { t.Fatal("unexpected model invocation"); return Frame{}, false }
 	s := fresh()
-	s.SelectiveTurn("STOP", now, v, never)
+	s.SelectiveTurn("", "STOP", now, v, never)
 	if !s.OptedOut || s.Silence() != (Reply{}) {
 		t.Fatal("suppression")
 	}
 	s = fresh()
 	s.Taken = true
-	s.SelectiveTurn(text, now, v, never)
+	s.SelectiveTurn("", text, now, v, never)
 	s = fresh()
-	s.SelectiveTurn("tomorrow morning", now, v, never)
+	s.SelectiveTurn("", "tomorrow morning", now, v, never)
 	if s.Pending == nil {
 		t.Fatal("lost deterministic proposal")
 	}
@@ -66,5 +66,20 @@ func TestVerifierConsent(t *testing.T) {
 	r := s.verifiedOffer("tomorrow morning", now, old, "morning", f, Reply{})
 	if r.Kind != "confirm" || r.Decision != nil || s.Pending.Revision != 2 || s.Turn("yes", now, nil).Decision == nil || s.Turn("yes", now, nil).Decision != nil {
 		t.Fatal("revision or consent")
+	}
+}
+func TestSelectiveWithdrawal(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, x := range []string{"सभी संदेशों से अनसब्सक्राइब कर दो", "எதிர்கால அறிவிப்புகளையும் நிறுத்தவும்"} {
+		s := Session{}
+		s.SelectiveTurn("", x, now, nil, nil)
+		if !s.OptedOut || s.Silence() != (Reply{}) || s.Turn("yes", now, nil) != (Reply{}) {
+			t.Fatal("missed suppression")
+		}
+	}
+	for _, x := range []string{"सभी संदेशों से अनसब्सक्राइब करें?", "எதிர்கால அறிவிப்புகளையும் நிறுத்தவும் என்று சொன்னார்"} {
+		if directWithdrawal.MatchString(x) {
+			t.Fatal("not a direct request")
+		}
 	}
 }

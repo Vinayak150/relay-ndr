@@ -3,6 +3,7 @@ package chat
 import (
 	"math"
 	"math/rand"
+	"regexp"
 	"relay/internal/tms"
 	"sort"
 	"strings"
@@ -101,10 +102,13 @@ func (v *Verifier) candidate(text string) string {
 
 // SelectiveTurn runs in the synthetic harness only. The callback sees no
 // session, identifiers or expected action. It cannot issue a carrier command.
-func (s *Session) SelectiveTurn(raw string, now time.Time, v *Verifier, infer func() (Frame, bool)) Reply {
+func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier, infer func() (Frame, bool)) Reply {
 	old := s.Pending
 	before := *s
 	r := s.Turn(raw, now, nil)
+	if !s.OptedOut && r.Decision == nil && directWithdrawal.MatchString(strings.Trim(strings.Join(strings.Fields(raw), " "), " .!।")) {
+		return s.suppressContact()
+	}
 	if old == nil || old.Action != "reattempt" || old.Revision == 0 || r.Decision != nil || s.Closed || s.OptedOut || s.Taken || s.Pending != nil || r.Kind == "payment_safety" || r.Kind == "no_promise" || len([]rune(raw)) > 500 || v == nil || infer == nil {
 		return r
 	}
@@ -124,17 +128,34 @@ func (s *Session) SelectiveTurn(raw string, now time.Time, v *Verifier, infer fu
 		}
 		return r
 	}
-	return s.verifiedOffer(raw, now, old, label, f, r)
+	// Bind only a literal repeat of the previous request, with a clause
+	// boundary. Never erase negation or qualifiers in the new request.
+	text := raw
+	if previous != "" && strings.HasPrefix(raw, previous+", ") {
+		text = strings.TrimPrefix(raw, previous+", ")
+	}
+	return s.verifiedOffer(text, now, old, label, f, r)
 }
 
 // Agreement can only produce a fresh confirmation, never a write.
 func (s *Session) verifiedOffer(raw string, now time.Time, old *Decision, label string, f Frame, r Reply) Reply {
 	text := strings.ToLower(strings.Join(strings.Fields(raw), " "))
+	// Resolve a reference to the old slot only when model and state agree.
+	if f.Intent == "delivery" && f.Avoid == old.Fields["slot"] && f.Want == label && window(label) {
+		trimmed := strings.TrimRight(text, " .!")
+		if loc := oldReference.FindStringIndex(trimmed); loc != nil {
+			text = trimmed[:loc[0]]
+			f.Avoid = "none"
+		} else if _, mentioned := scheduleParts(text, now); len(mentioned) == 1 && mentioned[0] == label {
+			// An implicit exclusion is redundant for a single explicit new slot.
+			f.Avoid = "none"
+		}
+	}
 	if requiresClarification(text) || dependency.MatchString(text) || prerequisite.MatchString(text) || uncertain(text) || paymentRisk(text) || returnIntent(text) || has(text, "refund", "discount", "address", "pincode", "landmark", "पता", "முகவரி", "already", "पहले ही", "ஏற்கனவே") || word(text, "or", "if", "या", "agar", "அல்லது") {
 		return r
 	}
 	days, slots := scheduleParts(text, now)
-	if label == "pay" && f.Intent == "prepaid" && f.Avoid == "none" && (f.Want == "none" || f.Want == old.Fields["slot"]) && len(days)+len(slots) == 0 && has(text, "prepaid", "pre-paid", "प्रीपेड", "प्रीपे", "முன்பணம்", "முன் பணம்") && has(text, "switch", "convert", "change", "बदल", "மாற்ற", "kar do", "karna") && !word(text, "no", "not", "मत", "नहीं", "வேண்டாம்") {
+	if label == "pay" && f.Intent == "prepaid" && f.Avoid == "none" && (f.Want == "none" || f.Want == old.Fields["slot"]) && len(days)+len(slots) == 0 && has(text, "prepaid", "pre-paid", "advance payment", "advance online payment", "முன்கூட்டிய பண", "முன்கூட்டியே பணம்", "प्रीपेड", "प्रीपे", "முன்பணம்", "முன் பணம்") && has(text, "switch", "convert", "change", "बदल", "மாற்ற", "kar do", "karna") && !has(text, "don’t", "don't", "cannot", "how", "whether", "already", "முடியாது") && !word(text, "no", "not", "मत", "नहीं", "வேண்டாம்") {
 		return s.propose("payment-mode", map[string]string{"mode": "prepaid"})
 	}
 	if !window(label) || f.Intent != "delivery" || f.Want != label || label == old.Fields["slot"] || paymentIntent(text) || len(slots) != 1 || slots[0] != label || f.Avoid != "none" || len(days) > 1 || word(text, "not", "no", "nahi", "नहीं", "मत", "வேண்டாம்", "cancel") {
@@ -146,3 +167,6 @@ func (s *Session) verifiedOffer(raw string, now time.Time, old *Decision, label 
 	}
 	return s.offerWindow(text, date, label, now)
 }
+
+var oldReference = regexp.MustCompile(` instead of (?:the )?(?:previous|earlier|old|original) (?:slot|window|time)$`)
+var directWithdrawal = regexp.MustCompile(`^(?:(?:कृपया )?(?:सभी )?(?:सूचनाओं|संदेशों|अपडेट्स) से (?:स्थायी रूप से )?अनसब्सक्राइब (?:करें|कर दो|कर दीजिए)|(?:தயவுசெய்து )?எதிர்கால (?:அனைத்து )?(?:செய்திகளையும்|அறிவிப்புகளையும்) (?:நீக்கவும்|நிறுத்தவும்))$`)

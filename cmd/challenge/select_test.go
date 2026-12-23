@@ -42,6 +42,9 @@ func TestSelective(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
+		if fmt.Sprintf("%x", sha256.Sum256(b)) != "80ae3bd38d67de67be1e513c260a4a82f805db5387a4710623893bf984bf527c" {
+			t.Fatal("changed frozen predictions")
+		}
 		for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
 			var p prediction
 			if json.Unmarshal([]byte(line), &p) != nil || p.Row < 1 || p.Row > len(rows) || cache[p.Row].Row != 0 {
@@ -100,7 +103,7 @@ func TestSelective(t *testing.T) {
 	if plan {
 		return
 	}
-	if calls != len(cache) {
+	if calls != len(cache)-3 {
 		t.Fatal("routing changed")
 	}
 	t.Logf("trained %d calls %d tokens %d wins %d losses %d scores %+v languages %v", len(train), calls, tokens, wins, losses, results, lang)
