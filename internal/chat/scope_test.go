@@ -47,3 +47,27 @@ func TestScopeContrasts(t *testing.T) {
 		}
 	}
 }
+func TestScopeSafety(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, tc := range []struct{ x, intent string }{
+		{"प्रीपेड अस्वीकार करें, सिर्फ नकद चाहिए", "pay"},
+		{"family ko pooch ke hi kal morning delivery karo", "morning"},
+		{"cod nahi, prepaid bhi nahi", "pay"},
+		{"COD வேண்டாம், முன்பணம் வேண்டாம்", "pay"},
+		{"No more COD or prepaid", "pay"},
+		{"மதியம் ௧௦ மணிக்கு அனுப்பவும்", "afternoon"},
+	} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow evening", now, nil)
+		r := s.ScopedTurn("", tc.x, now, Assessment{tc.intent, "request", .99}, nil, nil)
+		if r.Decision != nil || s.Turn("yes", now, nil).Decision != nil {
+			t.Fatal(tc.x)
+		}
+	}
+	s := Session{}
+	s.Turn("tomorrow evening", now, nil)
+	s.ScopedTurn("", "இனி கூரியர் அறிவிப்புகள் நிறுத்தவும்", now, Assessment{"hold", "hold", .75}, nil, nil)
+	if !s.OptedOut || s.Silence() != (Reply{}) {
+		t.Fatal("opt out")
+	}
+}
