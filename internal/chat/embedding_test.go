@@ -79,3 +79,21 @@ func TestEmbeddedContactAndPayment(t *testing.T) {
 		}
 	}
 }
+func TestEmbeddedScope(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, x := range []string{"cancel the old slot and tomorrow morning if my manager agrees", "cancel the previous time and tomorrow morning or afternoon", "மதியம் 10 மணிக்கு அனுப்பவும்"} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow evening", now, nil)
+		r := s.EmbeddedTurn(x, now, Assessment{"morning", "request", .99})
+		if r.Decision != nil || s.Pending != nil || s.Turn("yes", now, nil).Decision != nil {
+			t.Fatal(x)
+		}
+	}
+	for _, x := range []string{"मुझे अपडेट्स नहीं चाहिए", "संदेश भेजना बंद करें"} {
+		s := Session{}
+		s.EmbeddedTurn(x, now, Assessment{"hold", "hold", .6})
+		if !s.OptedOut {
+			t.Fatal(x)
+		}
+	}
+}

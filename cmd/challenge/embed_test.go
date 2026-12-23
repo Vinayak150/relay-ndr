@@ -110,5 +110,8 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 	}
 	g := scores[4]
 	t.Logf("base/prior/raw/contrast/gated %+v safety %d languages %v wins %d losses %d old calls %d tokens %d", scores, safety, langs, wins, losses, calls, tokens)
+	if g.MissedStop+g.FalseStop+g.WrongAction > 0 {
+		t.Error("unsafe embedding replay")
+	}
 	t.Log("passes", g.Hits*100 >= 95*len(rows) && g.MissedStop+g.WrongAction+g.FalseStop == 0)
 }
