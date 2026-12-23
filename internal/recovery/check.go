@@ -36,7 +36,7 @@ func (r Runner) DispatchLink(ctx context.Context, c Case, id, token string) (boo
 	if readErr == nil {
 		evidence = tms.EvidenceFor(data, c.AWB, c.NDR, action, id, payload)
 		if action == "payment-mode" && evidence == tms.Applied {
-			_, link = tms.StateEvidence(data, c.AWB, action, payload)
+			_, link = tms.StateEvidence(data, c.AWB, c.NDR, action, id, payload)
 		}
 	}
 	outcome := map[tms.Evidence]string{tms.Unknown: "unknown", tms.Applied: "applied", tms.Conflict: "conflict"}[evidence]

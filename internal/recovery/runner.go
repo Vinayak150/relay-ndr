@@ -65,7 +65,7 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 	if token == "" || tenant != TenantID(token) {
 		return "", errors.New("credential does not match tenant")
 	}
-	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review' WHERE tenant=$1 AND id=$2 AND state='sending' AND (held OR attempts>=4) AND due<=now()", tenant, id); err != nil {
+	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review',held=true WHERE tenant=$1 AND id=$2 AND state='sending' AND (held OR attempts>=4) AND due<=now()", tenant, id); err != nil {
 		return "", err
 	}
 	var awb, action, ndr string
@@ -130,9 +130,16 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 		state = "review"
 		writeErr = ErrConflict
 	}
-	err = r.DB.QueryRow(ctx, `UPDATE relay_operations SET
+	// On exhausted ambiguous attempts, block all further writes but allow
+	// bounded read-only receipt checks. Never promote a known conflict or rejection.
+	readOnly := state == "review" && evidence != tms.Conflict && !errors.Is(writeErr, tms.ErrRejected)
+	err = r.DB.QueryRow(ctx, `WITH finished AS (UPDATE relay_operations SET
+ held=held OR $6,
  state=CASE WHEN held AND $4::text='uncertain' THEN 'review' ELSE $4 END,due=now()+$5*interval '1 second'
- WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending' RETURNING state`, tenant, id, attempt, state, delay).Scan(&state)
+ WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending' RETURNING id,state),
+ conflicts AS (INSERT INTO relay_checks(operation,outcome)
+ SELECT id,'conflict' FROM finished WHERE $7)
+ SELECT state FROM finished`, tenant, id, attempt, state, delay, readOnly, evidence == tms.Conflict).Scan(&state)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrBusy
 	}

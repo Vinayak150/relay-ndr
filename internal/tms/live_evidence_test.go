@@ -23,3 +23,38 @@ func TestObservedCarrierState(t *testing.T) {
 		}
 	}
 }
+
+func TestReceiptIdentityBeforeStateFallback(t *testing.T) {
+	for _, tc := range []struct {
+		name, meta string
+		want       Evidence
+	}{
+		{"unkeyed", "", Applied},
+		{"foreign key", `"idempotency_key":"other",`, Conflict},
+		{"foreign failure", `"ndr_id":"N2",`, Conflict},
+		{"same failure", `"ndr_id":"N1",`, Applied},
+	} {
+		data := fmt.Sprintf(`{"awb":"SYN","status":"REATTEMPT_SCHEDULED","opted_out":false,"next_attempt":{"date":"2026-12-25","slot":"morning"},"timeline":[{%s"event":"REATTEMPT_SCHEDULED","detail":"2026-12-25 morning: confirmed"}]}`, tc.meta)
+		if got := EvidenceFor([]byte(data), "SYN", "N1", "reattempt", "ours", []byte(`{"date":"2026-12-25","slot":"morning"}`)); got != tc.want {
+			t.Errorf("%s got %v want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestSupersededReceipt(t *testing.T) {
+	const receipt = `{"idempotency_key":"ours","ndr_id":"N1","action":"reattempt","status":"applied","payload":{"slot":"morning"}}`
+	const failure = `{"event":"DELIVERY_FAILED"}`
+	for _, tc := range []struct {
+		events string
+		want   Evidence
+	}{
+		{failure + "," + receipt, Applied},
+		{receipt + "," + failure, Conflict},
+		{receipt + "," + receipt, Conflict},
+	} {
+		data := []byte(`{"awb":"SYN","timeline":[` + tc.events + `]}`)
+		if got := EvidenceFor(data, "SYN", "N1", "reattempt", "ours", []byte(`{"slot":"morning"}`)); got != tc.want {
+			t.Errorf("got %v want %v", got, tc.want)
+		}
+	}
+}

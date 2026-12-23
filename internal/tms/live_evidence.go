@@ -9,14 +9,18 @@ import (
 // StateEvidence proves the requested effect on the documented sandbox
 // shipment. The live timeline does not expose operation keys or NDR IDs.
 // It cannot establish which request caused the matching effect.
-func StateEvidence(data []byte, awb, action string, payload []byte) (Evidence, string) {
+func StateEvidence(data []byte, awb, ndr, action, key string, payload []byte) (Evidence, string) {
 	var s struct {
 		AWB, Status, PaymentMode string
 		Mode                     string            `json:"payment_mode"`
 		OptedOut                 *bool             `json:"opted_out"`
 		Next                     map[string]string `json:"next_attempt"`
 		Address                  map[string]string
-		Timeline                 []struct{ Event, Detail string }
+		Timeline                 []struct {
+			Event, Detail string
+			Key           string `json:"idempotency_key"`
+			NDR           string `json:"ndr_id"`
+		}
 	}
 	var f map[string]string
 	if json.Unmarshal(data, &s) != nil || json.Unmarshal(payload, &f) != nil || s.AWB == "" || s.Status == "" || s.OptedOut == nil {
@@ -41,7 +45,7 @@ func StateEvidence(data []byte, awb, action string, payload []byte) (Evidence, s
 	default:
 		return Unknown, ""
 	}
-	found := false
+	found, foreign := false, false
 	// Never attribute an older action across a subsequent delivery failure.
 	for _, x := range s.Timeline {
 		if x.Event == "DELIVERY_FAILED" {
@@ -51,10 +55,15 @@ func StateEvidence(data []byte, awb, action string, payload []byte) (Evidence, s
 		if x.Event == event {
 			found = true
 			detail = x.Detail
+			// Only the latest event for this action can explain the current state.
+			foreign = (x.Key != "" && x.Key != key) || (x.NDR != "" && x.NDR != ndr)
 		}
 	}
 	if !found {
 		return Unknown, ""
+	}
+	if foreign {
+		return Conflict, ""
 	}
 	switch action {
 	case "reattempt":

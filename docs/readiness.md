@@ -76,3 +76,11 @@ Contacted means a simulated chat was opened. Resolved means the carrier verified
 If the ops head reports a wrong reschedule, acknowledge the customer impact and claim the case to hold additional automation. Check the latest customer confirmation, the dispatch attempts and the carrier timeline before attempting any correction. Distinguish an incorrect confirmed slot from an ambiguous write response. If an action is in flight, check the carrier first. Reconfirm the correct slot and coordinate any reversal with operations. Verify the resulting booking, update the customer where permitted and preserve the incident as a regression test.
 
 Explain why the pilot prioritizes confirmed shipment recovery over open-ended automation. In week one measure the fraction opened within 30 minutes, reply rate, verified resolution latency, duplicate bookings, unwanted contacts after STOP and cost. Track later delivery and RTO by brand and attempt in comparable mature cohorts.
+
+## M13 carrier recovery checks, 24 December 2026
+
+A crash during the fourth dispatch or a lost final acknowledgement leaves the operation on hold. The tenant worker can read the shipment again within the existing four-observation budget. It cannot issue a fifth write. Recovery requires an active tenant credential and a running worker. After the budget runs out, inconclusive cases need operator review.
+
+The latest matching carrier event cannot verify a change if it names another operation or failure. A new delivery failure also invalidates an earlier keyed receipt for recovery purposes. Where the sandbox omits identifiers, matching timeline and shipment fields establish the observed effect only. They cannot prove who caused it or whether the parcel was delivered.
+
+Local regression tests use PostgreSQL and a synthetic HTTP carrier. Run `./scripts/local go test -race -run 'TestFinalAttemptReadOnlyRecovery|TestReceiptIdentityBeforeStateFallback|TestSupersededReceipt' ./internal/recovery ./internal/tms`. These checks do not demonstrate deployed behavior.

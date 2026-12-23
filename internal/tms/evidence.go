@@ -15,12 +15,13 @@ const (
 	Conflict
 )
 
-// EvidenceFor accepts only explicit, matching operation receipts. The public
-// docs don't specify timeline fields. A missing key is never proof of success.
+// EvidenceFor checks explicit receipts first. On the unkeyed sandbox,
+// current state and timeline must independently agree on the effect.
 func EvidenceFor(data []byte, awb, ndr, action, key string, payload []byte) Evidence {
 	var shipment struct {
 		AWB      string
 		Timeline []struct {
+			Event   string
 			Key     string `json:"idempotency_key"`
 			NDR     string `json:"ndr_id"`
 			Action  string
@@ -40,6 +41,10 @@ func EvidenceFor(data []byte, awb, ndr, action, key string, payload []byte) Evid
 	}
 	found := false
 	for _, e := range shipment.Timeline {
+		// An earlier booking cannot verify recovery of a later failure.
+		if found && e.Event == "DELIVERY_FAILED" {
+			return Conflict
+		}
 		if e.Key != key {
 			continue
 		}
@@ -51,7 +56,7 @@ func EvidenceFor(data []byte, awb, ndr, action, key string, payload []byte) Evid
 	if found {
 		return Applied
 	}
-	state, _ := StateEvidence(data, awb, action, payload)
+	state, _ := StateEvidence(data, awb, ndr, action, key, payload)
 	return state
 }
 
