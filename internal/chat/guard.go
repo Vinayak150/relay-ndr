@@ -5,13 +5,17 @@ import (
 	"strings"
 )
 
+// Keep the contact noun next to the prohibition. A request to withhold
+// the parcel followed by "text me first" is not an opt-out.
+var stopChannel = regexp.MustCompile(`\b(?:(?:don't|do not|stop|quit) send(?:ing)?(?: me)?(?: any)?(?: more)?|no (?:more|further))(?: whatsapp)? (?:texts?|msgs?|messages?|notifications?|sms|emails?)\b`)
+
 // An instruction about the parcel is distinct from withdrawing contact.
 // Evaluate before takeover/closure, since contact preferences remain actionable.
 func withdrawsContact(t string) bool {
 	if has(t, "never stop", "how to stop", "what does stop", "do not stop", "don't stop", "please continue messaging") {
 		return false
 	}
-	if has(t, "stop messaging", "stop texting", "stop contacting", "stop sending", "stop calling") {
+	if has(t, "stop messaging", "stop texting", "stop contacting", "stop calling") {
 		return true
 	}
 	if has(t, "don't stop", "do not stop", "not unsubscribe", "don't unsubscribe", "do not unsubscribe", "stop mat", "band mat", "बंद मत", "बंद नहीं", "நிறுத்த வேண்டா", "stop wasting", "stop the cancellation", "stop delivery", "stop the delivery", "stop my delivery", "stop my order", "stop the order", "stop cancel", "stop payment", "stop the payment", "do not opt out", "don't opt out") {
@@ -23,14 +27,14 @@ func withdrawsContact(t string) bool {
 	if has(t, "what does", "what is", "meaning of", "how to", "how do i", "मतलब", "என்றால் என்ன") {
 		return false
 	}
-	if has(t, "remove my number", "quit pinging", "no more texts", "stop pinging", "stop reaching out") {
+	if stopChannel.MatchString(t) || has(t, "संपर्क करना बंद", "संपर्क बंद", "msg nahi chahiye", "messages nahi chahiye", "message nahi chahiye", "remove my number", "quit pinging", "no more texts", "stop pinging", "stop reaching out") {
 		return true
 	}
 	if word(t, "unsubscribe") || has(t, "remove me from", "take me off", "stop all contact", "stop all communication", "stop messages", "stop all messages", "stop notifications", "don't message", "do not message", "do not contact", "don't contact", "no more messages", "opt out", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
 		return true
 	}
-	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश") || has(t, "மெசேஜ்", "செய்தி")
-	return channel && (word(t, "stop") || has(t, "bandh kar", "don't send", "do not send", "quit sending", "don't send me", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "நிறுத்துங்கள்"))
+	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश") || has(t, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்")
+	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "நிறுத்துங்கள்"))
 }
 
 // In an address, No. can label a house number.
@@ -51,7 +55,7 @@ func returnIntent(t string) bool {
 	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
-	return word(t, "upi", "prepaid") || has(t, "pay online", "online pay", "ऑनलाइन", "ஆன்லை")
+	return word(t, "upi", "prepaid") || has(t, "pay online", "online pay", "ऑनलाइन", "प्रीपेड", "प्रीपैड", "ஆன்லை")
 }
 
 func requiresClarification(t string) bool {
@@ -77,6 +81,13 @@ func requiresClarification(t string) bool {
 	// A receipt, fee question or fraud report must never become a payment link.
 	if pay && (word(t, "fee", "fees", "charge", "charges", "safe", "secure", "scam", "fraud", "fake", "receipt", "already", "paid", "reversed", "debited", "suspicious", "रसीद", "नकली", "शुल्क", "போலி", "கட்டணம்", "ஏற்கனவே") ||
 		has(t, "delivery ke time", "delivery pe", "at the door", "at delivery", "upon delivery", "after arrival", "kar diya", "कर दिया", "दे दिए", "दे दिया", "कर चुका", "செலுத்திவிட்ட", "பணம் பிடித்த")) {
+		return true
+	}
+	// A request to cancel a change is not a request to return the order.
+	if cancel && has(t, "address change", "change of address", "address update", "slot change", "करने से", "करने पर", "செய்ததை", "செய்வதை") {
+		return true
+	}
+	if pay && has(t, "only when", "when the courier", "when it arrives", "at my door", "ho chuka", "ho gaya", "kar chuka", "கட்டி விட்ட", "கட்டிவிட்ட", "செலுத்தி விட்ட") {
 		return true
 	}
 	if cancel && pay {
