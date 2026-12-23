@@ -27,9 +27,14 @@ func TestReconcileFeed(t *testing.T) {
 	if n, e := r.PollOpen(ctx, key, feed); e != nil || n != 0 {
 		t.Fatal(n, e)
 	}
-	_, s, e := r.load(ctx, Case{Tenant: c.Tenant, NDR: "missing-webhook", AWB: "S2"})
+	item := Case{Tenant: c.Tenant, NDR: "missing-webhook", AWB: "S2"}
+	_, s, e := r.load(ctx, item)
 	if e != nil || s.Language != "ta" || s.Reason != "COD_NOT_READY" {
 		t.Fatal(e, s.Language, s.Reason)
+	}
+	_, history, err := r.Transcript(ctx, item, "")
+	if err != nil || len(history) != 1 || history[0].Role != "assistant" || history[0].Version != 0 || history[0].Text == "" || history[0].Text != s.Open().Text {
+		t.Fatal("expected one localized opening after two scans", err)
 	}
 }
 

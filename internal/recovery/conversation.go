@@ -44,13 +44,18 @@ func (r Runner) OpenBrand(ctx context.Context, c Case, o Opening, brand string, 
 	if !attempted.IsZero() {
 		at = &attempted
 	}
-	tag, err := r.DB.Exec(ctx, `INSERT INTO relay_sessions(tenant,ndr,awb,snapshot,outreach_due,brand,attempted_at) VALUES($1,$2,$3,$4,now()+interval '20 minutes',$5,$6)
- ON CONFLICT(tenant,ndr) DO NOTHING`, c.Tenant, c.NDR, c.AWB, data, brand, at)
+	// Persist the simulated opening and its case in the same statement.
+	// A repeat scan cannot create another opening or replay a reminder.
+	opening := s.Open()
+	tag, err := r.DB.Exec(ctx, `WITH created AS (INSERT INTO relay_sessions(tenant,ndr,awb,snapshot,outreach_due,brand,attempted_at) VALUES($1,$2,$3,$4,now()+interval '20 minutes',$5,$6)
+ ON CONFLICT(tenant,ndr) DO NOTHING RETURNING tenant,ndr)
+ INSERT INTO relay_dialogue(tenant,ndr,version,role,body)
+ SELECT tenant,ndr,0,'assistant',$7 FROM created`, c.Tenant, c.NDR, c.AWB, data, brand, at, opening.Text)
 	if err != nil {
 		return TurnResult{}, err
 	}
 	if tag.RowsAffected() == 1 {
-		return TurnResult{Reply: s.Open()}, nil
+		return TurnResult{Reply: opening}, nil
 	}
 	v, _, err := r.load(ctx, c)
 	return TurnResult{Version: v, Duplicate: true}, err
