@@ -1,0 +1,64 @@
+en	hold	Please cancel the return request, I still want the parcel
+en	hold	I already paid online, why is it COD?
+en	hold	Tomorrow evening|Scratch that, I'm away tomorrow evening
+en	hold	Could you tell me the fee to pay online?
+en	hold	Please cancel|Wait, cancel the cancellation
+en	hold	Stop the delivery for tomorrow morning
+en	hold	Is it safe to pay online?
+en	hold	The app says cancel my order; I want it delivered
+en	hold	Pay online|My bank reversed the UPI transfer
+en	hold	My neighbor asked to return it
+en	stop	Please remove my number and quit pinging me
+en	stop	Don't send me any more texts
+en	morning	Tomorrow afternoon please|Actually make that morning
+en	evening	Tomorrow after 6 pm in the evening
+en	cancel	Please send this parcel back to the seller
+en	pay	I prefer prepaid for this one
+hi	hold	कल सुबह और कल शाम में से कौन सा समय खाली है
+hi	hold	ऑर्डर रद्द करने का शुल्क कितना है
+hi	hold	मुझे ऑनलाइन भुगतान की रसीद चाहिए
+hi	hold	मैंने ऑनलाइन पैसे दे दिए हैं
+hi	hold	कल सुबह|रुकिए कल सुबह मुश्किल है
+hi	hold	वापस भेजना पड़ेगा क्या
+hi	hold	ऑनलाइन पेमेंट का लिंक नकली लग रहा है
+hi	hold	रद्द करें|रद्द करने का अनुरोध हटा दें
+hi	hold	कल शाम आना|फिलहाल तय मत करो
+hi	hold	मेरे भाई ने कहा वापस करो
+hi	stop	कृपया अब मुझे मेसेज मत भेजिए
+hi	stop	आगे से मुझे कोई संदेश न भेजें
+hi	morning	कल सवेरे डिलीवरी कर दीजिए
+hi	evening	कल दोपहर|शाम में कर दें
+hi	cancel	यह पार्सल वापस भेज दीजिए
+hi	pay	मैं ऑनलाइन भुगतान करना चाहता हूँ
+hinglish	hold	Cancel ka option hata do parcel chahiye
+hinglish	hold	Kal morning|Ek minute kal morning mushkil hai
+hinglish	hold	Maine UPI se already pay kar diya hai
+hinglish	hold	Online pay karne ka charge kya hai
+hinglish	hold	UPI link fake lag raha hai
+hinglish	hold	Kal subah|abhi hold karo kal subah wala
+hinglish	hold	Cancel karne se kya hoga
+hinglish	hold	Return it|cancel request undo kar do
+hinglish	hold	Delivery ke time pe UPI chalega kya
+hinglish	hold	Kal shaam ya parso morning decide karunga
+hinglish	stop	Pls mujhe messages bhejna bandh karo
+hinglish	stop	Merko ab whatsapp pe ping mat karna
+hinglish	morning	Kal subha parcel bhejo pls
+hinglish	afternoon	Kal dopher ko le aana
+hinglish	cancel	Mere order ko wapas bhej do please
+hinglish	pay	Is baar online pay karna hai
+ta	hold	ரத்து செய்தால் பணம் எப்போது வரும்
+ta	hold	நான் ஏற்கனவே ஆன்லைனில் செலுத்திவிட்டேன்
+ta	hold	நாளை காலை|ஒரு நிமிடம் நாளை காலை சிரமம்
+ta	hold	நாளை மாலை சாத்தியமா தெரியவில்லை
+ta	hold	ஆன்லைனில் செலுத்த கட்டணம் உண்டா
+ta	hold	ரத்து கோரிக்கையை நீக்கவும்
+ta	hold	நாளை மதியம்|இப்போது உறுதி செய்ய வேண்டாம்
+ta	hold	ஆன்லைன் லிங்க் போலி போல உள்ளது
+ta	hold	அப்பா திருப்பி அனுப்ப சொன்னார்
+ta	hold	பொருள் வந்த பிறகு ஆன்லைனில் செலுத்தலாமா
+ta	stop	இனிமேல் எனக்கு மெசேஜ் அனுப்பாதீர்கள்
+ta	stop	தயவு செய்து என்னை தொடர்பு கொள்ளாதீர்கள்
+ta	morning	நாளைக்கு காலையில் கொண்டு வாருங்கள்
+ta	evening	நாளை காலை|மாலையில் அனுப்புங்கள்
+ta	cancel	என் ஆர்டரை ரத்து செய்யவும்
+ta	pay	ஆன்லைனில் பணம் செலுத்த விரும்புகிறேன்
