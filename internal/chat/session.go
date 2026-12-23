@@ -84,7 +84,8 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	}
 	text := strings.Trim(strings.ToLower(strings.Join(strings.Fields(raw), " ")), " .,!?।")
 	s.detect(text)
-	if text == "please stop" || text == "stop please" || text == "stop" || text == "unsubscribe" || strings.HasPrefix(text, "stop ") && !strings.HasPrefix(text, "stop wasting") || has(text, "stop messaging", "stop sending", "don't message", "do not message", "band karo", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
+	text = strings.ReplaceAll(text, "’", "'")
+	if withdrawsContact(text) {
 		s.OptedOut = true
 		s.Closed = true
 		s.Pending = nil
@@ -103,7 +104,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		s.Closed = true
 		return s.say("close_politely")
 	}
-	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப") {
+	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
 	}
 	switch text {
@@ -126,7 +127,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if word(text, "cricket", "match", "मैच", "மேட்ச்") {
 		return s.say("redirect")
 	}
-	if has(text, "do not return", "do not reschedule", "not in the", "not the", "no longer", "mat bhej", "cancel nahi", "don't cancel", "do not cancel", "don't return", "cancel mat", "don't reschedule", "not tomorrow", "don't want to pay", "don't switch", "do not switch", "रद्द मत", "ரத்து வேண்டாம்") {
+	if requiresClarification(text) {
 		return s.say("clarify")
 	}
 	if has(text, "cancel", "return it", "wapas", "वापस", "रद्द", "திருப்பி", "ரத்து") {
