@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -18,32 +17,171 @@ import (
 	"relay/internal/tms"
 )
 
+const (
+	idleTTL     = 30 * time.Minute
+	maxClients  = 128
+	maxSessions = 1024
+)
+
+type credential struct {
+	client *tms.Client
+	token  string
+	cancel context.CancelFunc
+	active int
+	until  time.Time
+}
+
 type conversation struct {
 	c       recovery.Case
-	token   string
-	runner  recovery.Runner
-	version atomic.Int64
+	key     *credential
+	id      string
+	version int64
+	opening bool
+	active  int
+	until   time.Time
 }
+
 type server struct {
-	db       *pgxpool.Pool
-	origin   string
+	db            *pgxpool.Pool
+	origin        string
+	recoverTenant func(recovery.Runner, context.Context, string) error
+
 	mu       sync.Mutex
-	clients  map[string]*tms.Client
+	clients  map[string]*credential
+	cases    map[recovery.Case]*conversation
 	sessions map[string]*conversation
+	timer    *time.Timer
 }
 
 func New(db *pgxpool.Pool, enabled bool) http.Handler {
-	return handler(db, enabled, "https://d2fx6o52qv8n2b.cloudfront.net")
+	s := newServer(db, "https://d2fx6o52qv8n2b.cloudfront.net")
+	s.recoverTenant = recovery.Runner.RecoverTenant
+	return s.routes(enabled)
 }
+
 func handler(db *pgxpool.Pool, enabled bool, origin string) http.Handler {
+	return newServer(db, origin).routes(enabled)
+}
+
+func newServer(db *pgxpool.Pool, origin string) *server {
+	return &server{db: db, origin: origin, clients: make(map[string]*credential),
+		cases: make(map[recovery.Case]*conversation), sessions: make(map[string]*conversation)}
+}
+
+func (s *server) routes(enabled bool) http.Handler {
 	mux := http.NewServeMux()
 	if enabled {
-		s := &server{db: db, origin: origin, clients: map[string]*tms.Client{}, sessions: map[string]*conversation{}}
 		mux.HandleFunc("POST /api/eval/conversations", s.open)
 		mux.HandleFunc("POST /api/eval/conversations/{id}/messages", s.turn)
 	}
 	return mux
 }
+
+// expire runs under mu. In-flight requests pin their client and case.
+func (s *server) expire(now time.Time) {
+	for c, conv := range s.cases {
+		if !conv.opening && conv.active == 0 && !now.Before(conv.until) {
+			delete(s.sessions, conv.id)
+			delete(s.cases, c)
+		}
+	}
+	for tenant, key := range s.clients {
+		if key.active == 0 && !now.Before(key.until) {
+			if key.cancel != nil {
+				key.cancel()
+			}
+			delete(s.clients, tenant)
+		}
+	}
+}
+
+func (s *server) sweep() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(time.Now())
+	if len(s.clients) == 0 {
+		s.timer = nil
+	} else {
+		s.timer.Reset(time.Minute)
+	}
+}
+
+// Concurrent lookups share the gate even before the credential is verified.
+func (s *server) acquire(tenant string) *credential {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(time.Now())
+	key := s.clients[tenant]
+	if key == nil {
+		if len(s.clients) >= maxClients {
+			return nil
+		}
+		key = &credential{client: tms.New(s.origin)}
+		s.clients[tenant] = key
+	}
+	key.active++
+	return key
+}
+
+func (s *server) release(tenant string, key *credential) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key.active--
+	if key.active == 0 && key.token == "" {
+		delete(s.clients, tenant)
+	}
+}
+
+// Reserve the case across database I/O without blocking unrelated requests.
+func (s *server) reserve(c recovery.Case, key *credential, token string) (*conversation, int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key.until = time.Now().Add(idleTTL)
+	if key.token == "" {
+		key.token = token
+		if s.recoverTenant != nil {
+			ctx, cancel := context.WithCancel(context.Background())
+			key.cancel = cancel
+			go s.recoverTenant(recovery.Runner{DB: s.db, TMS: key.client}, ctx, token)
+			if s.timer == nil {
+				s.timer = time.AfterFunc(time.Minute, s.sweep)
+			}
+		}
+	}
+	conv := s.cases[c]
+	if conv == nil {
+		if len(s.cases) >= maxSessions {
+			return nil, http.StatusServiceUnavailable
+		}
+		conv = &conversation{c: c, key: key}
+		s.cases[c] = conv
+	}
+	if conv.opening || conv.active != 0 {
+		return nil, http.StatusConflict
+	}
+	conv.opening = true
+	return conv, 0
+}
+
+func (s *server) attach(conv *conversation, version int64, err error) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	conv.opening = false
+	if err != nil {
+		if conv.id == "" {
+			delete(s.cases, conv.c)
+		}
+		return ""
+	}
+	delete(s.sessions, conv.id)
+	conv.id = rand.Text()
+	conv.version = version
+	conv.until = time.Now().Add(idleTTL)
+	conv.key.until = conv.until
+	s.sessions[conv.id] = conv
+	return conv.id
+}
+
 func decode(w http.ResponseWriter, r *http.Request, dst any) bool {
 	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
 	d.DisallowUnknownFields()
@@ -73,16 +211,17 @@ func (s *server) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tenant := recovery.TenantID(in.Token)
-	s.mu.Lock()
-	client := s.clients[tenant]
-	if client == nil {
-		client = tms.New(s.origin)
-		s.clients[tenant] = client
+	key := s.acquire(tenant)
+	if key == nil {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return
 	}
-	s.mu.Unlock()
+	defer s.release(tenant, key)
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
 	c := recovery.Case{Tenant: tenant, AWB: in.AWB}
 	var o recovery.Opening
-	err := client.Pages(r.Context(), in.Token, in.AWB, func(raw json.RawMessage) error {
+	err := key.client.Pages(ctx, in.Token, in.AWB, func(raw json.RawMessage) error {
 		var page struct {
 			Items []struct {
 				ID                                  string `json:"ndr_id"`
@@ -112,66 +251,88 @@ func (s *server) open(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		return
 	}
-	conv := &conversation{c: c, token: in.Token, runner: recovery.Runner{DB: s.db, TMS: client}}
-	out, err := conv.runner.Open(r.Context(), c, o)
+	conv, status := s.reserve(c, key, in.Token)
+	if status != 0 {
+		w.WriteHeader(status)
+		return
+	}
+	runner := recovery.Runner{DB: s.db, TMS: key.client}
+	out, err := runner.Open(ctx, c, o)
+	if err == nil && out.Duplicate {
+		out, err = runner.Resume(ctx, c)
+	}
+	id := s.attach(conv, out.Version, err)
 	if err != nil {
 		w.WriteHeader(409)
 		return
 	}
-	if out.Duplicate {
-		w.WriteHeader(409)
-		return
-	}
-	id := rand.Text()
-	s.mu.Lock()
-	s.sessions[id] = conv
-	s.mu.Unlock()
 	reply(w, id, out.Reply.Text)
 }
 
 func (s *server) turn(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
 	s.mu.Lock()
-	conv := s.sessions[r.PathValue("id")]
-	s.mu.Unlock()
+	s.expire(time.Now())
+	conv := s.sessions[id]
 	if conv == nil {
+		s.mu.Unlock()
 		w.WriteHeader(404)
 		return
 	}
-	v := conv.version.Load()
+	v := conv.version
+	s.mu.Unlock()
+
 	var in struct{ Text string }
 	if !decode(w, r, &in) || strings.TrimSpace(in.Text) == "" {
 		w.WriteHeader(400)
 		return
 	}
+	// A slow body must not pin a credential or follow a rotated handle.
+	s.mu.Lock()
+	if s.sessions[id] != conv || conv.opening || !time.Now().Before(conv.until) {
+		s.mu.Unlock()
+		w.WriteHeader(409)
+		return
+	}
+	key := conv.key
+	conv.active++
+	key.active++
+	s.mu.Unlock()
+
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
+	runner := recovery.Runner{DB: s.db, TMS: key.client}
 	check := func(city, pin string) bool {
-		raw, err := conv.runner.TMS.(*tms.Client).Pincode(ctx, conv.token, pin)
+		raw, err := key.client.Pincode(ctx, key.token, pin)
 		var p struct {
 			Pincode, City string
 			Serviceable   bool
 		}
 		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && strings.EqualFold(city, p.City)
 	}
-	out, err := conv.runner.Apply(ctx, conv.c, rand.Text(), v, in.Text, time.Now(), check)
-	if err != nil {
-		w.WriteHeader(409)
-		return
-	}
-	for old := conv.version.Load(); old < out.Version; old = conv.version.Load() {
-		if conv.version.CompareAndSwap(old, out.Version) {
-			break
-		}
-	}
+	out, err := runner.Apply(ctx, conv.c, rand.Text(), v, in.Text, time.Now(), check)
 	msg := out.Reply.Text
-	if out.Operation != "" {
-		applied, _ := conv.runner.Dispatch(ctx, conv.c, out.Operation, conv.token)
+	if err == nil && out.Operation != "" {
+		applied, _ := runner.Dispatch(ctx, conv.c, out.Operation, key.token)
 		if out.Reply.Kind != "opt_out" {
 			msg = (chat.Session{Language: out.Language}).CarrierReply(applied)
 		}
 	}
-	if conv.version.Load() > out.Version {
-		msg = ""
+	s.mu.Lock()
+	conv.active--
+	key.active--
+	if err == nil {
+		conv.version = max(conv.version, out.Version)
+		conv.until = time.Now().Add(idleTTL)
+		key.until = conv.until
+		if conv.version > out.Version {
+			msg = ""
+		}
+	}
+	s.mu.Unlock()
+	if err != nil {
+		w.WriteHeader(409)
+		return
 	}
 	reply(w, "", msg)
 }

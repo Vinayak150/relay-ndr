@@ -20,6 +20,10 @@ func TenantID(token string) string {
 // atomic lease, including when a foreground request races a background retry.
 // A persisted outcome (including rejection) is not a worker infrastructure error.
 func (r Runner) DrainOne(ctx context.Context, token string) (string, error) {
+	return r.drainDue(ctx, token, 0)
+}
+
+func (r Runner) drainDue(ctx context.Context, token string, grace int) (string, error) {
 	if token == "" {
 		return "", errors.New("missing TMS credential")
 	}
@@ -27,7 +31,8 @@ func (r Runner) DrainOne(ctx context.Context, token string) (string, error) {
 	var id string
 	err := r.DB.QueryRow(ctx, `SELECT id::text FROM relay_operations
  WHERE tenant=$1 AND state IN ('pending','sending','uncertain') AND due<=now()
- ORDER BY due, relay_operations.id LIMIT 1`, tenant).Scan(&id)
+ AND (state='sending' OR due<=now()-$2*interval '1 second')
+ ORDER BY due, relay_operations.id LIMIT 1`, tenant, grace).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", nil
 	}

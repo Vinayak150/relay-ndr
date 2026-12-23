@@ -8,3 +8,5 @@ M3: ChatGPT wrote the deterministic dialogue baseline, native-script templates, 
 ChatGPT implemented transactional conversation recovery and synthetic PostgreSQL tests for concurrent confirmations, stale replies, restart with a new pool, queue conflicts and STOP. The writer in the restart test is simulated.
 
 M4. ChatGPT connected the evaluator HTTP routes to PostgreSQL and carrier receipt checks. Synthetic integration cases simulate a successful change, absent evidence, conflicting evidence and lost POST acknowledgment. No live credentials, customer records or paid services were used.
+
+M4 recovery. Local Codex CLI used GPT-6.3 Astra with high reasoning for session reattachment, credential isolation and tests. The run reported 42,543 tokens before a usage limit interrupted it. ChatGPT implemented tenant recovery and receipt polling directly, reviewed the edits and fixed concurrent map access in the expiry test. Runtime behavior uses Go and PostgreSQL without model inference.

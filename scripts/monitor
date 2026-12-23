@@ -35,8 +35,9 @@ def clock(x):
     return dt.datetime.fromtimestamp(x).strftime('%d %b %H:%M:%S')
 
 def metadata():
-    f=local/'cli.log'
-    if not f.exists(): return 'No CLI record'
+    logs=[f for f in local.glob('*cli.log') if f.is_file() and not f.is_symlink()]
+    if not logs: return 'No CLI record'
+    f=max(logs,key=lambda path:path.stat().st_mtime_ns)
     with f.open('rb') as stream:
         header=stream.read(1600).decode(errors='replace')
         stream.seek(max(0,f.stat().st_size-4096))

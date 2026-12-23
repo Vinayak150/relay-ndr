@@ -1,3 +1,6 @@
+-- Schema is executed as one pgx batch. Serialize concurrent DDL across
+-- processes without holding a lock after the initialization transaction.
+SELECT pg_advisory_xact_lock(hashtext('relay'), hashtext('schema-init'));
 CREATE TABLE IF NOT EXISTS relay_operations (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  tenant text NOT NULL, ndr text NOT NULL, awb text NOT NULL,
@@ -54,3 +57,5 @@ CREATE TABLE IF NOT EXISTS relay_checks (
  outcome text NOT NULL CHECK(outcome IN ('unknown','applied','conflict')),
  checked_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+CREATE INDEX IF NOT EXISTS relay_check_history ON relay_checks(operation,outcome);
+CREATE INDEX IF NOT EXISTS relay_receipt_due ON relay_operations(tenant,due,id) WHERE state='accepted';
