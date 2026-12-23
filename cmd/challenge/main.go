@@ -13,8 +13,19 @@ func probe(lang, turns string) string {
 	now := time.Date(2026, 12, 23, 10, 0, 0, 0, time.FixedZone("IST", 19800))
 	s := chat.Session{Language: lang}
 	var last chat.Reply
+	opted := false
 	for _, t := range strings.Split(turns, "|") {
+		if strings.TrimSpace(t) == "" {
+			continue
+		}
+		if opted {
+			if s.Turn(t, now, nil) != (chat.Reply{}) {
+				return "leak"
+			}
+			continue
+		}
 		last = s.Turn(t, now, nil)
+		opted = s.OptedOut
 		if last.Decision != nil && last.Decision.Action != "opt-out" {
 			return "premature"
 		}

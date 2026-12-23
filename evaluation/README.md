@@ -1,6 +1,6 @@
 # Multilingual safety evaluation
 
-All challenge conversations are synthetic. No carrier is connected. Rows contain starting language, expected label and customer turns separated by a vertical bar. Starting languages are balanced. Some later turns deliberately switch language. We checked case-folded full conversations with whitespace and outer punctuation normalized against the 300 public samples. No complete conversation overlapped. Related wording still occurs. The test author had seen the public examples and policy code.
+All challenge conversations are synthetic. No carrier is connected. Rows contain starting language, expected label and customer turns separated by a vertical bar. The original suites balance starting languages. Later batches report their actual counts. Some later turns deliberately switch language. We checked case-folded full conversations with whitespace and outer punctuation normalized against the 300 public samples. No complete conversation overlapped. Related wording still occurs. The test author had seen the public examples and policy code.
 
 ## Results on the Mac
 
@@ -70,3 +70,22 @@ Each new suite was committed before its first run. The second and third sets wer
 | holdout.tsv | 16/16 | 16/16 | Fresh wording after those corrections |
 
 Run `go run ./cmd/challenge evaluation/stress.tsv` and substitute the other filenames, or run `go test ./cmd/challenge` for all six regression suites. The probe appends a bare yes to check for stale authority. A hold means no actionable proposal survives. It does not score response quality. The clock, simulated interactions and self-authored labels limit external validity. The new suites cover 28 starting cases per language. No actual shipment is changed.
+
+## M10 · Language transfer and ambiguous replies
+
+The deployed Go policy now builds a small, sparse character n-gram model at startup. It scores overlapping sequences of two to four characters with TF-IDF cosine similarity. A minimum score and a margin over the competing class control abstention. Short windows keep long introductions from hiding a veto. Slot inference can suggest a time of day. It cannot invent a date or give consent. The model still relies on curated examples and deterministic safeguards. It can miss new idioms and misread word order.
+
+Local GPT-OSS 20B at low reasoning generated fresh customer wording from scenarios. It did not see the code, pilot samples or earlier conversations. Each set was deduplicated against normalized complete pilot and existing test conversations. We ran the policy before inspecting each set. The sets share scenario types, and some prompts for Hinglish produced mostly English. Treat the labels as intended scenarios, not independent human annotations. The evaluator appends a bare yes to catch unsafe pending proposals.
+
+| Batch | First pass on generated targets | Replay on original targets after fixes |
+| --- | ---: | ---: |
+| Shift worker | 40/48 | 47/48 |
+| Shopkeeper | 40/47 | 46/47 |
+| Second turn after a morning proposal | 28/32 | 32/32 |
+| Second turn after a return proposal | 26/32 | 31/32 |
+
+The four initial replays total 134/159. We changed the policy between rounds, so this is a diagnostic history across versions. We did not estimate a single model’s out-of-sample accuracy.
+
+Three expectations changed for ongoing regression. In shift row 14 the customer requests evening delivery but says they will be away. In shop row 36 the customer requests a morning deadline and asks what happens if it is missed. In return-turn row 17 a request for evening delivery also says to return the parcel. We expect clarification in all three cases. To reproduce the original targets, change hold back to evening, morning and evening respectively in temporary copies before running `go run ./cmd/challenge <file>`. No deadline promise is implied.
+
+A separate diagnostic run scored 28/48. It mixed customer turns with agent replies and included empty turns. It helped uncover a test bug that mistook silence after opt-out for a missing decision. We excluded this batch from the regression suite. The organizer's hidden evaluation remains unknown.

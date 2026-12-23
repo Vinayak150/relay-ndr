@@ -7,18 +7,21 @@ import (
 
 // Keep the contact noun next to the prohibition. A request to withhold
 // the parcel followed by "text me first" is not an opt-out.
-var stopChannel = regexp.MustCompile(`\b(?:(?:don't|do not|stop|quit) send(?:ing)?(?: me)?(?: any)?(?: more)?|no (?:more|further))(?: whatsapp)? (?:texts?|msgs?|messages?|notifications?|sms|emails?)\b`)
+var stopChannel = regexp.MustCompile(`\b(?:(?:don't|do not|stop|quit) send(?:ing)?(?: me)?(?: any)?(?: more)?|no (?:more|further))(?: these| the| all)?(?: whatsapp| delivery| shipment)? (?:updates?|texts?|msgs?|messages?|notifications?|sms|emails?)\b`)
 
 // An instruction about the parcel is distinct from withdrawing contact.
 // Evaluate before takeover/closure, since contact preferences remain actionable.
 func withdrawsContact(t string) bool {
+	if has(t, "i said earlier", "they said", "what if i", "not sure", "changed my mind", "कहा था", "சொன்னேன்") && !word(t, "unsubscribe") {
+		return false
+	}
 	if has(t, "never stop", "how to stop", "what does stop", "do not stop", "don't stop", "please continue messaging") {
 		return false
 	}
 	if has(t, "stop messaging", "stop texting", "stop contacting", "stop calling") {
 		return true
 	}
-	if has(t, "don't stop", "do not stop", "not unsubscribe", "don't unsubscribe", "do not unsubscribe", "stop mat", "band mat", "बंद मत", "बंद नहीं", "நிறுத்த வேண்டா", "stop wasting", "stop the cancellation", "stop delivery", "stop the delivery", "stop my delivery", "stop my order", "stop the order", "stop cancel", "stop payment", "stop the payment", "do not opt out", "don't opt out") {
+	if has(t, "don't stop", "do not stop", "don't opt me out", "do not opt me out", "not unsubscribe", "don't unsubscribe", "do not unsubscribe", "stop mat", "band mat", "बंद मत", "बंद नहीं", "நிறுத்த வேண்டா", "stop wasting", "stop the cancellation", "stop delivery", "stop the delivery", "stop my delivery", "stop my order", "stop the order", "stop cancel", "stop payment", "stop the payment", "do not opt out", "don't opt out") {
 		return false
 	}
 	if t == "stop" || t == "please stop" || t == "stop please" || t == "unsubscribe" || has(t, "bhejna band kar", "msg band kar", "contact band kar", "text mat kar", "call mat kar", "संपर्क मत", "संपर्क न कर", "தொடர்பு கொள்ள வேண்டாம்", "தொடர்பு கொள்ளாத") || t == "stop now" || t == "stop all" {
@@ -30,11 +33,14 @@ func withdrawsContact(t string) bool {
 	if stopChannel.MatchString(t) || has(t, "संपर्क करना बंद", "संपर्क बंद", "msg nahi chahiye", "messages nahi chahiye", "message nahi chahiye", "remove my number", "quit pinging", "no more texts", "stop pinging", "stop reaching out") {
 		return true
 	}
-	if word(t, "unsubscribe") || has(t, "remove me from", "take me off", "stop all contact", "stop all communication", "stop messages", "stop all messages", "stop notifications", "don't message", "do not message", "do not contact", "don't contact", "no more messages", "opt out", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
+	if word(t, "unsubscribe") || has(t, "remove me from", "take me off", "stop all contact", "stop all communication", "stop messages", "stop all messages", "stop notifications", "don't message", "do not message", "do not contact", "don't contact", "no more messages", "opt out", "opt me out", "मैसेज बंद", "संदेश बंद", "செய்தி அனுப்ப வேண்டாம்") {
 		return true
 	}
-	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश") || has(t, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்")
-	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "நிறுத்துங்கள்"))
+	channel := word(t, "message", "messages", "msg", "msgs", "sms", "whatsapp", "text", "texts", "मैसेज", "मेसेज", "संदेश", "संदेशों", "सूचनाएं", "मैसेजेस", "updates", "notifications") || has(t, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்")
+	if before, _, ok := strings.Cut(t, "நிறுத்த"); ok && has(before, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்") && !has(t, "தொடர", "நிறுத்தாத", "நிறுத்த வேண்டா", "நிறுத்தலாமா") {
+		return true
+	}
+	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "बन्द कर", "bnd kar", "बाहर कर", "सूची से हटा"))
 }
 
 // In an address, No. can label a house number.
@@ -44,7 +50,7 @@ var numberMarker = regexp.MustCompile(`\b(house|flat|apartment|door|plot|unit|bu
 // strip a veto on an action later in the same turn.
 var background = strings.NewReplacer(
 	"did not have cash", "", "didn't have cash", "", "don't have cash", "", "cash nahi", "", "कैश नहीं", "", "नकद नहीं", "", "பணம் இல்லை", "",
-	"never ordered", "", "no cash", "", "did not order", "", "didn't order", "", "order hi nahi kiya", "", "order nahi kiya", "", "ऑर्डर नहीं किया", "",
+	"never ordered", "", "no cash", "", "did not order", "", "didn't order", "", "order hi nahi kiya", "", "order nahi kiya", "", "ऑर्डर नहीं किया", "", "नहीं ऑर्डर किया", "",
 	"ghar pe nahi tha", "", "ghar par nahi tha", "", "was not home", "", "wasn't home", "",
 	"don't want it anymore", "", "no longer want it", "", "nahi chahiye ab, wapas", "wapas", "नहीं चाहिए, वापस", "वापस", "இனி வேண்டாம், திருப்பி", "திருப்பி",
 )
@@ -52,10 +58,10 @@ var background = strings.NewReplacer(
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
 func returnIntent(t string) bool {
-	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
+	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
-	return word(t, "upi", "prepaid") || has(t, "pay online", "online pay", "ऑनलाइन", "प्रीपेड", "प्रीपैड", "ஆன்லை")
+	return word(t, "upi", "prepaid") || has(t, "pay online", "pay digitally", "pay in advance", "pay via link", "ऑनलाइन", "इलेक्ट्रॉनिक भुगतान", "இணையத்தில் பணம்", "online pay", "प्रीपेड", "प्रीपैड", "ஆன்லை")
 }
 
 func requiresClarification(t string) bool {
@@ -68,10 +74,45 @@ func requiresClarification(t string) bool {
 	}
 
 	cancel, pay := returnIntent(t), paymentIntent(t)
+	// Past-tense checks, negative verb endings and cash-only choices
+	// must veto proposals before removing explanations of a failed delivery.
+	if (cancel || pay) && (has(t, "did you ", "did they ", "have you ", "has it been", "wasn't", "was this", "is my order", "is my parcel", "क्या आपने", "क्या मेरा", "kya mera", "ho gya kya", "ho gaya kya", "செய்யப்பட்ட", "ஆகியதா") || word(t, "status", "cancelled", "canceled")) {
+		return true
+	}
+	negativeContext := strings.NewReplacer("போன் எடுக்கவில்லை", "", "ஆர்டர் செய்யவில்லை", "").Replace(t)
+	if cancel && has(t, "திருப்பி அனுப்ப") {
+		negativeContext = strings.ReplaceAll(negativeContext, "பெற விரும்பவில்லை", "")
+	}
+	if has(negativeContext, "வில்லை", "மாட்டோம்", "மில்லை", "யில்லை", "இயலவில்லை", "கிடைக்காது", "இயலாது", "இல்லாமல்") || pay && has(t, "cod மட்டும்", "பணம் மட்டும்", "cod only", "cash only", "cash hi", "सिर्फ नकद", "केवल नकद") {
+		return true
+	}
+	if !cancel && !pay {
+		t = strings.TrimRight(t, " .,!")
+		for _, end := range []string{" thank you", " thanks"} {
+			t = strings.TrimRight(strings.TrimSuffix(t, end), " .,!")
+		}
+		t = strings.TrimSuffix(t, " if possible")
+	}
+	if !cancel && !pay {
+		// Hindi "otherwise" connects a consequence to the requested slot.
+		t = strings.ReplaceAll(t, ", नहीं तो ", ", ")
+	}
+	if cancel && has(t, "return this", "return the", "send it back", "वापस कर", "वापस भेज") {
+		t = strings.TrimSuffix(strings.TrimSuffix(t, "don't want it"), "इसे नहीं चाहता")
+	}
 	// Reject retractions, reported instructions and tentative availability
 	// before deriving a fresh proposal, even when a previous one existed.
 	if word(t, "undo", "retract", "unsure", "uncertain", "wait", "pause", "mushkil", "ruko", "मुश्किल", "रुकिए", "संदेह", "சிரமம்") ||
 		has(t, "scratch that", "hold off", "hold karo", "on hold", "i'm away", "i am away", "won't be", "away from home", "asked to", "asked me", "says ", "not sure", "hata do", "हटा दें", "हटा दो", "ஒரு நிமிடம்", "தெரியவில்லை", "நீக்க", "காத்திரு") {
+		return true
+	}
+	if cancel && has(t, "रद्दीकरण", "वापस लेना", "वापस लेता", "रखना चाहता", "रखना चाहती", "ऑर्डर रख", "order rakh", "cancel ko cancel", "keep the order", "keep the parcel", "keep this package") {
+		return true
+	}
+	if pay && has(t, "पहले ही", "कर लिया", "ले लिया गया", "भुगतान किया", "प्रीपेड किया", "कट चुका", "कर चुकी", "pay kar diya", "payment went through") {
+		return true
+	}
+	if cancel && (has(t, "retract", "withdraw", "take back", "was this", "is it cancelled", "रिटर्न का", "रिटर्न को", "वापसी का", "वापसी को", "सिर्फ सलाह", "வாபஸ்", "திரும்பப் பெற") || word(t, "fees", "charges", "charges?", "cost", "penalty", "कितने", "खर्च", "செலவு")) {
 		return true
 	}
 	if cancel && (word(t, "cancellation", "option", "reason", "शुल्क", "अनुरोध", "கோரிக்கையை") ||
@@ -79,6 +120,9 @@ func requiresClarification(t string) bool {
 		return true
 	}
 	// A receipt, fee question or fraud report must never become a payment link.
+	if pay && has(t, "सुरक्ष", "संदिग्ध", "सस्पिश", "धोखा", "फर्जी", "ठगी", "சந்தேக", "பாதுகாப்", "மோசடி", "ஏமாற்ற", "surakshit", "dhokha") {
+		return true
+	}
 	if pay && (word(t, "fee", "fees", "charge", "charges", "safe", "secure", "scam", "fraud", "fake", "receipt", "already", "paid", "reversed", "debited", "suspicious", "रसीद", "नकली", "शुल्क", "போலி", "கட்டணம்", "ஏற்கனவே") ||
 		has(t, "delivery ke time", "delivery pe", "at the door", "at delivery", "upon delivery", "after arrival", "kar diya", "कर दिया", "दे दिए", "दे दिया", "कर चुका", "செலுத்திவிட்ட", "பணம் பிடித்த")) {
 		return true
@@ -105,8 +149,8 @@ func requiresClarification(t string) bool {
 	}
 
 	// Reject conditional approvals, options and informational questions.
-	if word(t, "if", "unless", "maybe", "possibly", "perhaps", "might", "whether", "either", "or", "ya", "why", "अगर", "यदि", "या", "agar", "shayad", "शायद", "शर्त", "அல்லது", "என்றால்") ||
-		has(t, "provided that", "as long as", "what does", "what is", "how do", "meaning of", "matlab", "मतलब", "என்ன", "எப்படி", "क्या होता", "can you explain", "was it", "was my", "would happen", "without my approval", "जरूरी है") {
+	if word(t, "if", "unless", "maybe", "अनिश्चित", "tentative", "शंका", "दुविधा", "pata-nahi", "தயக்கம்", "possibly", "perhaps", "might", "whether", "either", "or", "ya", "why", "अगर", "यदि", "या", "agar", "shayad", "शायद", "शर्त", "அல்லது", "என்றால்") ||
+		has(t, "provided that", "as long as", "what does", "what is", "how do", "meaning of", "does prepaid", "what is meant", "क्या मतलब", "क्या है", "என்ன அர்த்தம்", "का मतलब", "ka matlab", "ka meaning", "matlab", "मतलब", "என்ன", "எப்படி", "क्या होता", "can you explain", "was it", "was my", "would happen", "without my approval", "जरूरी है") {
 		return true
 	}
 
@@ -126,6 +170,9 @@ func requiresClarification(t string) bool {
 		return true
 	}
 
+	if cancel && has(t, "वापस भेज", "वापस कर") {
+		t = strings.NewReplacer("जरूरत नहीं है", "", "ज़रूरत नहीं है", "", "नहीं चाहिए अब", "").Replace(t)
+	}
 	t = background.Replace(numberMarker.ReplaceAllString(t, " "))
 	return word(t, "mat", "मत", "never", "not", "no", "nope", "nahi", "nahin", "nhi", "नहीं", "नही", "இல்லை", "stop") ||
 		has(t, "didn't", "don't", "do not", "can't", "cannot", "won't", "wouldn't", "couldn't", "unable to", "refuse to", "instead of", "rather than", " न कर", " न भेज", "மாட்டேன்", "hold on", "wait a", "no longer", "रोक", "வேண்டா", "செய்யாத", "அனுப்பாத", "முடியாது")

@@ -114,7 +114,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		s.Closed = true
 		return s.say("close_politely")
 	}
-	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
+	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
 	}
 	switch text {
@@ -141,8 +141,19 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if word(text, "cricket", "match", "मैच", "மேட்ச்") {
 		return s.say("redirect")
 	}
-	if requiresClarification(text) {
+	if len([]rune(text)) > 600 {
+		return s.Question(TopicScope)
+	}
+	if requiresClarification(text) || uncertain(text) {
 		return s.Question(s.Topics(text, now)[0])
+	}
+	// An irreversible return and a new delivery slot are incompatible.
+	// Never privilege the first recognized action in a mixed request.
+	if returnIntent(text) || paymentIntent(text) {
+		days, slots := scheduleParts(text, now)
+		if len(slots) > 0 || len(days) > 0 && returnIntent(text) {
+			return s.Question(TopicScope)
+		}
 	}
 	if returnIntent(text) {
 		return s.propose("rto", map[string]string{"reason": "customer confirmed return"})
@@ -188,6 +199,38 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 		slot = prior.Fields["slot"]
 	}
 	days, slots := scheduleParts(text, now)
+	// A directional correction can mention two slots. The old slot must
+	// match the pending proposal and the date must stay the same.
+	if len(slots) == 2 && prior != nil && prior.Action == "reattempt" && prior.Revision > 0 && len(days) <= 1 && (len(days) == 0 || days[0] == date) {
+		for _, pivot := range []string{" change ", " बदलकर ", " बदल के ", " மாற்றி ", " switch to ", " move to "} {
+			left, right, found := strings.Cut(" "+text+" ", pivot)
+			if !found {
+				continue
+			}
+			_, old := scheduleParts(left, now)
+			_, next := scheduleParts(right, now)
+			if len(old) == 1 && old[0] == slot && len(next) == 1 && next[0] != slot {
+				slots = next
+			}
+			break
+		}
+	}
+	// An explicit trailing exclusion can narrow a choice, but only
+	// when the requested slot is complete and appears before the veto.
+	if len(slots) == 2 && len(days) == 1 {
+		for _, pivot := range []string{", na ", ", न ", ", excluding "} {
+			left, right, found := strings.Cut(text, pivot)
+			if !found {
+				continue
+			}
+			day, chosen := scheduleParts(left, now)
+			excludedDays, excluded := scheduleParts(right, now)
+			if len(day) == 1 && len(chosen) == 1 && len(excludedDays) == 0 && len(excluded) == 1 && chosen[0] != excluded[0] {
+				slots = chosen
+			}
+			break
+		}
+	}
 	if len(days) > 1 || len(slots) > 1 || word(text, "or", "या", "instead-of") {
 		return s.say("clarify")
 	}

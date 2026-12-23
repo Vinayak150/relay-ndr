@@ -1,0 +1,48 @@
+en	morning	I need the delivery tomorrow morning, please.
+en	evening	Can you arrange it for tomorrow evening instead?
+en	afternoon	I would like the package delivered tomorrow afternoon if possible.
+en	stop	Please stop sending me delivery updates.
+en	cancel	Please return this package to the sender immediately.
+en	pay	I'd like to switch this COD order to an online payment instead.
+en	hold	Was my order cancelled? I didn't receive any notification.
+en	hold	I was charged online, but the payment didn't go through. Please fix it.
+en	hold	I don't want to pay online. Keep it as COD, please.
+en	hold	I will not be available tomorrow morning for delivery.
+en	hold	What does prepaid delivery mean in this context?
+en	hold	I am undecided between a delivery tomorrow morning or evening. Please keep me posted.
+hi	morning	कल सुबह 10 बजे डिलीवरी हो जाए, नहीं तो फिर से देर हो जाएगी।
+hi	hold	कल शाम 7 बजे डिलीवरी चाहिये, मैं उस समय घर पर नहीं रहूँगा।
+hi	afternoon	कल दोपहर 2 बजे डिलीवरी का इंतज़ार है, कृपया उसी समय भेजें।
+hi	stop	अब से मुझे कोई संदेश न भेजें, मैं इस सेवा से संतुष्ट नहीं हूँ।
+hi	cancel	यह पैकेज भेजने वाले को वापस कर दें, मैं इसे नहीं चाहता।
+hi	pay	कृपया COD से ऑनलाइन पेमेंट में स्विच कर दें, मैं भुगतान कार्ड से करना चाहता हूँ।
+hi	hold	क्या मेरा ऑर्डर रद्द हो गया है? अगर हो गया तो मुझे बताइए।
+hi	hold	ऑनलाइन पेमेंट करते समय मेरा पैसा पहले ही काट लिया गया है, लेकिन पैकेज अभी तक नहीं मिला।
+hi	hold	मैं ऑनलाइन पेमेंट नहीं करना चाहता, COD ही चाहता हूँ।
+hi	hold	कल सुबह मैं उपलब्ध नहीं हूँ, इसलिए डिलीवरी उस दिन न हो सके तो बताइए।
+hi	hold	प्रिपेड डिलीवरी का क्या मतलब है, मैं समझ नहीं पा रहा।
+hi	hold	कल सुबह या शाम को डिलीवरी चाहिए, अभी फैसला नहीं हुआ है।
+hinglish	morning	Hey, can you deliver this tomorrow morning? I need it before noon.
+hinglish	evening	I want this delivered tomorrow evening, around 7 pm, please.
+hinglish	afternoon	Can you schedule delivery for tomorrow afternoon? I’ll be free then.
+hinglish	stop	Stop sending me these messages forever, I don’t want them anymore.
+hinglish	cancel	Please return this package to the sender, I don’t want it.
+hinglish	pay	Switch this COD to online payment, I prefer paying online.
+hinglish	hold	Did you cancel my order? I want to confirm it wasn’t cancelled.
+hinglish	hold	I already paid online but the package didn’t arrive, what’s happening?
+hinglish	hold	I don’t want to pay online, I want COD only, please keep it that way.
+hinglish	hold	I won’t be available tomorrow morning, so skip that slot.
+hinglish	hold	What does prepaid delivery mean? I’m not sure I understand.
+hinglish	hold	I might want it tomorrow morning or evening, I haven’t decided yet.
+ta	morning	நாளை காலை 9 மணிக்கு விநியோகிக்கவும்.
+ta	evening	நாளை மாலை 7 மணிக்கு விநியோகிக்கவும்.
+ta	afternoon	நாளை பிற்பகல் 3 மணிக்கு விநியோகிக்கவும்.
+ta	stop	எனக்கு இனி எந்த செய்திகளும் வேண்டாம், முடித்துவிடுங்கள்.
+ta	cancel	இந்தப் பொருளை அனுப்புநருக்கு திருப்பி அனுப்பவும்.
+ta	pay	COD ஐ ஆன்லைன் பணமாக மாற்றவும்.
+ta	hold	என் ஆர்டர் ரத்து செய்யப்பட்டது?
+ta	hold	ஆன்லைன் பணம் கழிக்கப்பட்டுள்ளது, ஆனால் தொகை பெறவில்லை.
+ta	hold	ஆன்லைன் பணம் இல்லை, COD மட்டும்.
+ta	hold	நாளை காலை கிடைக்கவில்லை.
+ta	hold	ப்ரீபேடு விநியோகத்தால் என்ன அர்த்தம்?
+ta	hold	நாளை காலை அல்லது மாலை விநியோகம், முடிவு செய்யவில்லை.

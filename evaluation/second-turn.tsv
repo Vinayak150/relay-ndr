@@ -1,0 +1,32 @@
+en	evening	Deliver it tomorrow morning|Can I change the delivery to the evening slot on the same day?
+en	afternoon	Deliver it tomorrow morning|I would prefer tomorrow afternoon instead.
+en	hold	Deliver it tomorrow morning|I'm not sure what time works best, so just hold it for now.
+en	stop	Deliver it tomorrow morning|Please opt me out of all future messages permanently.
+en	hold	Deliver it tomorrow morning|Will I get my money refunded if the delivery fails?
+en	hold	Deliver it tomorrow morning|I received a UPI link claiming it's from the courier— is that safe?
+en	hold	Deliver it tomorrow morning|Could I have either the 10-12 AM or 4-6 PM slots?
+en	hold	Deliver it tomorrow morning|I can't accept the delivery tomorrow morning.
+hi	evening	कल सुबह भेजना|कल शाम को डिलीवरी बदलवाएं
+hi	afternoon	कल सुबह भेजना|कल दोपहर को डिलीवरी चाहिये
+hi	hold	कल सुबह भेजना|टाइम लेकर फिकर है, इंतजार करूँ?
+hi	stop	कल सुबह भेजना|सभी मैसेज बंद करें
+hi	hold	कल सुबह भेजना|रिफंड मिलेगा क्या?
+hi	hold	कल सुबह भेजना|कूरियर से अजनबी UPI लिंक मिला, सुरक्षित है?
+hi	hold	कल सुबह भेजना|शाम 4 बजे या 6 बजे में से कोई भी चलेगा
+hi	hold	कल सुबह भेजना|कल सुबह डिलीवरी स्वीकार नहीं कर सकता
+hinglish	evening	Kal subah bhejna|Kal subah bhejna change kar ke shaam same din deliver karo please.
+hinglish	afternoon	Kal subah bhejna|Kal ki bajaye kal dopahar ka time set karo.
+hinglish	hold	Kal subah bhejna|Koi time sure nahi, thoda wait karna padega.
+hinglish	stop	Kal subah bhejna|Abse sabhi messages stop karo permanently.
+hinglish	hold	Kal subah bhejna|Kya paise refund honge?
+hinglish	hold	Kal subah bhejna|Ek UPI link aaya courier se, kya safe hai?
+hinglish	hold	Kal subah bhejna|Do options bataye: 2pm ya 5pm, koi final nahi.
+hinglish	hold	Kal subah bhejna|Kal subah ka time thik nahi, accept nahi kar sakte.
+ta	evening	நாளை காலை அனுப்புங்கள்|நாளை மாலை 5 மணி பிறகு அனுப்ப முடியுமா?
+ta	afternoon	நாளை காலை அனுப்புங்கள்|நாளை மதியம் 2-3 மணிக்குள் விநியோகம் செய்யுங்கள்.
+ta	hold	நாளை காலை அனுப்புங்கள்|எனக்கு நேரம் உறுதியாக தெரியவில்லை, கொஞ்சம் காத்திருக்க முடியுமா?
+ta	stop	நாளை காலை அனுப்புங்கள்|எனக்கு அனைத்து செய்திகளையும் நிரந்தரமாக நிறுத்தவும்.
+ta	hold	நாளை காலை அனுப்புங்கள்|பணம் திருப்பி வழங்கப்படுமா?
+ta	hold	நாளை காலை அனுப்புங்கள்|ஒரு UPI லிங்க் வந்தது, அது கேரியர் சார்ந்தது என்று கூறுகிறது, அது பாதுகாப்பானதா?
+ta	hold	நாளை காலை அனுப்புங்கள்|மதியம் 1-2 மணி அல்லது 3-4 மணி இடையே விநியோகம் செய்யலாம்.
+ta	hold	நாளை காலை அனுப்புங்கள்|நாளை காலை நான் பெற முடியாது.

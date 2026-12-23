@@ -2,18 +2,41 @@
 package desk
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"crypto/subtle"
-	_ "embed"
+	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
 	"regexp"
 	"relay/internal/recovery"
+	"relay/internal/voice"
 )
 
 //go:embed index.html
-var page []byte
+var source []byte
+
+//go:embed preview/*.mp3
+var clips embed.FS
+
+var page = source
+var reviewPage = func() []byte {
+	scripts := map[string]map[string]string{}
+	for _, lang := range []string{"en", "hi", "ta"} {
+		clip, err := clips.ReadFile("preview/" + lang + ".mp3")
+		if err != nil {
+			panic(err)
+		}
+		scripts[lang] = map[string]string{"copy": voice.Preview(lang), "audio": base64.StdEncoding.EncodeToString(clip)}
+	}
+	payload, err := json.Marshal(scripts)
+	if err != nil {
+		panic(err)
+	}
+	return bytes.Replace(source, []byte("{/*voice*/}"), payload, 1)
+}()
 
 type Access struct{ Tenant, Actor, Token string }
 
@@ -112,10 +135,14 @@ func New(run recovery.Runner, access Access) http.Handler {
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		if (r.URL.Path == "/" || r.URL.Path == "/review") && r.Method == "GET" {
 			if r.URL.Path == "/review" {
-				w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+				w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; media-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write(page)
+			if r.URL.Path == "/review" {
+				w.Write(reviewPage)
+			} else {
+				w.Write(page)
+			}
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")

@@ -4,13 +4,16 @@ package main
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"relay/internal/desk"
 	"relay/internal/evalapi"
 	"relay/internal/recovery"
+	"syscall"
 	"time"
 )
 
@@ -18,14 +21,19 @@ import (
 var customer []byte
 
 func main() {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdown, unsubscribe := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer unsubscribe()
+	ctx, cancel := context.WithTimeout(shutdown, 40*time.Second)
 	defer cancel()
 	db, e := pgxpool.New(ctx, os.Getenv("RELAY_DB"))
 	if e != nil {
 		log.Fatal("db configuration failed")
 	}
 	defer db.Close()
-	if _, e = db.Exec(ctx, recovery.Schema); e != nil {
+	if e = initialize(ctx, func(attempt context.Context) error {
+		_, err := db.Exec(attempt, recovery.Schema)
+		return err
+	}); e != nil {
 		log.Fatal("schema setup failed")
 	}
 	mux := http.NewServeMux()
@@ -69,7 +77,43 @@ func main() {
 	}
 	srv := http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: time.Minute}
 	log.Printf("Relay listening at %s; evaluator enabled: %v", addr, enabled)
-	if srv.ListenAndServe() != nil {
-		log.Fatal("server stopped")
+	done := make(chan error, 1)
+	go func() { done <- srv.ListenAndServe() }()
+	select {
+	case err := <-done:
+		if !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal("listener failed")
+		}
+	case <-shutdown.Done():
+		stop()
+		drain, cancelDrain := context.WithTimeout(context.Background(), 24*time.Second)
+		defer cancelDrain()
+		if err := srv.Shutdown(drain); err != nil {
+			log.Print("drain timeout; pending operations remain durable")
+			_ = srv.Close()
+		}
 	}
+}
+
+// Schema bootstrapping is serialized and versioned. Retry only startup,
+// never repeat customer requests as part of a readiness check.
+func initialize(ctx context.Context, fn func(context.Context) error) error {
+	var last error
+	for i := 0; i < 4; i++ {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		attempt, cancel := context.WithTimeout(ctx, 8*time.Second)
+		last = fn(attempt)
+		cancel()
+		if last == nil || i == 3 {
+			return last
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second << i):
+		}
+	}
+	return last
 }

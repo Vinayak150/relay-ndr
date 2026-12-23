@@ -13,7 +13,7 @@ func TestFrozenCases(t *testing.T) {
 	for _, set := range []struct {
 		name  string
 		count int
-	}{{"contrast", 64}, {"followup", 32}, {"portal", 24}, {"stress", 64}, {"transfer", 32}, {"holdout", 16}} {
+	}{{"contrast", 64}, {"followup", 32}, {"portal", 24}, {"shift", 48}, {"shop", 47}, {"second-turn", 32}, {"return-turn", 32}, {"stress", 64}, {"transfer", 32}, {"holdout", 16}} {
 		data, e := os.ReadFile("../../evaluation/" + set.name + ".tsv")
 		if e != nil {
 			t.Fatal(e)
@@ -63,6 +63,30 @@ func TestCrossLanguageVeto(t *testing.T) {
 					t.Errorf("opt out %d/%d/%d", i, j, k)
 				}
 			}
+		}
+	}
+}
+
+func TestOptOutPersists(t *testing.T) {
+	if got := probe("ta", "செய்தி அனுப்ப வேண்டாம்|hello|yes"); got != "stop" {
+		t.Fatal(got)
+	}
+}
+
+func TestCorrectionsRequireDirection(t *testing.T) {
+	for turns, want := range map[string]string{
+		"tomorrow morning|morning or evening":                     "hold",
+		"tomorrow morning|afternoon change to evening":            "hold",
+		"tomorrow morning|morning change to evening":              "evening",
+		"tomorrow morning|morning change to evening or afternoon": "hold",
+		"tomorrow morning|morning change to evening if available": "hold",
+		"कल सुबह भेजो|सुबह बदलकर शाम":                             "evening",
+		"நாளை காலை|காலை மாற்றி மாலை":                              "evening",
+		"நாளை காலை|பணத்தைத் திருப்பி தருவீர்களா":                  "hold",
+		"do not opt me out": "hold",
+	} {
+		if got := probe("en", turns); got != want {
+			t.Errorf("%s got %s want %s", turns, got, want)
 		}
 	}
 }

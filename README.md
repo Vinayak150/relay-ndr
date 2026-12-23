@@ -6,11 +6,11 @@ The desk can take over, inspect carrier evidence and track verified changes sepa
 
 [Try the reviewer desk](https://relay-ndr.onrender.com/review) · [Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md)
 
-Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
+Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. Startup retries database initialization up to four times. Shutdown stops background work and allows up to 24 seconds for HTTP requests to drain. After a restart reopen the same shipment and verify its state before repeating any request. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
 
 ## Review without a login
 
-Open [the interactive demo](https://relay-ndr.onrender.com/review). Select **Claim case**, **Request details**, then **Release case**. Filter **Needs review** to inspect a lost response. Select **Suppressed** to verify that STOP removes the reply controls. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
+Open [the interactive demo](https://relay-ndr.onrender.com/review). Select **Claim case**, **Request details**, then **Release case**. Filter **Needs review** to inspect a lost response. Select **Suppressed** to verify that STOP removes the reply controls. Open **No response** to play the English, Hindi or Tamil voice preview. These eSpeak NG recordings use the provider scripts. No numbers are dialed. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
 
 ## Try the local desk
 
@@ -25,7 +25,7 @@ With Go 1.27.5, Docker and Compose installed, run `./scripts/desk-demo`. Open ht
 
 RELAY_ENABLE_POLL=1 enables the configured tenant’s continuous feed scan and recovery worker. A POST to /api/eval/events?key=SECRET requests a fresh carrier scan. Configure a random RELAY_WEBHOOK_SECRET of at least 32 characters and register the HTTPS callback privately. Payloads never directly change shipment state. No callback registration is performed automatically. Polling creates simulated chat sessions, without sending real WhatsApp messages.
 
-RELAY_LOCAL_ADVISOR=1 optionally enables local Ollama question ranking. It requires the installed Qwen model and loopback Ollama. The default path runs without inference. Only a coarse reason and approved topics leave the policy module. No model can authorize a shipment write. Configure brand defaults with RELAY_BRAND_POLICIES, for example `{"Example":{"tone":"courteous","languages":["hi","en"],"actions":["reattempt","address"]}}`. A prohibited action triggers handoff. STOP always takes priority.
+RELAY_LOCAL_ADVISOR=1 optionally enables local Ollama question ranking. It requires the installed Qwen model and loopback Ollama. The default path uses an in-process character n-gram classifier with deterministic checks and no hosted model calls. Only a coarse reason and approved topics leave the policy module. No model can authorize a shipment write. Configure brand defaults with RELAY_BRAND_POLICIES, for example `{"Example":{"tone":"courteous","languages":["hi","en"],"actions":["reattempt","address"]}}`. A prohibited action triggers handoff. STOP always takes priority.
 
 ## Verify
 

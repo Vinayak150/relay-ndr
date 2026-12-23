@@ -38,7 +38,7 @@ type say struct {
 	Text     string `xml:",chardata"`
 }
 
-func script(lang string) string {
+func prompt(lang string) say {
 	speech := say{"en-IN", "This is a delivery recovery test. Please open the delivery chat or contact support to choose another delivery option. No shipment change has been made."}
 	switch lang {
 	case "hi", "hinglish":
@@ -46,7 +46,14 @@ func script(lang string) string {
 	case "ta":
 		speech = say{"ta-IN", "இது டெலிவரி உதவி சோதனை. புதிய நேரத்தைத் தேர்வு செய்ய டெலிவரி உரையாடலைத் திறக்கவும் அல்லது உதவிக் குழுவை அணுகவும். பார்சலில் மாற்றம் செய்யப்படவில்லை."}
 	}
-	b, _ := xml.Marshal(response{Say: speech})
+	return speech
+}
+
+// Preview uses the same fixed, anonymous copy as the provider.
+func Preview(lang string) string { return prompt(lang).Text }
+
+func script(lang string) string {
+	b, _ := xml.Marshal(response{Say: prompt(lang)})
 	return string(b)
 }
 func (c *Client) Configured() bool {

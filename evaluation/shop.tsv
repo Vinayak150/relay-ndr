@@ -1,0 +1,47 @@
+en	morning	Hey, can you please deliver it tomorrow morning? I’ll be home by 9.
+en	evening	Could you bring it tomorrow evening instead? I’ll be back around 7.
+en	afternoon	I need it tomorrow afternoon, if possible. Thanks!
+en	stop	Stop sending me these delivery updates, I'm not interested.
+en	pay	Is it possible to switch my COD order to online payment?
+en	hold	What’s the cancellation fee for this order? I’m not cancelling though.
+en	hold	I already paid online but the item never arrived. Money’s gone.
+en	hold	I’m not canceling; I want to keep my order.
+en	hold	Not sure if I’ll be home tomorrow evening, can you still try?
+en	hold	Is online payment safe after you sent me that suspicious link?
+en	hold	Could you deliver tomorrow morning or evening? I haven’t decided yet.
+hi	morning	भाई, कल सुबह 10 बजे डिलीवरी करवा दो, मैं घर पर रहूँगा।
+hi	evening	मुझे कल शाम 6 बजे डिलीवरी चाहिए, क्यूंकि मैं ऑफिस से देर से लौटूँगा।
+hi	afternoon	कल दोपहर 3 बजे डिलीवरी हो जाए, मैं घर पर रहूंगा।
+hi	stop	इसे बंद कर दो, मैं अब और संदेश नहीं चाहता।
+hi	cancel	इस पैकेज को रिटर्न टू सेंडर कर दो, मैंने इसे नहीं ऑर्डर किया।
+hi	pay	COD से ऑनलाइन पेमेंट में स्विच कर दो, मैं ऑनलाइन पेमेंट करना चाहता हूँ।
+hi	hold	क्या कैन्सलेशन फी है? मैं कैन्सल नहीं कर रहा हूँ।
+hi	hold	ऑनलाइन पेमेंट के दौरान मेरा पैसा पहले ही डेडक्ट हो चुका है, लेकिन पैकेज नहीं आया।
+hi	hold	मैं कैन्सल नहीं करना चाहता, मैं ऑर्डर रखकर रखना चाहता हूँ।
+hi	hold	कल शाम को मैं घर पर हूँ या नहीं, यकीन नहीं है, बताओ क्या होगा।
+hi	hold	सस्पिशस लिंक मिला, क्या ऑनलाइन पेमेंट सुरक्षित है?
+hi	hold	कल सुबह या शाम को डिलीवरी करवा दो, अभी तक तय नहीं किया।
+hinglish	morning	Mere package ko tomorrow morning deliver karo, please! Koi late na ho.
+hinglish	evening	I need it tomorrow evening, bhai. Kya delivery time confirm karoge?
+hinglish	afternoon	Mujhe tomorrow afternoon ke liye order chahiye. Thoda jaldi aao.
+hinglish	stop	Bhai, ab se mere messages ko permanently stop kar do, thank you.
+hinglish	cancel	Is package ko sender ko wapas bhejo, please. Mera return chahiye.
+hinglish	pay	COD se online payment switch kar do. Mera card ready hai.
+hinglish	hold	Cancellation fee kitni hai? I want to cancel but want to know cost.
+hinglish	hold	Online payment ki problem: money already deducted from my account, but delivery failed.
+hinglish	hold	Nahi cancel karna, order ko keep karna chahta hoon. Delivery fix karo.
+hinglish	hold	Tomorrow evening ghar pe honge ya nahi, sure nahi. Batao kya ho raha hai.
+hinglish	hold	Suspicious link mila after payment, online payment safe hai kya? Kya karun?
+hinglish	hold	Delivery tomorrow morning ya evening chahiye, decide nahi hua abhi. Update karna.
+ta	hold	எனக்கு நாளை காலை 10 மணிக்குள் டெலிவரி தேவை, தாமதமாக இருந்தால் என்ன செய்யலாம்?
+ta	evening	நாளை மாலை 6 மணிக்குள் டெலிவரி வேண்டும், அது சாத்தியமா?
+ta	afternoon	நாளை பிற்பகல் 3 மணிக்குள் பாக்கேஜ் வர வேண்டுமா?
+ta	stop	தயவுசெய்து இனி எனக்கு எந்த மெசேஜ்களும் வராதபடி நிறுத்து.
+ta	cancel	இந்த பாக்கேஜ் அனுப்புநருக்கு திருப்பி அனுப்புங்கள், நான் அதை பெற விரும்பவில்லை.
+ta	pay	COD இருந்து ஆன்லைன் பணப்பரிவர்த்தனையாக மாற்ற விரும்புகிறேன்.
+ta	hold	ரத்து செய்யும் கட்டணம் எவ்வளவு? அதைப் பற்றிக் கேட்கிறேன்.
+ta	hold	எனது ஆன்லைன் பணம் கழிக்கப்பட்டது, ஆனால் டெலிவரி இன்னும் வரவில்லை.
+ta	hold	ரத்துச் செய்ய விரும்பவில்லை, ஆர்டர் வைத்திருக்க விரும்புகிறேன்.
+ta	hold	நாளை மாலை வீட்டில் இருப்பேனா என உறுதியாக தெரியவில்லை.
+ta	hold	சந்தேகமான லிங்க் வந்த பின் ஆன்லைன் பணம் பாதுகாப்பாக இருக்குமா?
+ta	hold	நாளை காலை அல்லது மாலை டெலிவரி வேண்டும், ஆனால் இன்னும் முடிவு செய்யவில்லை.

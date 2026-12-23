@@ -26,3 +26,9 @@ M6 and M7. ChatGPT used direct terminal edits and deployment connectors. No sepa
 M8. ChatGPT compared the supplied Round 2 screenshots to the implementation, authored synthetic probes, updated language handling, added timestamps and carrier evidence to the timeline, and separated shipment resolution from delivered rescues. Direct shell commands ran the checks without a separate CLI model.
 
 M9. ChatGPT authored three additional synthetic probe sets, reviewed failed consent decisions and implemented a browser-only reviewer queue. Direct Go, PostgreSQL and Chrome checks ran without a separate CLI model. No customer data entered the test sets.
+
+## M10
+
+Local Ollama generated evaluation prompts and completions using gpt-oss:20b with low reasoning. The five completed runs consumed 10,256 reported input and output tokens combined, including the discarded diagnostic run. Qwen 27B with thinking off timed out before generating usable data. Its partial usage is unknown. Code changes were made directly through the project shell. The deployed policy requires neither model. It uses character features for tentative slots and uncertainty, with explicit confirmation and action validation outside the model. See [evaluation details](../evaluation/README.md) for first-pass results and label changes.
+
+The voice preview embeds three clips generated with eSpeak NG from the synthetic call scripts. Chrome checks playback and isolation. These previews provide no evidence of a connected phone call.

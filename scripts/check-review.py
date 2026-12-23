@@ -28,6 +28,19 @@ with sync_playwright() as playwright:
   p.locator('.row').click()
   p.locator('#events').filter(has_text='Opt-out applied').wait_for()
   assert not btn('Claim case').count()
+  p.select_option('#filter','all')
+  p.locator('.row').last.click()
+  for lang in ['en','hi','ta']:
+   p.select_option('#speech',lang)
+   assert p.locator('#scriptCopy').get_attribute('lang')==lang
+   btn('Play preview').click()
+   for attempt in range(30):
+    if p.evaluate("Boolean(speaking && speaking.currentTime>0 && !speaking.paused)"):break
+    p.wait_for_timeout(100)
+   else:raise AssertionError((lang,p.inner_text('#audioNote')))
+   btn('Stop preview').click()
+  p.locator('.row').first.click()
+  assert not p.is_visible('#voice')
   p.locator('#reset').click()
   btn('Claim case').wait_for()
   assert p.locator('#events li').count()==3

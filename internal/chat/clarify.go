@@ -96,9 +96,22 @@ func scheduleParts(t string, now time.Time) ([]string, []string) {
 	for _, x := range []struct {
 		name    string
 		aliases []string
-	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "மதியத்தில்"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்"}}} {
+	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "பிற்பகல்", "பிற்பகலில்", "மதியத்தில்"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்"}}} {
 		if word(t, x.aliases...) {
 			slots = append(slots, x.name)
+		}
+	}
+	if len(dates) > 0 || len(slots) == 0 {
+		for _, candidate := range inferredSlots(t) {
+			matched := false
+			for _, existing := range slots {
+				if existing == candidate {
+					matched = true
+				}
+			}
+			if !matched {
+				slots = append(slots, candidate)
+			}
 		}
 	}
 	return dates, slots

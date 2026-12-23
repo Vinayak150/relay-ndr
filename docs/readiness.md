@@ -11,18 +11,18 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 | M3 Dialogue | English, Hindi, Hinglish and Tamil. Ask for missing fields, confirm the latest revision, validate IST slots through day three and exclude Sundays. Simulate a reminder after 20 minutes and escalate after another hour. Chat is a browser simulation. No WhatsApp or SMS delivery claims. |
 | M4 Action and proof | The official sandbox returned applied evidence for reschedule, address, online payment, return and opt-out. The customer must confirm the specific change except for immediate opt-out. Lost responses reuse a durable key. A receipt proves a change only. |
 | M5 Operations | Authenticated desk with timestamped dispatch attempts and carrier checks, queue search, filtering, pagination, takeover, approved replies, release, workflow history and metrics. One configured operator per process. Protected history requires the current owner and expires from view after 24 hours. |
-| M6 Safety | STOP suppression, no unauthorized promises, conflict escalation and tenant separation. Hosted policy runs without model calls. Phone numbers and addresses are excluded from external model inputs. Address data still exists in private operational storage. Limit use to synthetic data. |
+| M6 Safety | STOP suppression, no unauthorized promises, conflict escalation and tenant separation. Hosted policy scores local character features without external model calls. Phone numbers and addresses are excluded from external model inputs. Address data still exists in private operational storage. Limit use to synthetic data. |
 
 ## Additional requirements and bonuses
 
 | Item | Evidence |
 | --- | --- |
-| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. All 232 additional challenge conversations pass in regression. Of the latest 112, the final 16 passed on the first run. See the separate first-pass scores. See [first-pass results](../evaluation/README.md). These are regression checks. |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. 391 further challenge cases pass as regression checks, including 159 newly generated cases with three reviewed label changes. [First-pass results and limitations](../evaluation/README.md). |
 | G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
 | G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
 | Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |
 | Native scripts | Devanagari and Tamil responses plus Hinglish switching. Mixed-language reversal and Tamil ambiguity were also checked on the hosted service without creating shipment operations. |
-| Voice | Partial. A test adapter and reservation guard exist. Provider acceptance, a consented live call and two-way voice remain unverified. No credit or expenditure assumed. |
+| Voice | Partial. A test adapter, reservation guard and three-language offline audio preview exist. Provider acceptance, a consented live call and two-way voice remain unverified. No credit or expenditure assumed. |
 
 ## Reviewer path
 
