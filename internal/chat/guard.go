@@ -40,6 +40,9 @@ func withdrawsContact(t string) bool {
 	if before, _, ok := strings.Cut(t, "நிறுத்த"); ok && has(before, "மெசேஜ்", "செய்தி", "எஸ்எம்எஸ்") && !has(t, "தொடர", "நிறுத்தாத", "நிறுத்த வேண்டா", "நிறுத்தலாமா") {
 		return true
 	}
+	if channel && has(t, "opting out", "opted out", "बाहर निकल", "प्राप्त नहीं", "பெற விரும்பவில்லை", "பெற வேண்டாம்", "மெசேஜ் வேண்டா") && !has(t, "not opting", "why", "how", "क्यों", "कैसे", "எப்படி") {
+		return true
+	}
 	return channel && (word(t, "stop") || has(t, "bandh kar", "मत करना", "न करें") || has(t, "mat kar", "mat bhej", "band kar", "मत भेज", "बंद कर", "न भेज", "अनसब्सक्राइब", "அனுப்பாத", "வேண்டாம்", "बन्द कर", "bnd kar", "बाहर कर", "सूची से हटा"))
 }
 
@@ -74,6 +77,9 @@ func requiresClarification(t string) bool {
 	}
 
 	cancel, pay := returnIntent(t), paymentIntent(t)
+	if cancel && has(t, "how to", "how can", "how would", "how do", "what if", "without requesting", "without needing", "information about", "can you explain", "process for", "क्या होगा", "कैसे", "जानना", "kaise", "kese", "எப்படி", "முறையை", "அறிய", "வழிமுறை") {
+		return true
+	}
 	// Past-tense checks, negative verb endings and cash-only choices
 	// must veto proposals before removing explanations of a failed delivery.
 	if (cancel || pay) && (has(t, "did you ", "did they ", "have you ", "has it been", "wasn't", "was this", "is my order", "is my parcel", "क्या आपने", "क्या मेरा", "kya mera", "ho gya kya", "ho gaya kya", "செய்யப்பட்ட", "ஆகியதா") || word(t, "status", "cancelled", "canceled")) {

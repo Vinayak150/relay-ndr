@@ -114,5 +114,13 @@ func scheduleParts(t string, now time.Time) ([]string, []string) {
 			}
 		}
 	}
+	if clock := clockSlot(t, slots); clock != "" {
+		if clock == "?" || len(slots) > 0 && slots[0] != clock {
+			return dates, []string{"", ""} // force clarification even when a prior slot exists
+		}
+		if len(slots) == 0 {
+			slots = append(slots, clock)
+		}
+	}
 	return dates, slots
 }

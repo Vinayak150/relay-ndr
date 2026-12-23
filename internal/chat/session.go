@@ -264,5 +264,9 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	if !tms.ValidSlot(now, date, slot) {
 		return s.say("slot")
 	}
-	return s.propose("reattempt", map[string]string{"date": date, "slot": slot, "note": "Customer confirmed"})
+	r := s.propose("reattempt", map[string]string{"date": date, "slot": slot, "note": "Customer confirmed"})
+	if r.Kind == "confirm" && clockSlot(text, slots) != "" {
+		r.Text = s.choose("Only a delivery window is available. ", "Exact time fix nahi kar sakte. ", "केवल समय का स्लॉट उपलब्ध है। ", "குறிப்பிட்ட நேரத்திற்கு உத்தரவாதம் இல்லை. ") + r.Text
+	}
+	return r
 }
