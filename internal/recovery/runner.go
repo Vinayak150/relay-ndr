@@ -54,18 +54,18 @@ func (r Runner) Enqueue(ctx context.Context, d Decision) (string, error) {
 // Deliver leases a single attempt without holding database locks across HTTP.
 // A stale worker cannot overwrite a newer attempt's result.
 func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, error) {
-	if token == "" {
-		return "", errors.New("missing token")
+	if token == "" || tenant != TenantID(token) {
+		return "", errors.New("credential does not match tenant")
 	}
 	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review' WHERE tenant=$1 AND id=$2 AND state='sending' AND attempts>=4 AND due<=now()", tenant, id); err != nil {
 		return "", err
 	}
-	var awb, action string
+	var awb, action, ndr string
 	var payload []byte
 	var attempt int
 	err := r.DB.QueryRow(ctx, `UPDATE relay_operations SET state='sending',attempts=attempts+1,due=now()+interval '45 seconds'
  WHERE tenant=$1 AND id=$2 AND state IN ('pending','uncertain','sending') AND due<=now() AND attempts<4
- RETURNING awb,action,payload,attempts`, tenant, id).Scan(&awb, &action, &payload, &attempt)
+ RETURNING awb,action,payload,attempts,ndr`, tenant, id).Scan(&awb, &action, &payload, &attempt, &ndr)
 	if errors.Is(err, pgx.ErrNoRows) {
 		var state string
 		err = r.DB.QueryRow(ctx, "SELECT state FROM relay_operations WHERE tenant=$1 AND id=$2", tenant, id).Scan(&state)
@@ -83,7 +83,16 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 	}
 	request, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	writeErr := r.TMS.Write(request, token, awb, action, id, payload)
+	var writeErr error
+	evidence := tms.Unknown
+	if reader, ok := r.TMS.(interface {
+		Reconcile(context.Context, string, string, string, string, string, []byte) (tms.Evidence, error)
+	}); ok && attempt > 1 {
+		evidence, writeErr = reader.Reconcile(request, token, awb, ndr, action, id, payload)
+	}
+	if writeErr == nil && evidence == tms.Unknown {
+		writeErr = r.TMS.Write(request, token, awb, action, id, payload)
+	}
 	state := "accepted"
 	delay := 1 << attempt
 	if writeErr != nil {
@@ -97,6 +106,10 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 		} else if attempt >= 4 || errors.Is(writeErr, tms.ErrRejected) {
 			state = "review"
 		}
+	}
+	if evidence == tms.Conflict {
+		state = "review"
+		writeErr = ErrConflict
 	}
 	tag, err := r.DB.Exec(ctx, `UPDATE relay_operations SET state=$4,due=now()+$5*interval '1 second'
  WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending'`, tenant, id, attempt, state, delay)

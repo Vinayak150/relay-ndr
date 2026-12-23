@@ -10,6 +10,7 @@ import (
 	"relay/internal/tms"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestLostAcknowledgement(t *testing.T) {
@@ -26,16 +27,23 @@ func TestLostAcknowledgement(t *testing.T) {
 	if _, e = db.Exec(ctx, Schema); e != nil {
 		t.Fatal(e)
 	}
-	var tenant string
-	if e = db.QueryRow(ctx, "select gen_random_uuid()::text").Scan(&tenant); e != nil {
+	var token string
+	if e = db.QueryRow(ctx, "select gen_random_uuid()::text").Scan(&token); e != nil {
 		t.Fatal(e)
 	}
+	tenant := TenantID(token)
 	var mu sync.Mutex
 	effects := map[string]bool{}
 	calls := 0
+	reads := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
+		if r.Method == http.MethodGet {
+			reads++
+			w.Write([]byte(`{"awb":"DLV001","timeline":[]}`))
+			return
+		}
 		calls++
 		k := r.Header.Get("Idempotency-Key")
 		if k == "" {
@@ -62,14 +70,17 @@ func TestLostAcknowledgement(t *testing.T) {
 	if _, e = runner.Enqueue(ctx, changed); !errors.Is(e, ErrConflict) {
 		t.Fatal("changed decision", e)
 	}
-	if _, e = runner.Deliver(ctx, "other", id, "token"); e == nil {
+	if _, e = runner.Deliver(ctx, "other", id, token); e == nil {
 		t.Fatal("cross tenant access")
 	}
-	state, e := runner.Deliver(ctx, tenant, id, "token")
+	if _, e = runner.Deliver(ctx, tenant, id, "wrong"); e == nil {
+		t.Fatal("mismatched token accepted")
+	}
+	state, e := runner.Deliver(ctx, tenant, id, token)
 	if state != "uncertain" || !errors.Is(e, tms.ErrUncertain) {
 		t.Fatal(state, e)
 	}
-	if _, e = runner.Deliver(ctx, tenant, id, "token"); !errors.Is(e, ErrBusy) {
+	if _, e = runner.Deliver(ctx, tenant, id, token); !errors.Is(e, ErrBusy) {
 		t.Fatal("backoff missing", e)
 	}
 	if _, e = db.Exec(ctx, "update relay_operations set due=now() where id=$1", id); e != nil {
@@ -79,7 +90,7 @@ func TestLostAcknowledgement(t *testing.T) {
 	for range 12 {
 		wg.Go(func() {
 			restarted := Runner{db, &tms.Client{BaseURL: server.URL}}
-			s, err := restarted.Deliver(ctx, tenant, id, "token")
+			s, err := restarted.Deliver(ctx, tenant, id, token)
 			if !errors.Is(err, ErrBusy) && (err != nil || s != "accepted") {
 				t.Error(s, err)
 			}
@@ -88,7 +99,7 @@ func TestLostAcknowledgement(t *testing.T) {
 	wg.Wait()
 	mu.Lock()
 	defer mu.Unlock()
-	if len(effects) != 1 || calls != 2 || !effects[id] {
+	if reads != 1 || len(effects) != 1 || calls != 2 || !effects[id] {
 		t.Fatal("effects", len(effects), "calls", calls)
 	}
 	var history string
@@ -112,14 +123,15 @@ func TestExpiredFinalLease(t *testing.T) {
 	if _, err = db.Exec(ctx, Schema); err != nil {
 		t.Fatal(err)
 	}
+	token := t.Name() + time.Now().String()
 	var tenant, id string
 	err = db.QueryRow(ctx, `insert into relay_operations(tenant,ndr,awb,revision,action,payload,state,attempts,due)
- values(gen_random_uuid()::text,'ndr','DLV002',1,'rto','{}','sending',4,now()-interval '1 minute') returning tenant,id::text`).Scan(&tenant, &id)
+ values($1,'ndr','DLV002',1,'rto','{}','sending',4,now()-interval '1 minute') returning tenant,id::text`, TenantID(token)).Scan(&tenant, &id)
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := Runner{DB: db}
-	state, err := r.Deliver(ctx, tenant, id, "test")
+	state, err := r.Deliver(ctx, tenant, id, token)
 	if state != "review" || err != nil {
 		t.Fatal(state, err)
 	}
