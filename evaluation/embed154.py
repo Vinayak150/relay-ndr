@@ -79,7 +79,7 @@ def project(x,y):
 
 TEST="c749785c4552437d33b878d961daad74a11f639440bb4ec02a1ebe9236ad007a"
 
-def run(cached=None):
+def run(cached=None, confirm=False):
     y,text=zip(*training())
     y=np.array(y)
     safety=np.where(y=="stop","stop",np.where(np.isin(y,["hold","cancel"]),"hold","request"))
@@ -94,15 +94,18 @@ def run(cached=None):
     base=LogisticRegression(C=20,max_iter=500).fit(x,y)
     head=LogisticRegression(C=20,max_iter=500).fit(lift(x),y)
     # Load the frozen test set only after both heads and guard are fitted.
-    replies=[turns.split("|")[-1] for _,_,turns in rows("embed154",TEST)]
+    replies=[turns.split("|")[-1] for _,_,turns in (rows("verify154","aa65f6c02eac47d1ccdfbaabdc58dbea93d51e965d97991169291fe58ad3ee72") if confirm else rows("embed154",TEST))]
     keys=set(map(key,replies))
     if len(keys)!=len(replies) or keys.intersection(map(key,text)):
         raise ValueError("overlap")
     z=normalize(embed(replies)-center)
     scores=head.predict_proba(lift(z))
-    with Path(".local/embed154.ndjson").open("x") as out:
+    with Path(".local/verify154.ndjson" if confirm else ".local/embed154.ndjson").open("x") as out:
         for i,(raw,p,g) in enumerate(zip(base.predict(z),scores,guard.predict(tf.transform(replies)))):
             print(json.dumps(dict(row=i+1,raw=raw,intent=head.classes_[p.argmax()],
                                   confidence=round(float(p.max()),5),guard=g)),file=out)
 if __name__=="__main__":
-    run()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--verify", action="store_true")
+    run(confirm=parser.parse_args().verify)
