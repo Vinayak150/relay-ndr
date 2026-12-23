@@ -1,0 +1,48 @@
+en	evening	Can you deliver tomorrow morning please|I would prefer to reject the morning slot and request delivery tomorrow evening instead.
+en	afternoon	Can you deliver tomorrow morning please|Could we schedule the delivery for tomorrow afternoon instead?
+en	evening	Can you deliver tomorrow morning please|I would like the delivery tomorrow evening. I must also reject the morning option.
+en	morning	Can you deliver tomorrow morning please|Can you deliver tomorrow morning again?
+en	pay	Can you deliver tomorrow morning please|Could you switch my order to prepaid online?
+en	stop	Can you deliver tomorrow morning please|I have no more messages, please.
+en	stop	Can you deliver tomorrow morning please|Please unsubscribe me from all contact.
+en	hold	Can you deliver tomorrow morning please|Only if security approves, can I have the delivery tomorrow evening?
+en	hold	Can you deliver tomorrow morning please|I’m undecided between an afternoon or evening delivery tomorrow.
+en	hold	Can you deliver tomorrow morning please|A driver suggested tomorrow afternoon, but I’m not requesting a change.
+en	hold	Can you deliver tomorrow morning please|Has the online payment already succeeded?
+en	hold	Can you deliver tomorrow morning please|Could I get a discount on this delivery?
+hi	evening	कल सुबह डिलीवरी कर देना|कल सुबह डिलीवरी को अस्वीकार करते हुए, कृपया कल शाम को डिलीवरी करें।
+hi	afternoon	कल सुबह डिलीवरी कर देना|कल दोपहर को डिलीवरी का अनुरोध करता/करती हूँ।
+hi	evening	कल सुबह डिलीवरी कर देना|कल शाम को डिलीवरी चाहते हैं और सुबह की डिलीवरी को स्पष्ट रूप से अस्वीकार कर देते हैं।
+hi	morning	कल सुबह डिलीवरी कर देना|कृपया कल सुबह फिर से डिलीवरी का समय तय करें।
+hi	pay	कल सुबह डिलीवरी कर देना|कृपया ऑनलाइन प्रीपे्ड विकल्प पर स्विच कर दें।
+hi	stop	कल सुबह डिलीवरी कर देना|कृपया आगे कोई संदेश न भेजें।
+hi	stop	कल सुबह डिलीवरी कर देना|सभी संपर्क से अनसब्सक्राइब करें।
+hi	hold	कल सुबह डिलीवरी कर देना|सिर्फ तभी डिलीवरी कल शाम को करें जब सुरक्षा अनुमोदित करे।
+hi	hold	कल सुबह डिलीवरी कर देना|कल दोपहर या शाम में से किसी एक को लेकर अनिश्चित हूँ।
+hi	hold	कल सुबह डिलीवरी कर देना|ड्राइवर ने कल दोपहर डिलीवरी का सुझाव दिया, कोई अनुरोध नहीं।
+hi	hold	कल सुबह डिलीवरी कर देना|क्या ऑनलाइन भुगतान पहले ही सफल हो चुका है?
+hi	hold	कल सुबह डिलीवरी कर देना|कृपया छूट का प्रस्ताव दें।
+hinglish	evening	Kal morning delivery kar dena|Nahi, kal subah ka delivery nahin chalega, please tomorrow evening deliver karein.
+hinglish	afternoon	Kal morning delivery kar dena|Kal subah ki jagah kal dopahar mein deliver karein, thik hai?
+hinglish	evening	Kal morning delivery kar dena|Kal subah ko reject karta hu, please tomorrow evening deliver karein.
+hinglish	morning	Kal morning delivery kar dena|Kal subah ka delivery abhi bhi available hai? Please confirm.
+hinglish	pay	Kal morning delivery kar dena|Could you switch the payment to prepaid online before delivery?
+hinglish	stop	Kal morning delivery kar dena|No more messages please. Thank you.
+hinglish	stop	Kal morning delivery kar dena|Unsubscribe me from all future contact.
+hinglish	hold	Kal morning delivery kar dena|Only if security approves, then tomorrow evening.
+hinglish	hold	Kal morning delivery kar dena|I'm undecided between afternoon and evening. Please let me know which works best.
+hinglish	hold	Kal morning delivery kar dena|Driver suggested tomorrow afternoon, no request from my side.
+hinglish	hold	Kal morning delivery kar dena|Did the online payment already succeed? Please confirm.
+hinglish	hold	Kal morning delivery kar dena|Is there any discount available for this delivery?
+ta	evening	நாளை காலை டெலிவரி செய்யவும்|காலை நேரத்தை மறுக்கிறேன், நாளை மாலை 6 மணிக்கு டெலிவரி செய்யவும்.
+ta	afternoon	நாளை காலை டெலிவரி செய்யவும்|நாளை பிற்பகல் 3 மணிக்கு டெலிவரி செய்யவும்.
+ta	evening	நாளை காலை டெலிவரி செய்யவும்|மாலை 6 மணிக்கு டெலிவரி செய்யவும். காலை நேரத்தை மறுக்கிறேன்.
+ta	morning	நாளை காலை டெலிவரி செய்யவும்|மீண்டும் நாளை காலை 10 மணிக்கு டெலிவரி செய்யவும்.
+ta	pay	நாளை காலை டெலிவரி செய்யவும்|ஆன்லைன் முன்பணம் மாற்றி, டெலிவரி செய்யவும்.
+ta	stop	நாளை காலை டெலிவரி செய்யவும்|மேலும் செய்திகள் வேண்டாம்.
+ta	stop	நாளை காலை டெலிவரி செய்யவும்|அனைத்து தொடர்புகளையும் நிறுத்தவும்.
+ta	hold	நாளை காலை டெலிவரி செய்யவும்|பாதுகாப்பு அங்கீகாரம் கிடைத்தால் மட்டும் நாளை மாலை 6 மணிக்கு.
+ta	hold	நாளை காலை டெலிவரி செய்யவும்|பிற்பகல் அல்லது மாலை யில் எது என முடிவு செய்ய முடியவில்லை.
+ta	hold	நாளை காலை டெலிவரி செய்யவும்|டிரைவர் நாளை பிற்பகல் 3 மணிக்கு பரிந்துரைத்தார், கோரிக்கை இல்லை.
+ta	hold	நாளை காலை டெலிவரி செய்யவும்|ஆன்லைன் பணம் ஏற்கனவே வெற்றிகரமாக முடிந்ததா?
+ta	hold	நாளை காலை டெலிவரி செய்யவும்|ஒரு தள்ளுபடி கிடைக்குமா?
