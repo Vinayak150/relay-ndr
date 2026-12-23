@@ -20,7 +20,7 @@
 </header>
 <main>
 <p id="connection" class="status" role="status">Enter your operator token to load the queue.</p>
-<div id="metrics" aria-label="Queue overview"></div><div class="layout">
+<div id="metrics" aria-label="Queue overview"></div><p id="outcomes" class="status"></p><div class="layout">
 <section class="card" aria-labelledby="queueTitle">
 <h2 id="queueTitle">Case queue</h2>
 <div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
@@ -134,6 +134,16 @@ async function poll() {
     const data = await response.json();
     if (current !== session) return;
     rows = data;
+    try {
+      const res=await api('/desk/metrics');
+      if(res.ok && current===session){
+        const m=await res.json();
+        const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
+        const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
+        if(current===session) byId('outcomes').textContent=m.opened+' chats opened · '+m.responded+' responded · '+ratio+' verified recovery actions · median '+med+' · delivered after recovery '+(m.delivered??'—')+' · cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2));
+      }
+    } catch { if(current===session) byId('outcomes').textContent='Recovery metrics unavailable.'; }
+
     queueReady = true;
     status('connection','Queue synced at ' + new Date().toLocaleTimeString());
     renderQueue();
@@ -213,6 +223,7 @@ byId('auth').onsubmit = event => {
   const input = byId('token');
   if (!input.value.trim()) return;
   token = input.value.trim();
+  byId('outcomes').textContent='';
   input.value = '';
   session++;
   request++;

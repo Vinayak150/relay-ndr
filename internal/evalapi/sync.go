@@ -28,11 +28,12 @@ func (s *server) syncDesk(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	var v int64
 	var human, suppressed, pending bool
-	var msg string
+	var msg, kind string
 	err := s.db.QueryRow(r.Context(), `SELECT s.version,(snapshot->>'Taken')::boolean,(snapshot->>'OptedOut')::boolean,
- coalesce(snapshot->'Pending'<>'null'::jsonb,false),coalesce(d.body,'')
+ coalesce(snapshot->'Pending'<>'null'::jsonb,false),coalesce(d.body,n.body,''),coalesce(n.kind,'')
  FROM relay_sessions s LEFT JOIN relay_dialogue d ON d.tenant=s.tenant AND d.ndr=s.ndr AND d.version=s.version AND d.role='operator'
- WHERE s.tenant=$1 AND s.ndr=$2 AND s.awb=$3`, c.Tenant, c.NDR, c.AWB).Scan(&v, &human, &suppressed, &pending, &msg)
+ LEFT JOIN relay_notices n ON n.tenant=s.tenant AND n.ndr=s.ndr AND n.version=s.version
+ WHERE s.tenant=$1 AND s.ndr=$2 AND s.awb=$3`, c.Tenant, c.NDR, c.AWB).Scan(&v, &human, &suppressed, &pending, &msg, &kind)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err != nil || s.sessions[id] != conv || conv.opening || conv.active != 0 || !time.Now().Before(conv.until) || v < conv.version || in.After > v {
@@ -40,11 +41,13 @@ func (s *server) syncDesk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Never advance a handle past a proposal the customer hasn't seen.
+	conv.until = time.Now().Add(idleTTL)
+	conv.key.until = conv.until
 	if !pending {
 		conv.version = v
 	}
 	msgs := []map[string]string{}
-	if human && !suppressed && msg != "" && v > in.After {
+	if (human || kind == "remind") && !suppressed && msg != "" && v > in.After {
 		msgs = append(msgs, map[string]string{"text": msg})
 	}
 	w.Header().Set("Cache-Control", "no-store")

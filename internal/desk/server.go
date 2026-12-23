@@ -19,6 +19,14 @@ type Access struct{ Tenant, Actor, Token string }
 
 func New(run recovery.Runner, access Access) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /desk/metrics", func(w http.ResponseWriter, r *http.Request) {
+		m, e := run.Metrics(r.Context(), access.Tenant)
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		json.NewEncoder(w).Encode(m)
+	})
 	mux.HandleFunc("GET /desk/cases", func(w http.ResponseWriter, r *http.Request) {
 		rows, e := run.DB.Query(r.Context(), recovery.QueueSQL, access.Tenant)
 		if e != nil {

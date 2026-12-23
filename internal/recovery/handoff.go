@@ -50,7 +50,7 @@ func (r Runner) Handoff(ctx context.Context, c Case, seen int64, actor string, c
 		owner = ""
 		s.Taken = false
 	}
-	_, err = tx.Exec(ctx, `UPDATE relay_sessions SET operator_id=$3,snapshot=$4,version=version+1
+	_, err = tx.Exec(ctx, `UPDATE relay_sessions SET operator_id=$3,snapshot=$4,version=version+1,outreach_due=NULL
  WHERE tenant=$1 AND ndr=$2`, c.Tenant, c.NDR, owner, s)
 	if err != nil {
 		return err

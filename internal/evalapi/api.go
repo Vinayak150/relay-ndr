@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"os"
+	"relay/internal/advisor"
 	"strings"
 	"sync"
 	"time"
@@ -143,7 +145,8 @@ func (s *server) reserve(c recovery.Case, key *credential, token string) (*conve
 		if s.recoverTenant != nil {
 			ctx, cancel := context.WithCancel(context.Background())
 			key.cancel = cancel
-			go s.recoverTenant(recovery.Runner{DB: s.db, TMS: key.client}, ctx, token)
+			runner := recovery.Runner{DB: s.db, TMS: key.client}
+			go s.recoverTenant(runner, ctx, token)
 			if s.timer == nil {
 				s.timer = time.AfterFunc(time.Minute, s.sweep)
 			}
@@ -222,28 +225,26 @@ func (s *server) open(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	c := recovery.Case{Tenant: tenant, AWB: in.AWB}
 	var o recovery.Opening
+	var found recovery.FeedItem
 	err := key.client.Pages(ctx, in.Token, in.AWB, func(raw json.RawMessage) error {
-		var page struct {
-			Items []struct {
-				ID                                  string `json:"ndr_id"`
-				AWB, Language, Reason, City, Status string
-			}
+		items, err := recovery.ReadFeed(raw)
+		if err != nil {
+			return err
 		}
-		if json.Unmarshal(raw, &page) != nil || page.Items == nil {
-			return tms.ErrRead
-		}
-		for _, item := range page.Items {
-			if item.AWB != in.AWB || item.Status != "open" {
+		for _, item := range items {
+			if item.AWB != in.AWB || item.Status != "" && !strings.EqualFold(item.Status, "open") {
 				continue
 			}
-			if c.NDR != "" || item.ID == "" {
+			if c.NDR != "" {
 				return tms.ErrRead
 			}
 			c.NDR = item.ID
+			found = item
 			o = recovery.Opening{Language: item.Language, Reason: item.Reason, City: item.City}
 		}
 		return nil
 	})
+
 	if err != nil {
 		w.WriteHeader(502)
 		return
@@ -258,7 +259,7 @@ func (s *server) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	runner := recovery.Runner{DB: s.db, TMS: key.client}
-	out, err := runner.Open(ctx, c, o)
+	out, err := runner.OpenBrand(ctx, c, o, found.Brand, found.AttemptedAt)
 	if err == nil && out.Duplicate {
 		out, err = runner.Resume(ctx, c)
 	}
@@ -308,19 +309,27 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 		var p struct {
 			Pincode, City string
 			Serviceable   bool
+			Valid         *bool
 		}
-		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && strings.EqualFold(city, p.City)
+		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && (p.Valid != nil && *p.Valid && p.City == "" || strings.EqualFold(city, p.City) && (p.Valid == nil || *p.Valid))
 	}
 	event, now := rand.Text(), time.Now()
-	out, err := runner.Apply(ctx, conv.c, event, v, in.Text, now, check)
+	var ranker recovery.QuestionAdvisor
+	if os.Getenv("RELAY_LOCAL_ADVISOR") == "1" {
+		ranker = advisor.New()
+	}
+	out, err := runner.ApplyAdvised(ctx, conv.c, event, v, in.Text, now, check, ranker)
 	if err == recovery.ErrStale {
 		out, err = runner.OperatorInboxTurn(ctx, conv.c, event, in.Text, now)
 	}
 	msg := out.Reply.Text
 	if err == nil && out.Operation != "" {
-		applied, _ := runner.Dispatch(ctx, conv.c, out.Operation, key.token)
+		applied, link, _ := runner.DispatchLink(ctx, conv.c, out.Operation, key.token)
 		if out.Reply.Kind != "opt_out" {
 			msg = (chat.Session{Language: out.Language}).CarrierReply(applied)
+			if applied && link != "" {
+				msg += "\n" + link
+			}
 		}
 	}
 	if err == nil && msg != "" && out.Reply.Kind != "opt_out" && !runner.CanReply(ctx, conv.c, out.Version) {

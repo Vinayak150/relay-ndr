@@ -20,6 +20,7 @@ type Reply struct {
 type Session struct {
 	Language, Reason, City                       string
 	Pending                                      *Decision
+	Policy                                       Policy
 	Revision                                     int
 	Closed, OptedOut, Taken, Reminded, Responded bool
 }
@@ -33,7 +34,11 @@ func (s *Session) Open() Reply {
 	if k == "" {
 		k = "missed"
 	}
-	return s.say(k)
+	r := s.say(k)
+	if s.Policy.Tone == "courteous" {
+		r.Text = s.choose("Sorry for the inconvenience. ", "Takleef ke liye maaf kijiye. ", "असुविधा के लिए क्षमा करें। ", "சிரமத்திற்கு மன்னிக்கவும். ") + r.Text
+	}
+	return r
 }
 
 // Silence is called by the scheduler when the next reply window expires.
@@ -50,6 +55,10 @@ func (s *Session) Silence() Reply {
 }
 func (s *Session) Takeover() { s.Taken = true; s.Pending = nil }
 func (s *Session) propose(action string, fields map[string]string) Reply {
+	if !s.Policy.Allows(action) {
+		s.Takeover()
+		return s.policyReply()
+	}
 	s.Revision++
 	s.Pending = &Decision{action, s.Revision, fields}
 	return s.confirmation()
@@ -84,6 +93,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	}
 	text := strings.Trim(strings.ToLower(strings.Join(strings.Fields(raw), " ")), " .,!?।")
 	s.detect(text)
+	s.Language = s.Policy.Language(s.Language)
 	text = strings.ReplaceAll(text, "’", "'")
 	if withdrawsContact(text) {
 		s.OptedOut = true
@@ -113,6 +123,10 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 			s.Pending = prior
 			return s.say("clarify")
 		}
+		if !s.Policy.Allows(prior.Action) {
+			s.Takeover()
+			return s.policyReply()
+		}
 		if prior.Action == "reattempt" && !tms.ValidSlot(now, prior.Fields["date"], prior.Fields["slot"]) {
 			return s.say("slot")
 		}
@@ -128,7 +142,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		return s.say("redirect")
 	}
 	if requiresClarification(text) {
-		return s.say("clarify")
+		return s.Question(s.Topics(text, now)[0])
 	}
 	if returnIntent(text) {
 		return s.propose("rto", map[string]string{"reason": "customer confirmed return"})
@@ -177,7 +191,7 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	switch {
 	case has(text, "day after tomorrow", "परसों", "மறுநாள்") || word(text, "parso", "parson"):
 		offset = 2
-	case has(text, "the next day") || word(text, "tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku"):
+	case has(text, "the next day", "following day") || word(text, "tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku"):
 		offset = 1
 	case word(text, "today", "aaj", "आज", "இன்று"):
 		offset = 0
@@ -200,7 +214,14 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	}
 	if date == "" || slot == "" {
 		s.Pending = &Decision{"reattempt", 0, map[string]string{"date": date, "slot": slot}}
-		return s.say("slot")
+		q := s.say("slot")
+		if date == "" && slot != "" {
+			q.Text = s.Question(TopicDay).Text
+		}
+		if date != "" && slot == "" {
+			q.Text = s.Question(TopicSlot).Text
+		}
+		return q
 	}
 	if !tms.ValidSlot(now, date, slot) {
 		return s.say("slot")

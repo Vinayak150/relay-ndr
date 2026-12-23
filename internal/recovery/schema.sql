@@ -6,7 +6,7 @@ SELECT pg_advisory_xact_lock(hashtext('relay'), hashtext('schema-init'));
 CREATE TABLE IF NOT EXISTS relay_schema_versions(version integer PRIMARY KEY);
 DO $bootstrap$
 BEGIN
-IF EXISTS (SELECT 1 FROM relay_schema_versions WHERE version=6) THEN
+IF EXISTS (SELECT 1 FROM relay_schema_versions WHERE version=10) THEN
  RETURN;
 END IF;
 
@@ -88,6 +88,26 @@ CREATE TABLE IF NOT EXISTS relay_dialogue(
  PRIMARY KEY(tenant,ndr,version,role),
  FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
 );
-INSERT INTO relay_schema_versions VALUES(6);
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS outreach_due timestamptz;
+CREATE INDEX IF NOT EXISTS relay_outreach_due ON relay_sessions(tenant,outreach_due) WHERE outreach_due IS NOT NULL;
+CREATE TABLE IF NOT EXISTS relay_notices(
+ tenant text NOT NULL,ndr text NOT NULL,version bigint NOT NULL,kind text NOT NULL CHECK(kind IN ('remind','handoff')),
+ body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(tenant,ndr,version), FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS brand text NOT NULL DEFAULT '';
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS attempted_at timestamptz;
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS opened_at timestamptz NOT NULL DEFAULT now();
+CREATE TABLE IF NOT EXISTS relay_voice(
+ tenant text NOT NULL,ndr text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),
+ state text NOT NULL CHECK(state IN ('reserved','provider_accepted','uncertain')),
+ PRIMARY KEY(tenant,ndr), FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);
+CREATE TABLE IF NOT EXISTS relay_economics(
+ tenant text NOT NULL,ndr text NOT NULL, cost_paise bigint NOT NULL CHECK(cost_paise>=0),
+ delivered boolean NOT NULL, PRIMARY KEY(tenant,ndr),
+ FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);
+INSERT INTO relay_schema_versions VALUES(10);
 END
 $bootstrap$;

@@ -95,6 +95,7 @@ func (r Runner) Transcript(ctx context.Context, c Case, actor string) (int64, []
 	}
 	rows, e := r.DB.Query(ctx, `SELECT version,role,body,sealed,created_at FROM relay_dialogue WHERE tenant=$1 AND ndr=$2 AND version<=$3
  UNION ALL SELECT version,'control',CASE WHEN claimed THEN 'Operator joined' ELSE 'Control released' END,NULL,occurred FROM relay_handoffs WHERE tenant=$1 AND ndr=$2 AND version<=$3
+ UNION ALL SELECT version,'control',CASE WHEN kind='remind' THEN body ELSE 'No reply · assigned to support' END,NULL,created_at FROM relay_notices WHERE tenant=$1 AND ndr=$2 AND version<=$3
  ORDER BY version,role DESC`, c.Tenant, c.NDR, v)
 	if e != nil {
 		return 0, nil, e

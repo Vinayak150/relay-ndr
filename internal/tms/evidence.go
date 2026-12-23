@@ -51,7 +51,8 @@ func EvidenceFor(data []byte, awb, ndr, action, key string, payload []byte) Evid
 	if found {
 		return Applied
 	}
-	return Unknown
+	state, _ := StateEvidence(data, awb, action, payload)
+	return state
 }
 
 func (c *Client) Reconcile(ctx context.Context, token, awb, ndr, action, key string, payload []byte) (Evidence, error) {

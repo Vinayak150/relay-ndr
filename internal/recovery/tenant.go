@@ -25,6 +25,11 @@ func (r Runner) RecoverTenant(ctx context.Context, token string) error {
 			// Try both queues so a busy write queue cannot starve late receipts.
 			_, _ = r.drainDue(ctx, token, 30)
 			_, _ = r.checkLate(ctx, token)
+			for range 100 {
+				if done, err := r.SilenceOne(ctx, TenantID(token), time.Now()); err != nil || !done {
+					break
+				}
+			}
 		}
 	}
 }

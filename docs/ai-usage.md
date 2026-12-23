@@ -18,3 +18,5 @@ M5.2. Local Codex CLI gpt-6.2-sol medium generated the first operator dashboard 
 M5.3. Direct Go and Python changes via ChatGPT. No new Codex CLI model. Local Ollama gpt-oss:20b with low reasoning classified 64 synthetic cases in isolation. The 29/64 label score and two invalid outputs rule out using this configuration for action selection. See evaluation/README.md for first runs, test limitations and counters.
 
 M5.4. Local Ollama Qwen3.8 27B UD-Q4_K_M, thinking disabled. 80 independent synthetic turns or turn sequences, plus a 16-case post-hoc prompt diagnostic. 16,966 total local tokens. No Codex CLI run. Inference was offline and isolated from operational data. See evaluation/README.md for risks and reproducible scores.
+
+M5.5. ChatGPT implemented bounded clarification, durable silence handling, carrier reconciliation, the customer interface, voice test adapter and deployment preparation via direct terminal edits. No separate Codex CLI run. Live tests used only the authorized synthetic sandbox. The optional Qwen adapter has a closed set of question labels and no access to customer text or write methods.

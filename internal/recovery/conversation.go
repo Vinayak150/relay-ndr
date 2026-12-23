@@ -25,16 +25,27 @@ type TurnResult struct {
 }
 
 func (r Runner) Open(ctx context.Context, c Case, o Opening) (TurnResult, error) {
+	return r.OpenBrand(ctx, c, o, "", time.Time{})
+}
+func (r Runner) OpenBrand(ctx context.Context, c Case, o Opening, brand string, attempted time.Time) (TurnResult, error) {
 	if c.Tenant == "" || c.NDR == "" || c.AWB == "" {
 		return TurnResult{}, ErrConflict
 	}
-	s := chat.Session{Language: o.Language, Reason: o.Reason, City: o.City}
+	policy, err := chat.LoadPolicy(brand)
+	if err != nil {
+		return TurnResult{}, err
+	}
+	s := chat.Session{Language: policy.Language(o.Language), Reason: o.Reason, City: o.City, Policy: policy}
 	data, err := json.Marshal(s)
 	if err != nil {
 		return TurnResult{}, err
 	}
-	tag, err := r.DB.Exec(ctx, `INSERT INTO relay_sessions(tenant,ndr,awb,snapshot) VALUES($1,$2,$3,$4)
- ON CONFLICT(tenant,ndr) DO NOTHING`, c.Tenant, c.NDR, c.AWB, data)
+	var at *time.Time
+	if !attempted.IsZero() {
+		at = &attempted
+	}
+	tag, err := r.DB.Exec(ctx, `INSERT INTO relay_sessions(tenant,ndr,awb,snapshot,outreach_due,brand,attempted_at) VALUES($1,$2,$3,$4,now()+interval '20 minutes',$5,$6)
+ ON CONFLICT(tenant,ndr) DO NOTHING`, c.Tenant, c.NDR, c.AWB, data, brand, at)
 	if err != nil {
 		return TurnResult{}, err
 	}
@@ -55,7 +66,14 @@ func (r Runner) load(ctx context.Context, c Case) (int64, chat.Session, error) {
 // Apply evaluates outside the transaction so a PIN lookup never holds a row lock.
 // A lost acknowledgement can be retried with the original event ID. Replays
 // return the durable operation ID without sending a second customer message.
+type QuestionAdvisor interface {
+	Choose(context.Context, []chat.Topic, string) (chat.Topic, error)
+}
+
 func (r Runner) Apply(ctx context.Context, c Case, event string, seen int64, text string, now time.Time, check chat.PinCheck) (TurnResult, error) {
+	return r.ApplyAdvised(ctx, c, event, seen, text, now, check, nil)
+}
+func (r Runner) ApplyAdvised(ctx context.Context, c Case, event string, seen int64, text string, now time.Time, check chat.PinCheck, advisor QuestionAdvisor) (TurnResult, error) {
 	if event == "" || seen < 0 {
 		return TurnResult{}, ErrConflict
 	}
@@ -73,7 +91,9 @@ func (r Runner) Apply(ctx context.Context, c Case, event string, seen int64, tex
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return TurnResult{}, err
 		}
-		if seen != v {
+		// Only a reminder may bridge versions, and only before any customer
+		// interaction. Proposals, ownership changes and handbacks remain fenced.
+		if seen != v && !(seen+1 == v && s.Reminded && !s.Responded && !s.Taken && !s.Closed && s.Pending == nil && r.reminderAt(ctx, c, v)) {
 			// STOP does not depend on which proposal the customer saw.
 			var probe chat.Session
 			probe.Turn(text, now, nil)
@@ -82,6 +102,19 @@ func (r Runner) Apply(ctx context.Context, c Case, event string, seen int64, tex
 			}
 		}
 		reply := s.Turn(text, now, check)
+		if advisor != nil && reply.Kind == "clarify" && reply.Decision == nil && s.Pending == nil {
+			topics := s.Topics(text, now)
+			if len(topics) > 1 {
+				if topic, e := advisor.Choose(ctx, topics, s.Reason); e == nil {
+					for _, allowed := range topics {
+						if allowed == topic {
+							reply = s.Question(topic)
+							break
+						}
+					}
+				}
+			}
+		}
 		result, err := r.saveTurn(ctx, c, event, v, s, reply, text)
 		if errors.Is(err, ErrStale) {
 			continue
@@ -96,7 +129,7 @@ func (r Runner) saveTurn(ctx context.Context, c Case, event string, v int64, s c
 		return TurnResult{}, err
 	}
 	defer tx.Rollback(ctx)
-	tag, err := tx.Exec(ctx, `UPDATE relay_sessions SET version=version+1,snapshot=$5
+	tag, err := tx.Exec(ctx, `UPDATE relay_sessions SET version=version+1,snapshot=$5,outreach_due=NULL
  WHERE tenant=$1 AND ndr=$2 AND awb=$3 AND version=$4`, c.Tenant, c.NDR, c.AWB, v, s)
 	if err != nil {
 		return TurnResult{}, err
@@ -141,4 +174,10 @@ func (r Runner) OperatorInboxTurn(ctx context.Context, c Case, event, text strin
 		return TurnResult{}, ErrStale
 	}
 	return r.Apply(ctx, c, event, v, text, now, nil)
+}
+
+func (r Runner) reminderAt(ctx context.Context, c Case, v int64) bool {
+	var found bool
+	err := r.DB.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM relay_notices WHERE tenant=$1 AND ndr=$2 AND version=$3 AND kind='remind')`, c.Tenant, c.NDR, v).Scan(&found)
+	return err == nil && found
 }

@@ -1,0 +1,35 @@
+# Relay
+
+Relay recovers failed cash-on-delivery shipments through multilingual conversations and an operator desk. The customer confirms a specific action. PostgreSQL records that confirmation and the work to be done together. When the carrier loses a response, Relay checks the shipment before retrying with the same key.
+
+## Try the desk
+
+With Go 1.27.5, Docker and Compose installed, run `./scripts/desk-demo`. Open http://127.0.0.1:8092 and enter the temporary operator token printed in the terminal. The five scenarios are synthetic. Select an Auto case, claim it, refresh, send a reply and release the case. The timeline records the ownership changes. No carrier connection is needed.
+
+## Run the integrated service
+
+1. Set a competition sandbox key in TMS_API_KEY. Supply a separate random RELAY_DESK_TOKEN of at least 32 characters and a short RELAY_OPERATOR alias. Set RELAY_ENABLE_EVAL=1 for sandbox testing. See .env.example for names. Environment files are not loaded automatically.
+2. Run `./scripts/local go run ./cmd/relay`. The wrapper starts PostgreSQL 18 on loopback port 55439. Alternatively set RELAY_DB to a private database URL and run `go run ./cmd/relay`.
+3. Open http://127.0.0.1:8093 for the operator desk. Use the configured operator token. At /chat a reviewer supplies a synthetic AWB and the matching sandbox key. Never use production credentials. The two evaluation endpoints are documented in [the contract](docs/evaluation-contract.md).
+4. Use /health for readiness. The Dockerfile listens on port 8080. Configure TLS, secrets, an isolated PostgreSQL database and one service replica. Keep access logs free of tokens, request bodies, query strings and conversation identifiers.
+
+RELAY_ENABLE_POLL=1 enables the configured tenant’s continuous feed scan and recovery worker. A POST to /api/eval/events?key=SECRET requests a fresh carrier scan. Configure a random RELAY_WEBHOOK_SECRET of at least 32 characters and register the HTTPS callback privately. Payloads never directly change shipment state. No callback registration is performed automatically. Polling creates simulated chat sessions, without sending real WhatsApp messages.
+
+RELAY_LOCAL_ADVISOR=1 optionally enables local Ollama question ranking. It requires the installed Qwen model and loopback Ollama. The default path runs without inference. Only a coarse reason and approved topics leave the policy module. No model can authorize a shipment write. Configure brand defaults with RELAY_BRAND_POLICIES, for example `{"Example":{"tone":"courteous","languages":["hi","en"],"actions":["reattempt","address"]}}`. A prohibited action triggers handoff. STOP always takes priority.
+
+## Verify
+
+- `./scripts/monitor verify` runs three race-checked passes using PostgreSQL, followed by go vet. Set RELAY_TEST_CHROME to the Chrome executable to include desktop and narrow browser checks.
+- `go run ./cmd/eval` requires the organizer-supplied pilot ZIP at .local/pilot.zip. The tuned offline replay uses a fixed clock and simulated PIN acceptance.
+- `go test ./cmd/challenge` covers multilingual contrasts and approval changes. See [independent benchmark records](evaluation/README.md) for the original error rates.
+- The live suite is opt-in. It creates synthetic records. Use a private .local/sandbox-tenant.json with api_key and .local/sandbox-address.json with payload.pincode set to a serviceable test PIN. With permission set RELAY_LIVE_SYNTHETIC=1 and run `./scripts/local go test -count=1 -run TestLiveSynthetic ./internal/evalapi`. Choose a day when tomorrow is not Sunday.
+
+## Status and limits
+
+Five action types have passed against the official sandbox. In a same-key replay the booking event count stayed at one. Matching state cannot prove final delivery or identify the author of a carrier event. The portal and app are separate. The app needs a running host for polling and reminders.
+
+The voice adapter is an outbound test notification for a consenting verified number. Configure the four provider variables in .env.example. Only with explicit approval set RELAY_APPROVE_TEST_CALL=yes for one invocation of `./scripts/local go run ./cmd/voice-test CASE_UUID`. The case must be at an automatic no-response handoff. A provider request can incur charges. Only loopback tests have run. No real call or two-way speech conversation has been demonstrated.
+
+Cost per rescue uses total cohort cost in paise divided by delivered cases with verified recovery. Import final cost and delivery records into relay_economics by tenant and NDR. Missing coverage or zero rescues yields an unavailable metric. The sandbox lacks these final business outcomes.
+
+See [architecture](ARCHITECTURE.md), [discovery](docs/discovery.md), [operator guide](docs/operator-desk.md) and [AI usage](docs/ai-usage.md).
