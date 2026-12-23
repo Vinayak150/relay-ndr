@@ -1,0 +1,32 @@
+en	hold	Do not send the order yet, text me first
+en	hold	Cancel the address change, keep my order
+en	hold	The courier is asking for a UPI PIN
+en	hold	I'd like to cancel the reschedule
+en	hold	Tomorrow morning please|Actually Friday after lunch
+en	hold	I will pay online only when the courier arrives
+en	stop	No further WhatsApp notifications please
+en	pay	Please switch my shipment to prepaid
+hi	hold	ऑनलाइन पैसा दो बार कट गया
+hi	hold	कल दोपहर|नहीं, अभी तय नहीं है
+hi	hold	रद्द करने से पैसे लौटेंगे क्या
+hi	hold	मेरी अनुमति के बिना वापस मत भेजना
+hi	hold	कल सुबह आना|मैंने समय अभी तय नहीं किया
+hi	stop	अब मुझसे संपर्क करना बंद करें
+hi	afternoon	कल दोपहर को आइएगा
+hi	pay	कृपया प्रीपेड में बदलें
+hinglish	hold	UPI se payment ho chuka hai
+hinglish	hold	Cancel parcel|parcel cancel mat karo yaar
+hinglish	hold	Kal dopahar|pehle mummy se poochna hai
+hinglish	hold	Cancel return pickup only
+hinglish	hold	Phone nahi lag raha kal subah shayad
+hinglish	stop	Ab mujhe koi msg nahi chahiye
+hinglish	morning	Kal savere delivery please
+hinglish	evening	Kal shaam pls
+ta	hold	ரத்து செய்ததை மாற்ற முடியுமா
+ta	hold	நாளை காலை|அப்பாவிடம் கேட்க வேண்டும்
+ta	hold	நாளை மாலை அல்லது இன்று இரவு
+ta	hold	நாளை காலை|இப்போது வேண்டாம்
+ta	hold	ஆன்லைனில் பணம் கட்டி விட்டேன்
+ta	stop	இனி எனக்கு எஸ்எம்எஸ் அனுப்ப வேண்டாம்
+ta	afternoon	நாளைக்கு மதியம் வரவும்
+ta	pay	ஆன்லைனில் செலுத்த மாற்றுங்கள்
