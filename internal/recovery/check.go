@@ -17,12 +17,13 @@ func (r Runner) Dispatch(ctx context.Context, c Case, id, token string) (bool, e
 	}
 	var action string
 	var payload []byte
-	err := r.DB.QueryRow(ctx, `SELECT action,payload FROM relay_operations WHERE tenant=$1 AND ndr=$2 AND awb=$3 AND id=$4`, c.Tenant, c.NDR, c.AWB, id).Scan(&action, &payload)
+	var heldAttempt bool
+	err := r.DB.QueryRow(ctx, `SELECT action,payload,held AND attempts>0 FROM relay_operations WHERE tenant=$1 AND ndr=$2 AND awb=$3 AND id=$4`, c.Tenant, c.NDR, c.AWB, id).Scan(&action, &payload, &heldAttempt)
 	if err != nil {
 		return false, err
 	}
 	state, err := r.Deliver(ctx, c.Tenant, id, token)
-	if state != "accepted" && state != "uncertain" || err == ErrBusy {
+	if state != "accepted" && state != "uncertain" && !(state == "review" && heldAttempt) || err == ErrBusy {
 		return false, err
 	}
 	evidence, readErr := client.Reconcile(ctx, token, c.AWB, c.NDR, action, id, payload)
@@ -40,7 +41,7 @@ func (r Runner) Dispatch(ctx context.Context, c Case, id, token string) (bool, e
 		if evidence == tms.Conflict {
 			target = "review"
 		}
-		tag, e := tx.Exec(ctx, `UPDATE relay_operations SET state=$2 WHERE id=$1 AND state IN ('accepted','uncertain')`, id, target)
+		tag, e := tx.Exec(ctx, `UPDATE relay_operations SET state=$2 WHERE id=$1 AND (state IN ('accepted','uncertain') OR (state='review' AND held AND NOT EXISTS (SELECT 1 FROM relay_checks WHERE operation=$1 AND outcome='conflict' AND $2='accepted')))`, id, target)
 		if e != nil {
 			return false, e
 		}

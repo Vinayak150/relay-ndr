@@ -318,6 +318,9 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 			msg = (chat.Session{Language: out.Language}).CarrierReply(applied)
 		}
 	}
+	if err == nil && msg != "" && out.Reply.Kind != "opt_out" && !runner.CanReply(ctx, conv.c, out.Version) {
+		msg = ""
+	}
 	s.mu.Lock()
 	conv.active--
 	key.active--

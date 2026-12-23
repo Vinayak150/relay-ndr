@@ -39,7 +39,7 @@ func (r Runner) checkLate(ctx context.Context, token string) (bool, error) {
 	var id string
 	err := r.DB.QueryRow(ctx, `WITH candidate AS (
  SELECT o.id FROM relay_operations o
- WHERE o.tenant=$1 AND o.state='accepted' AND o.due<=now()-interval '30 seconds'
+ WHERE o.tenant=$1 AND (o.state='accepted' OR (o.state='review' AND o.held AND o.attempts>0)) AND o.due<=now()-interval '30 seconds'
  AND (SELECT count(*)<4 AND count(*) FILTER (WHERE outcome<>'unknown')=0
       FROM relay_checks WHERE operation=o.id)
  ORDER BY o.due,o.id LIMIT 1 FOR UPDATE SKIP LOCKED

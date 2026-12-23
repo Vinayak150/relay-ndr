@@ -1,6 +1,15 @@
 -- Schema is executed as one pgx batch. Serialize concurrent DDL across
 -- processes without holding a lock after the initialization transaction.
 SELECT pg_advisory_xact_lock(hashtext('relay'), hashtext('schema-init'));
+-- Never reacquire table migration locks on an already migrated database.
+-- Advance the version whenever the bootstrap schema below changes.
+CREATE TABLE IF NOT EXISTS relay_schema_versions(version integer PRIMARY KEY);
+DO $bootstrap$
+BEGIN
+IF EXISTS (SELECT 1 FROM relay_schema_versions WHERE version=5) THEN
+ RETURN;
+END IF;
+
 CREATE TABLE IF NOT EXISTS relay_operations (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  tenant text NOT NULL, ndr text NOT NULL, awb text NOT NULL,
@@ -59,3 +68,19 @@ CREATE TABLE IF NOT EXISTS relay_checks (
 );
 CREATE INDEX IF NOT EXISTS relay_check_history ON relay_checks(operation,outcome);
 CREATE INDEX IF NOT EXISTS relay_receipt_due ON relay_operations(tenant,due,id) WHERE state='accepted';
+
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS operator_id text NOT NULL DEFAULT '';
+ALTER TABLE relay_operations ADD COLUMN IF NOT EXISTS held boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS relay_handoffs (
+ tenant text NOT NULL, ndr text NOT NULL, version bigint NOT NULL,
+ operator_id text NOT NULL, claimed boolean NOT NULL,
+ occurred timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant,ndr,version),
+ FOREIGN KEY(tenant,ndr) REFERENCES relay_sessions(tenant,ndr)
+);
+ALTER TABLE relay_sessions ADD COLUMN IF NOT EXISTS case_id uuid NOT NULL DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS relay_case_id ON relay_sessions(case_id);
+
+INSERT INTO relay_schema_versions VALUES(5);
+END
+$bootstrap$;

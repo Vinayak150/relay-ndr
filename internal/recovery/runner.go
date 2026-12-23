@@ -65,14 +65,14 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 	if token == "" || tenant != TenantID(token) {
 		return "", errors.New("credential does not match tenant")
 	}
-	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review' WHERE tenant=$1 AND id=$2 AND state='sending' AND attempts>=4 AND due<=now()", tenant, id); err != nil {
+	if _, err := r.DB.Exec(ctx, "UPDATE relay_operations SET state='review' WHERE tenant=$1 AND id=$2 AND state='sending' AND (held OR attempts>=4) AND due<=now()", tenant, id); err != nil {
 		return "", err
 	}
 	var awb, action, ndr string
 	var payload []byte
 	var attempt int
 	err := r.DB.QueryRow(ctx, `UPDATE relay_operations SET state='sending',attempts=attempts+1,due=now()+interval '45 seconds'
- WHERE tenant=$1 AND id=$2 AND state IN ('pending','uncertain','sending') AND due<=now() AND attempts<4
+ WHERE tenant=$1 AND id=$2 AND state IN ('pending','uncertain','sending') AND due<=now() AND NOT held AND attempts<4
  RETURNING awb,action,payload,attempts,ndr`, tenant, id).Scan(&awb, &action, &payload, &attempt, &ndr)
 	if errors.Is(err, pgx.ErrNoRows) {
 		var state string
@@ -99,7 +99,18 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 		evidence, writeErr = reader.Reconcile(request, token, awb, ndr, action, id, payload)
 	}
 	if writeErr == nil && evidence == tms.Unknown {
-		writeErr = r.TMS.Write(request, token, awb, action, id, payload)
+		// Reconciliation may have blocked while an operator took control.
+		var allowed bool
+		err = r.DB.QueryRow(request, `SELECT NOT held AND state='sending' AND attempts=$2 AND due>now()
+ FROM relay_operations WHERE id=$1`, id, attempt).Scan(&allowed)
+		switch {
+		case err != nil:
+			writeErr = err
+		case !allowed:
+			writeErr = ErrBusy
+		default:
+			writeErr = r.TMS.Write(request, token, awb, action, id, payload)
+		}
 	}
 	state := "accepted"
 	delay := 1 << attempt
@@ -119,13 +130,14 @@ func (r Runner) Deliver(ctx context.Context, tenant, id, token string) (string, 
 		state = "review"
 		writeErr = ErrConflict
 	}
-	tag, err := r.DB.Exec(ctx, `UPDATE relay_operations SET state=$4,due=now()+$5*interval '1 second'
- WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending'`, tenant, id, attempt, state, delay)
+	err = r.DB.QueryRow(ctx, `UPDATE relay_operations SET
+ state=CASE WHEN held AND $4::text='uncertain' THEN 'review' ELSE $4 END,due=now()+$5*interval '1 second'
+ WHERE tenant=$1 AND id=$2 AND attempts=$3 AND state='sending' RETURNING state`, tenant, id, attempt, state, delay).Scan(&state)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrBusy
+	}
 	if err != nil {
 		return "", fmt.Errorf("persist result: %w", err)
-	}
-	if tag.RowsAffected() != 1 {
-		return "", ErrBusy
 	}
 	return state, writeErr
 }
