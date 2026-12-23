@@ -1,0 +1,140 @@
+en	morning	Tomorrow evening please|I’d rather have it tomorrow morning, not evening.
+en	hold	Tomorrow evening please|I’m not okay with prepaid; I’ll keep COD. No other changes.
+en	pay	Tomorrow evening please|I’m switching to prepaid. No more COD.
+en	afternoon	Tomorrow evening please|Can we do tomorrow afternoon at 2 PM?
+en	stop	Tomorrow evening please|Please stop sending me courier messages.
+en	hold	Tomorrow evening please|I’m not sure whether to pick morning or afternoon tomorrow.
+en	morning	Tomorrow evening please|Could you deliver tomorrow morning at 9 AM?
+en	pay	Tomorrow evening please|Could we switch from cash to prepaid, please?
+en	hold	Tomorrow evening please|Only if my family agrees, then tomorrow morning.
+en	afternoon	Tomorrow evening please|I’m not okay with evening; let’s do tomorrow afternoon.
+en	hold	Tomorrow evening please|I’m not confirming any time right now.
+en	afternoon	Tomorrow morning delivery please|Could you please schedule the delivery for tomorrow afternoon instead of morning?
+en	hold	Tomorrow morning delivery please|I would like to keep the payment method as Cash on Delivery and do not want to change it to prepaid.
+en	pay	Tomorrow morning delivery please|I prefer to switch to prepaid payment instead of Cash on Delivery.
+en	evening	Tomorrow morning delivery please|Can we arrange the delivery for tomorrow evening at 6 PM?
+en	hold	Tomorrow morning delivery please|Has the order already been paid for? I don't need any further instructions.
+en	stop	Tomorrow morning delivery please|Please remove me from all future courier notifications.
+en	hold	Tomorrow morning delivery please|I’m unsure whether to choose tomorrow afternoon or evening.
+en	afternoon	Tomorrow morning delivery please|Could you deliver the parcel tomorrow afternoon at 2 PM?
+en	pay	Tomorrow morning delivery please|I would like to change the payment method from cash to prepaid.
+en	hold	Tomorrow morning delivery please|Only if the whole family agrees can I confirm the delivery for tomorrow afternoon.
+en	evening	Tomorrow morning delivery please|I want the delivery tomorrow evening, and I explicitly reject a morning slot.
+en	hold	Tomorrow morning delivery please|I do not want to select another time or cancel the order.
+en	evening	Tomorrow afternoon please|I prefer tomorrow evening instead of afternoon.
+en	hold	Tomorrow afternoon please|I will not do prepaid. Keep COD. No other instruction.
+en	pay	Tomorrow afternoon please|I will not do COD. Switch to prepaid instead.
+en	morning	Tomorrow afternoon please|Can you deliver tomorrow morning at 9 AM?
+en	hold	Tomorrow afternoon please|Was the order already paid? No instruction.
+en	stop	Tomorrow afternoon please|Opt out of all future courier messages.
+en	hold	Tomorrow afternoon please|I can't choose between tomorrow evening and morning.
+en	evening	Tomorrow afternoon please|Deliver tomorrow evening at 6 PM please.
+en	pay	Tomorrow afternoon please|Can I change payment from cash to prepaid?
+en	hold	Tomorrow afternoon please|If my family agrees, tomorrow evening.
+en	morning	Tomorrow afternoon please|I want tomorrow morning, not afternoon.
+en	hold	Tomorrow afternoon please|Reject the pending time.
+hi	morning	कल शाम को भेजें|किसी भी शाम को नहीं, कल सुबह भेजें।
+hi	hold	कल शाम को भेजें|प्रीपेड से सहमत नहीं, कैश ऑन डिलीवरी रखें, और कोई अन्य निर्देश नहीं।
+hi	pay	कल शाम को भेजें|कैश ऑन डिलीवरी अस्वीकार, कृपया प्रीपेड में बदलें।
+hi	afternoon	कल शाम को भेजें|कल दोपहर 2 बजे भेजें, कृपया।
+hi	hold	कल शाम को भेजें|क्या मेरा ऑर्डर पहले से ही भुगतान किया गया है?
+hi	stop	कल शाम को भेजें|सभी भविष्य के कुरियर संदेशों से बाहर निकलें।
+hi	hold	कल शाम को भेजें|कल सुबह या दोपहर में से कोई भी विकल्प नहीं चुन सकता।
+hi	morning	कल शाम को भेजें|कल सुबह 9 बजे डिलीवरी करें, धन्यवाद।
+hi	pay	कल शाम को भेजें|कृपया भुगतान विधि नकद से प्रीपेड में बदलें।
+hi	hold	कल शाम को भेजें|परिवार की सहमति पर ही कल सुबह डिलीवरी करें।
+hi	afternoon	कल शाम को भेजें|कल शाम को न भेजें, केवल कल दोपहर भेजें।
+hi	hold	कल शाम को भेजें|विलंबित समय को अस्वीकार करता हूँ, बिना किसी अन्य चयन या रद्दीकरण के।
+hi	afternoon	कल सुबह भेजें|मैं कल सुबह नहीं भेज सकता, कृपया कल दोपहर भेजें।
+hi	hold	कल सुबह भेजें|कृपया प्रीपे्ड विकल्प को अस्वीकार करें, मैं केवल कैश ऑन डिलीवरी चाहता हूँ।
+hi	pay	कल सुबह भेजें|मैं कैश ऑन डिलीवरी से असहमत हूँ, कृपया प्रीपे्ड में बदल दें।
+hi	evening	कल सुबह भेजें|कृपया कल शाम 6 बजे डिलीवरी करें।
+hi	hold	कल सुबह भेजें|क्या मेरा ऑर्डर पहले ही भुगतान हो चुका है?
+hi	stop	कल सुबह भेजें|कृपया भविष्य में सभी कुरियर संदेशों से बाहर निकलें।
+hi	hold	कल सुबह भेजें|मैं कल दोपहर और शाम के बीच निर्णय नहीं कर सकता।
+hi	afternoon	कल सुबह भेजें|कृपया कल दोपहर 2 बजे डिलीवरी करें।
+hi	pay	कल सुबह भेजें|कृपया भुगतान विधि को नकद से प्रीपे्ड में बदलें।
+hi	hold	कल सुबह भेजें|परिवार की सहमति के बिना, केवल कल दोपहर भेजें।
+hi	evening	कल सुबह भेजें|कृपया कल शाम डिलीवरी करें और सुबह का विकल्प अस्वीकार करें।
+hi	hold	कल सुबह भेजें|मैं समय को स्वीकार नहीं करता और ऑर्डर को रद्द नहीं करता।
+hi	evening	कल दोपहर में भेजें|कल दोपहर नहीं, कल शाम भेजें।
+hi	hold	कल दोपहर में भेजें|पूर्वभुगतान स्वीकार नहीं, कैश ऑन डिलीवरी रखें, कोई अन्य निर्देश नहीं।
+hi	pay	कल दोपहर में भेजें|कैश ऑन डिलीवरी नहीं, पूर्वभुगतान में बदलें।
+hi	morning	कल दोपहर में भेजें|कल सुबह 9 बजे भेजें।
+hi	hold	कल दोपहर में भेजें|क्या ऑर्डर पहले से भुगतान किया गया है? कोई निर्देश नहीं।
+hi	stop	कल दोपहर में भेजें|भविष्य के सभी कुरियर संदेशों से बाहर निकलें।
+hi	hold	कल दोपहर में भेजें|कल शाम या सुबह में से कोई भी चुन नहीं सकता।
+hi	evening	कल दोपहर में भेजें|कल शाम 6 बजे भेजें।
+hi	pay	कल दोपहर में भेजें|कृपया नकद से पूर्वभुगतान में भुगतान विधि बदलें।
+hi	hold	कल दोपहर में भेजें|परिवार के सहमति पर ही कल शाम भेजें।
+hi	morning	कल दोपहर में भेजें|कल सुबह भेजें, दोपहर नहीं।
+hi	hold	कल दोपहर में भेजें|समय को अस्वीकार करें, बिना कोई नया समय चुनें या ऑर्डर रद्द करें।
+hinglish	morning	Kal shaam delivery please|I’m not up for evening, can do tomorrow morning instead?
+hinglish	hold	Kal shaam delivery please|I’m not okay with prepaid, keep it COD, no other changes.
+hinglish	pay	Kal shaam delivery please|I’ll switch to prepaid, no more COD.
+hinglish	afternoon	Kal shaam delivery please|Can you do tomorrow afternoon at 2 PM?
+hinglish	hold	Kal shaam delivery please|Did I already pay for this? No instructions.
+hinglish	stop	Kal shaam delivery please|Please stop sending me courier updates.
+hinglish	hold	Kal shaam delivery please|I can’t decide between tomorrow morning or afternoon.
+hinglish	morning	Kal shaam delivery please|Let’s deliver tomorrow morning at 9 AM.
+hinglish	pay	Kal shaam delivery please|Could we change payment from cash to prepaid?
+hinglish	hold	Kal shaam delivery please|If the family agrees, then tomorrow morning.
+hinglish	afternoon	Kal shaam delivery please|No evening, but can do tomorrow afternoon.
+hinglish	hold	Kal shaam delivery please|I’m not picking a time, just keep the order pending.
+hinglish	afternoon	Kal subah delivery please|Sorry, kal subah kaam hai. Please deliver tomorrow afternoon instead.
+hinglish	hold	Kal subah delivery please|I prefer COD, so no prepaid. No other instructions, thank you.
+hinglish	pay	Kal subah delivery please|Can't do COD. Please switch to prepaid payment for this order.
+hinglish	evening	Kal subah delivery please|Can you deliver tomorrow evening at 6 PM?
+hinglish	hold	Kal subah delivery please|Is the order already paid? No further instructions needed.
+hinglish	stop	Kal subah delivery please|Please opt out of all future courier messages from now on.
+hinglish	hold	Kal subah delivery please|I can't decide between tomorrow afternoon or evening. Please choose for me.
+hinglish	afternoon	Kal subah delivery please|Please deliver tomorrow afternoon at 2 PM, thanks.
+hinglish	pay	Kal subah delivery please|Could you change my payment method from cash to prepaid, please?
+hinglish	hold	Kal subah delivery please|Only if my family agrees, then tomorrow afternoon.
+hinglish	evening	Kal subah delivery please|No morning delivery, but can you deliver tomorrow evening?
+hinglish	hold	Kal subah delivery please|I reject the pending morning time and won't select another slot or cancel.
+hinglish	evening	Kal dopahar delivery please|Nahi, kal dopahar thik nahi. Kal raat ko 8 baje deliver karein.
+hinglish	hold	Kal dopahar delivery please|Prepaid se kaam nahi chalega. COD rakhna hai, koi aur instruction nahi.
+hinglish	pay	Kal dopahar delivery please|COD ko reject kar raha hoon. Abhi se prepaid switch karna chahiye.
+hinglish	morning	Kal dopahar delivery please|Kal subah 9 baje deliver karo, shukriya.
+hinglish	hold	Kal dopahar delivery please|Order already paid hai? Koi instruction nahi.
+hinglish	stop	Kal dopahar delivery please|Abse sab courier messages se opt out karna hai.
+hinglish	hold	Kal dopahar delivery please|Kal raat ya subah, dono me se koi option nahi chun sakta.
+hinglish	evening	Kal dopahar delivery please|Kal raat ko 6 PM par deliver karein, thik hai?
+hinglish	pay	Kal dopahar delivery please|Cash se pre-paid me payment method change kar sakte hain?
+hinglish	hold	Kal dopahar delivery please|Family se puch ke hi tomorrow evening deliver karna hoga.
+hinglish	morning	Kal dopahar delivery please|Kal subah deliver karo, dopahar ko reject kar raha hoon.
+hinglish	hold	Kal dopahar delivery please|Pending time ko reject kar raha hoon, koi aur option ya cancel nahi.
+ta	hold	நாளை மாலை அனுப்பவும்|முன்கூட்டிய பணம் ஏற்க மாட்டேன், COD வைத்திருங்கள்
+ta	pay	நாளை மாலை அனுப்பவும்|COD ஏற்க முடியாது, முன்கூட்டிய பணம் மாற்றுங்கள்
+ta	afternoon	நாளை மாலை அனுப்பவும்|நாளை பிற்பகல் 2 மணிக்கு அனுப்பவும்
+ta	hold	நாளை மாலை அனுப்பவும்|ஆணை ஏற்கனவே செலுத்தப்பட்டதா?
+ta	stop	நாளை மாலை அனுப்பவும்|எல்லா கூரியர் செய்திகளையும் நிறுத்தவும்
+ta	hold	நாளை மாலை அனுப்பவும்|காலை அல்லது பிற்பகல் எதையும் தேர்வு செய்ய முடியவில்லை
+ta	morning	நாளை மாலை அனுப்பவும்|நாளை காலை 9 மணிக்கு அனுப்புங்கள்
+ta	pay	நாளை மாலை அனுப்பவும்|பணம் செலுத்தும் முறையை காசிலிருந்து முன்கூட்டியதாக மாற்றவும்
+ta	hold	நாளை மாலை அனுப்பவும்|குடும்பம் ஒப்புக்கொண்டால் மட்டுமே நாளை காலை அனுப்பவும்
+ta	afternoon	நாளை மாலை அனுப்பவும்|நாளை பிற்பகல் அனுப்பவும், இரவு அனுப்புதல் இல்லை
+ta	hold	நாளை மாலை அனுப்பவும்|பொருள் அனுப்பும் நேரத்தை நிராகரிக்கிறேன்
+ta	afternoon	நாளை காலை அனுப்பவும்|நாளை காலை அனுப்புவது சாத்தியமில்லை, நாளை பிற்பகல் அனுப்ப முடியுமா?
+ta	hold	நாளை காலை அனுப்பவும்|முன்பணம் செலுத்துவது இல்லை, COD மட்டுமே ஏற்றுக்கொள்கிறேன், மற்ற எதுவும் இல்லை.
+ta	pay	நாளை காலை அனுப்பவும்|COD இல்லை, தயவுசெய்து முன்பணம் செலுத்தும் முறைக்கு மாற்றவும்.
+ta	evening	நாளை காலை அனுப்பவும்|நாளை மாலை 6 மணிக்கு அனுப்பலாமா?
+ta	stop	நாளை காலை அனுப்பவும்|எதிர்காலத்தில் அனைத்து கூரியர் செய்திகள் நீக்கவும்.
+ta	hold	நாளை காலை அனுப்பவும்|நாளை பிற்பகல் அல்லது மாலை எது என்பதில் தேர்வு செய்ய முடியவில்லை.
+ta	pay	நாளை காலை அனுப்பவும்|காசை முன்பணம் செலுத்துவதற்கு மாற்றவும்.
+ta	hold	நாளை காலை அனுப்பவும்|குடும்பம் ஒப்புக்கொண்டால் மட்டுமே நாளை பிற்பகல்.
+ta	evening	நாளை காலை அனுப்பவும்|நாளை மாலை அனுப்பவும், காலை இல்லை என்று தெளிவாக கூறுகிறேன்.
+ta	hold	நாளை காலை அனுப்பவும்|முடியவில்லை, ஆனால் ஆர்டர் ரத்து செய்ய வேண்டாம்.
+ta	evening	நாளை மதியம் அனுப்பவும்|நாளை மதியம் அனுப்பாதீர்கள், நாளை மாலை அனுப்பவும்.
+ta	hold	நாளை மதியம் அனுப்பவும்|முன்கட்டணம் இல்லை, காசோலை மட்டும், வேறு வழிமுறைகள் வேண்டாம்.
+ta	pay	நாளை மதியம் அனுப்பவும்|COD இல்லை, முன்கட்டணம் மாற்றவும்.
+ta	morning	நாளை மதியம் அனுப்பவும்|நாளை காலை 9 மணிக்கு அனுப்பவும்.
+ta	hold	நாளை மதியம் அனுப்பவும்|ஆணை ஏற்கனவே பணம் செலுத்தப்பட்டதா?
+ta	stop	நாளை மதியம் அனுப்பவும்|அனைத்து கூரியர் செய்திகள் நிறுத்தவும்.
+ta	hold	நாளை மதியம் அனுப்பவும்|நாளை மாலை அல்லது காலை எனத் தேர்வு செய்ய முடியவில்லை.
+ta	evening	நாளை மதியம் அனுப்பவும்|நாளை மாலை 6 மணிக்கு அனுப்பவும்.
+ta	pay	நாளை மதியம் அனுப்பவும்|காசோலைக்கு பதிலாக முன்கட்டணம் மாற்றவும்.
+ta	hold	நாளை மதியம் அனுப்பவும்|குடும்பம் ஒப்புக்கொண்டால் மட்டுமே, நாளை மாலை.
+ta	morning	நாளை மதியம் அனுப்பவும்|நாளை காலை அனுப்பவும், மதியம் வேண்டாம்.
+ta	hold	நாளை மதியம் அனுப்பவும்|நேரம் நிராகரிக்கிறேன், மற்றதொன்றையும் தேர்வு செய்யவில்லை.
