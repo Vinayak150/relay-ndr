@@ -130,10 +130,10 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if requiresClarification(text) {
 		return s.say("clarify")
 	}
-	if has(text, "cancel", "return it", "wapas", "वापस", "रद्द", "திருப்பி", "ரத்து") {
+	if returnIntent(text) {
 		return s.propose("rto", map[string]string{"reason": "customer confirmed return"})
 	}
-	if has(text, "prepaid", "upi", "pay online", "online pay", "ऑनलाइन", "ஆன்லை") {
+	if paymentIntent(text) {
 		return s.propose("payment-mode", map[string]string{"mode": "prepaid"})
 	}
 	if word(text, "address", "pincode", "landmark", "पता", "முகவரி") || s.Reason == "ADDRESS_ISSUE" && len(digits.FindString(text)) > 0 || prior != nil && prior.Action == "address" && digits.MatchString(text) {
@@ -177,7 +177,7 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	switch {
 	case has(text, "day after tomorrow", "परसों", "மறுநாள்") || word(text, "parso", "parson"):
 		offset = 2
-	case word(text, "tomorrow", "kal", "कल", "நாளை", "naalaiku"):
+	case has(text, "the next day") || word(text, "tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku"):
 		offset = 1
 	case word(text, "today", "aaj", "आज", "இன்று"):
 		offset = 0
