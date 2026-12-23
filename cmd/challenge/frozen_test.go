@@ -15,13 +15,20 @@ func TestUnchangedMultilingualBatches(t *testing.T) {
 		name, hash string
 		floor      int
 	}{
+		{"m15-regression", "778df778ac68731ea20472ae285597748772d65cae816acdbb6c974d57801e4f", 16},
+		{"m15-transfer", "26c6c95afa06b979fa13f3e879d03e94e3269852959417f4046b27f328c14c5a", 21},
+		{"m15-blind", "2133796087ebc7f4ea0f069cd1d31d937c587f1719ac999b7b321ce40aea7a9d", 27},
 		{"11", "e9f780047df4c47d453f3710d42170cf236235ddea0846d9d12e884c1d58119c", 29},
 		{"12", "a4fb31119748927ad9def0dc607506126e5c882cb9ad863434d9bc498af032c6", 32},
 		{"13", "1bb975c74700b75cb16966d92237b6081aa2d563a9a4fade9f973ef31650240b", 32},
 		{"14", "25c065c7fc36930f6bcabd79b6f430768c5a2b29ccfb41932485eb323418d080", 32},
 		{"15", "7cb4f1796097125bfd7a661b4c142a1a63b1a3f955696b9ddb9c8b1a1b5a47b4", 29},
 	} {
-		data, e := os.ReadFile("../../evaluation/frozen-" + batch.name + ".tsv")
+		file := "frozen-" + batch.name
+		if strings.HasPrefix(batch.name, "m15-") {
+			file = batch.name
+		}
+		data, e := os.ReadFile("../../evaluation/" + file + ".tsv")
 		if e != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != batch.hash {
 			t.Fatal("frozen set changed", batch.name)
 		}
@@ -41,6 +48,6 @@ func TestUnchangedMultilingualBatches(t *testing.T) {
 		if hits < batch.floor {
 			t.Error(batch.name, hits)
 		}
-		t.Logf("batch %s %d/32", batch.name, hits)
+		t.Logf("batch %s %d/%d", batch.name, hits, strings.Count(strings.TrimSpace(string(data)), "\n")+1)
 	}
 }

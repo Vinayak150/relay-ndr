@@ -119,3 +119,13 @@ Sets 13 and 14 were frozen in the repository before the first planner commit. Se
 The first passes total 77/96 on successive builds. After inspection, the 93/96 is regression evidence. Three payment requests in set 15 still lead to clarification. Set 11 rows 25–27 explicitly say today in Tamil. Their targets require tomorrow. The 9 AM request was past at the fixed 10 AM clock, while the afternoon and evening requests retained today. Changing the date to pass would violate the request.
 
 Run `go test -v ./cmd/challenge -run TestUnchangedMultilingualBatches` for all five SHA-256 checks, floors and every remaining mismatch. For the optional offline diagnostic, run `python3 evaluation/semantic_parse.py` with local Ollama and gpt-oss:20b. It emits English meaning, goals and constraints on 16 hash-pinned synthetic examples. It cannot select a carrier operation. The parser sometimes inferred AM without explicit evidence. It is not a scoring oracle or a live dependency.
+
+## M15 · Directional corrections
+
+The original 16-case audit moved from 11 to 16 matches. A frozen candidate scored 17/32 on the first generated transfer batch, identical to the baseline. It missed a Tamil opt-out and treated a guard-dependent slot as actionable after yes. Both are now blocked from scheduling. Final replay is 21/32. Several generated prompts ask for multiple slots even though the target names one. Keep all labels and clarify conflicting instructions.
+
+The next candidate was built before generating m15-blind.tsv. It scored 27/32 on first exposure, versus 23/32 for the original baseline. Five follow-ups elicited no action after yes. A subsequent regression repair narrowed the English time operand to preserve existing pronoun handling. The final replay is now regression evidence.
+
+Local Ollama GPT-OSS 20B at low reasoning generated the two sets from ordered scenarios without application code or target columns, reporting 1,462 and 1,259 tokens including input. The generator checked normalized full-dialogue overlap against pilot and prior suites. These correlated synthetic scenarios use prescribed labels without independent annotation. Scores cannot predict hidden performance. No external model is called in the new decision path. The Go parser uses constrained language patterns, prior slot and date equality, safety checks and renewed consent.
+
+Run `go test -count=1 -v ./cmd/challenge -run TestUnchangedMultilingualBatches` to reproduce the hash checks and view mismatches.

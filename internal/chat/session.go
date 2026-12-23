@@ -156,6 +156,13 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if len([]rune(text)) > 600 {
 		return s.Question(TopicScope)
 	}
+	if match := keepAndPay.FindStringSubmatch(text); match != nil && (prior == nil || prior.Action != "address") {
+		text = match[1]
+	}
+	text = scopedReplacement(text, prior, now)
+	if text == "" {
+		return s.Question(TopicScope)
+	}
 	text = bindCorrection(replacementClause(localClock(text), prior, now), prior, now)
 	if prior != nil && prior.Action == "payment-mode" {
 		text = scopedTemporalText(text)

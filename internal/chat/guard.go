@@ -9,6 +9,8 @@ import (
 // the parcel followed by "text me first" is not an opt-out.
 var stopChannel = regexp.MustCompile(`\b(?:(?:don't|do not|stop|quit) send(?:ing)?(?: me)?(?: any)?(?: more)?|no (?:more|further))(?: these| the| all)?(?: whatsapp| delivery| shipment)? (?:updates?|texts?|msgs?|messages?|notifications?|sms|emails?)\b`)
 
+var tamilUnsubscribe = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:(?:எல்லா|அனைத்து) )?(?:செய்தி|அறிவிப்பு)(?:களிலிருந்து|களிலிருந்தும்|களில் இருந்து) (?:விலகவும்|விலக வேண்டும்|விலக விரும்புகிறேன்)$`)
+
 // An instruction about the parcel is distinct from withdrawing contact.
 // Evaluate before takeover/closure, since contact preferences remain actionable.
 func withdrawsContact(t string) bool {
@@ -30,6 +32,9 @@ func withdrawsContact(t string) bool {
 	}
 	if has(t, "what does", "what is", "meaning of", "how to", "how do i", "मतलब", "என்றால் என்ன") {
 		return false
+	}
+	if tamilUnsubscribe.MatchString(t) {
+		return true
 	}
 	if !has(t, "don't end", "do not end", "not end", "समाप्त न", "समाप्त मत", "முடிக்க வேண்டா", "முடிக்காத") &&
 		(has(t, "end all contact", "end all communication", "cease all contact", "cease contact", "end further contact", "संपर्क समाप्त", "संपर्क खत्म", "संपर्क बंद") ||
@@ -74,6 +79,9 @@ func paymentIntent(t string) bool {
 }
 
 func requiresClarification(t string) bool {
+	if has(t, "ஒப்புக்கொண்டால்", "சம்மதித்தால்", "அனுமதித்தால்", "முடிந்தால் மட்டுமே", "இருந்தால் மட்டுமே", "செய்தால் மட்டுமே", "ந்தால் மட்டுமே", "ட்டால் மட்டுமே", "னால் மட்டுமே") {
+		return true
+	}
 	// Do not treat a courier report, quotation or security question as consent.
 	if word(t, "suggested", "suggests", "advice", "advised", "recommended", "recommends", "सलाह", "राय", "salah", "sujhav", "ஆலோசனை") || has(t, "सुझाव", "பரிந்துரை", "கருத்து", "சொல்கிற", "कह रहे", "suggest kiya") {
 		return true
