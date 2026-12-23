@@ -21,30 +21,33 @@ class LocalOnly(urllib.request.HTTPRedirectHandler):
         raise ValueError("redirect refused")
 
 def main():
+    prior = sys.argv[1:] == ["--prior154"]
     confirm = sys.argv[1:] == ["--confirm"]
-    selective = confirm or sys.argv[1:] == ["--select"]
+    selective = prior or confirm or sys.argv[1:] == ["--select"]
     check = sys.argv[1:] == ["--check"]
     if sys.argv[1:] and not (check or selective):
-        raise SystemExit("usage: frames152.py [--check | --select | --confirm]")
-    raw=Path(__file__).with_name("confirm153.tsv" if confirm else "select153.tsv" if selective else "check152.tsv" if check else "semantic152.tsv").read_bytes()
+        raise SystemExit("usage: frames152.py [--check | --select | --confirm | --prior154]")
+    raw=Path(__file__).with_name("embed154.tsv" if prior else "confirm153.tsv" if confirm else "select153.tsv" if selective else "check152.tsv" if check else "semantic152.tsv").read_bytes()
     expected="5ec92825585508e29ebea17c380d333bf6de0d3eacae1fcdbe9ce1d8494d9d07" if check else DIGEST
     if selective:
         expected="f933d6f16e777ab07889e79844ed10aa486d1573850db910bf014e869d4c57bf"
     if confirm:
         expected="4c7dd365e882a2b3d2811420d0cacc14a684d5a5a44fa819c1a10db1a86f4332"
+    if prior:
+        expected="c749785c4552437d33b878d961daad74a11f639440bb4ec02a1ebe9236ad007a"
     if hashlib.sha256(raw).hexdigest()!=expected:
         raise ValueError("unapproved input")
     rows=[s.split("\t")[2] for s in raw.decode().splitlines()]
     order=list(range(len(rows)))
     if selective:
         import subprocess
-        result=subprocess.run(["go","test","-count=1","-v","./cmd/challenge","-run","^TestConfirmSelective$" if confirm else "^TestSelective$"],env=dict(os.environ,RELAY_PLAN153="1"),capture_output=True,text=True,check=True)
+        result=subprocess.run(["go","test","-count=1","-v","./cmd/challenge","-run","^TestPrior154$" if prior else "^TestConfirmSelective$" if confirm else "^TestSelective$"],env=dict(os.environ,RELAY_PLAN153="1"),capture_output=True,text=True,check=True)
         order=[int(line.split()[1])-1 for line in result.stdout.splitlines() if line.startswith("INFER ")]
         if not order or len(set(order))!=len(order) or not all(0<=n<len(rows) for n in order):
             raise ValueError("invalid inference plan")
     random.Random(152).shuffle(order)
     client=urllib.request.build_opener(urllib.request.ProxyHandler({}),LocalOnly())
-    path=Path(".local/m153-confirm.jsonl" if confirm else ".local/m153-select.jsonl" if selective else ".local/m152-check.jsonl" if check else ".local/m152-frames.jsonl")
+    path=Path(".local/prior154.jsonl" if prior else ".local/m153-confirm.jsonl" if confirm else ".local/m153-select.jsonl" if selective else ".local/m152-check.jsonl" if check else ".local/m152-frames.jsonl")
     with path.open("x") as out:
         for i,n in enumerate(order):
             body=dict(model=MODEL,think=False,format=SCHEMA,stream=False,keep_alive="3m",

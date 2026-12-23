@@ -17,6 +17,9 @@ func replay(lang, turns string, frame *chat.Frame) string {
 	return simulate(lang, turns, frame, nil, nil)
 }
 func simulate(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer func() (chat.Frame, bool)) string {
+	return simulateAssessment(lang, turns, frame, v, infer, nil)
+}
+func simulateAssessment(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer func() (chat.Frame, bool), a *chat.Assessment) string {
 	now := time.Date(2026, 12, 23, 10, 0, 0, 0, time.FixedZone("IST", 19800))
 	s := chat.Session{Language: lang}
 	var last chat.Reply
@@ -32,7 +35,9 @@ func simulate(lang, turns string, frame *chat.Frame, v *chat.Verifier, infer fun
 			}
 			continue
 		}
-		if v != nil && i == len(parts)-1 {
+		if a != nil && i == len(parts)-1 {
+			last = s.EmbeddedTurn(t, now, *a)
+		} else if v != nil && i == len(parts)-1 {
 			previous := ""
 			if i > 0 {
 				previous = parts[i-1]

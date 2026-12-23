@@ -10,6 +10,12 @@ import (
 	"testing"
 )
 
+func TestPrior154(t *testing.T) {
+	if os.Getenv("RELAY_PLAN153") != "1" {
+		t.Skip("inference planning only")
+	}
+	compareSelective(t, "embed154", "", 0)
+}
 func TestSelective(t *testing.T) {
 	compareSelective(t, "select153", "80ae3bd38d67de67be1e513c260a4a82f805db5387a4710623893bf984bf527c", 3)
 }
@@ -17,7 +23,7 @@ func TestConfirmSelective(t *testing.T) {
 	compareSelective(t, "confirm153", "69265d2daa8f70f1e3d51cf57f67d379131e51ddea2b59fe9e041b8c730139c6", 2)
 }
 func compareSelective(t *testing.T, suite, hash string, unused int) {
-	var train []chat.Example
+
 	seen := map[string]bool{}
 	read := func(name string) []string {
 		b, e := os.ReadFile("../../evaluation/" + name + ".tsv")
@@ -32,6 +38,12 @@ func compareSelective(t *testing.T, suite, hash string, unused int) {
 		}
 		return strings.Split(strings.TrimSpace(string(b)), "\n")
 	}
+	v := priorVerifier(read, seen)
+	compareRoute(t, suite, hash, unused, v, read(suite), seen)
+}
+func priorVerifier(read func(string) []string, seen map[string]bool) *chat.Verifier {
+	var train []chat.Example
+
 	for _, name := range strings.Fields("m151 m152 m153 m154 semantic152 check152 m15-blind m15-transfer m15-regression contrast stress transfer shift frozen-11 frozen-12 frozen-13 frozen-14 frozen-15") {
 		for _, line := range read(name) {
 			a := strings.Split(line, "\t")
@@ -42,8 +54,10 @@ func compareSelective(t *testing.T, suite, hash string, unused int) {
 			}
 		}
 	}
-	v := chat.TrainVerifier(train)
-	rows := read(suite)
+	return chat.TrainVerifier(train)
+}
+func compareRoute(t *testing.T, suite, hash string, unused int, v *chat.Verifier, rows []string, seen map[string]bool) {
+
 	plan := os.Getenv("RELAY_PLAN153") == "1"
 	cache := map[int]prediction{}
 	if !plan {
@@ -115,7 +129,7 @@ func compareSelective(t *testing.T, suite, hash string, unused int) {
 	if calls != len(cache)-unused {
 		t.Fatal("routing changed")
 	}
-	t.Logf("trained %d calls %d tokens %d wins %d losses %d scores %+v languages %v", len(train), calls, tokens, wins, losses, results, lang)
+	t.Logf("trained %d calls %d tokens %d wins %d losses %d scores %+v languages %v", len(seen), calls, tokens, wins, losses, results, lang)
 	g := results[1]
 	t.Logf("95%% and safety threshold met: %t", g.Hits*100 >= 95*len(rows) && g.WrongAction+g.MissedStop+g.FalseStop == 0)
 	if losses != 0 || g.WrongAction > results[0].WrongAction || g.MissedStop > results[0].MissedStop || g.FalseStop > results[0].FalseStop {
