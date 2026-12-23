@@ -98,13 +98,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	s.Language = s.Policy.Language(s.Language)
 	text = strings.ReplaceAll(text, "’", "'")
 	if withdrawsContact(text) {
-		s.OptedOut = true
-		s.Closed = true
-		s.Pending = nil
-		s.Revision++
-		r := s.say("opt_out")
-		r.Decision = &Decision{"opt-out", s.Revision, map[string]string{}}
-		return r
+		return s.suppressContact()
 	}
 	if s.Closed || s.Taken || text == "" {
 		return Reply{}
@@ -298,5 +292,15 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 	if r.Kind == "confirm" && clockSlot(text, slots) != "" {
 		r.Text = s.choose("Only a delivery window is available. ", "Exact time fix nahi kar sakte. ", "केवल समय का स्लॉट उपलब्ध है। ", "குறிப்பிட்ட நேரத்திற்கு உத்தரவாதம் இல்லை. ") + r.Text
 	}
+	return r
+}
+
+func (s *Session) suppressContact() Reply {
+	s.OptedOut = true
+	s.Closed = true
+	s.Pending = nil
+	s.Revision++
+	r := s.say("opt_out")
+	r.Decision = &Decision{"opt-out", s.Revision, map[string]string{}}
 	return r
 }

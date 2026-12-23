@@ -53,3 +53,35 @@ func TestShadowGuards(t *testing.T) {
 		t.Fatal("confirmation must be single use")
 	}
 }
+
+func TestSemanticExclusion(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, tc := range []struct {
+		x  string
+		ok bool
+	}{
+		{"tomorrow morning and not in the evening", true},
+		{"tomorrow morning if my manager agrees and not in the evening", false},
+		{"tomorrow morning or afternoon and not in the evening", false},
+		{"tomorrow morning and not in the evening unless I call", false},
+		{"driver suggested tomorrow morning and not in the evening", false},
+	} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow evening", now, nil)
+		r := s.ShadowTurn(tc.x, now, Frame{"delivery", "request", "tomorrow", "morning", "evening"})
+		d := s.Turn("yes", now, nil).Decision
+		if r.Decision != nil || (d != nil) != tc.ok || d != nil && d.Fields["slot"] != "morning" {
+			t.Errorf("unexpected result %s", tc.x)
+		}
+	}
+}
+func TestSemanticContact(t *testing.T) {
+	now := time.Date(2026, 12, 23, 10, 0, 0, 0, ist)
+	for _, x := range []string{"संदेश मत भेजो", "இனி செய்தி அனுப்பாதீர்கள்", "पार्सल मत भेजो", "மாலை அனுப்ப வேண்டாம்"} {
+		s := Session{}
+		s.ShadowTurn(x, now, Frame{"unsubscribe", "request", "inherit", "none", "none"})
+		if s.OptedOut != has(x, "संदेश", "செய்தி") {
+			t.Errorf("scope %s", x)
+		}
+	}
+}

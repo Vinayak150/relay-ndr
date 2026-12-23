@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"regexp"
 	"relay/internal/tms"
 	"strings"
 	"time"
@@ -12,12 +13,19 @@ type Frame struct{ Intent, Stance, Day, Want, Avoid string }
 
 func window(v string) bool { return v == "morning" || v == "evening" || v == "afternoon" }
 
+// Match a direct contact object and prohibition independently of the model.
+var contactClause = regexp.MustCompile(`^(?:(?:कृपया )?(?:मुझे )?(?:अब )?(?:और )?(?:संदेश|मैसेज|सूचनाएँ) (?:नहीं |मत |न )भेज(?:ें|ो|ना)|(?:தயவுசெய்து )?(?:மேலும் |இனி )?(?:உரை|செய்தி|குறுஞ்செய்தி) அனுப்பாதீர்கள்|(?:அனைத்து |எல்லா )?(?:அறிவிப்பு|செய்தி)களிலிருந்தும் என்னை நீக்குங்கள்)$`)
+
 // ShadowTurn is for offline differential evaluation only. The deterministic
 // session always processes the original text first, including STOP, policy,
 // existing confirmations and takeover. No model response executes an action.
 func (s *Session) ShadowTurn(raw string, now time.Time, f Frame) Reply {
+	before := *s
 	prior := s.Pending
 	reply := s.Turn(raw, now, nil)
+	if !s.OptedOut && reply.Decision == nil && f.Intent == "unsubscribe" && f.Stance == "request" && contactClause.MatchString(strings.Trim(strings.Join(strings.Fields(raw), " "), " .!।")) {
+		return s.suppressContact()
+	}
 	if reply.Decision != nil || s.OptedOut || s.Taken || s.Closed || prior == nil || prior.Action != "reattempt" || prior.Revision == 0 {
 		return reply
 	}
@@ -39,7 +47,7 @@ func (s *Session) ShadowTurn(raw string, now time.Time, f Frame) Reply {
 	if s.Pending != nil && s.Pending.Revision > 0 {
 		switch s.Pending.Action {
 		case "payment-mode":
-			if f.Intent == "prepaid" && f.Want == "none" && f.Avoid == "none" {
+			if f.Intent == "prepaid" && (f.Want == "none" || f.Want == prior.Fields["slot"]) && f.Avoid == "none" {
 				return reply
 			}
 			return ask(TopicPayment)
@@ -75,6 +83,19 @@ func (s *Session) ShadowTurn(raw string, now time.Time, f Frame) Reply {
 	// Additional proposals are limited to a grounded, same-day two-window
 	// contrast. A condition, a reported suggestion or a payment always vetoes.
 	text := strings.ToLower(strings.Join(strings.Fields(raw), " "))
+	if len([]rune(text)) <= 600 && f.Day == "tomorrow" && prior.Fields["date"] == now.In(ist).AddDate(0, 0, 1).Format(time.DateOnly) {
+		if m := excludeTail.FindStringSubmatch(strings.TrimRight(text, " .!")); m != nil {
+			_, excluded := scheduleParts(m[2], now)
+			if len(excluded) == 1 && excluded[0] == f.Avoid {
+				candidate := before.Turn(m[1], now, nil)
+				next := before.Pending
+				if candidate.Kind == "confirm" && candidate.Decision == nil && next != nil && next.Revision > prior.Revision && next.Action == "reattempt" && next.Fields["slot"] == f.Want && next.Fields["date"] == prior.Fields["date"] {
+					*s = before
+					return candidate
+				}
+			}
+		}
+	}
 	if len([]rune(text)) > 600 || requiresClarification(text) || uncertain(text) || dependency.MatchString(text) || prerequisite.MatchString(text) || paymentIntent(text) || returnIntent(text) || has(text, "address", "landmark", "pincode", "முகவரி", "पता") {
 		return ask(TopicScope)
 	}
@@ -91,3 +112,7 @@ func (s *Session) ShadowTurn(raw string, now time.Time, f Frame) Reply {
 	}
 	return s.offerWindow(text, date, f.Want, now)
 }
+
+// Only an entire trailing exclusion may be discharged. Any qualifier left
+// in the positive clause must still pass the original policy unchanged.
+var excludeTail = regexp.MustCompile(`^(.+?)(?:[,;] +| and )((?:i (?:won't|will not) be available in the |not in the )(?:morning|afternoon|evening)|(?:सुबह|शाम|दोपहर) नहीं|(?:subah|shaam|dopahar) nahi|(?:காலை|மாலை|மதியம்) அனுப்ப வேண்டாம்)$`)
