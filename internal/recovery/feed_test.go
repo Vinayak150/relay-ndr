@@ -32,3 +32,13 @@ func TestReconcileFeed(t *testing.T) {
 		t.Fatal(e, s.Language, s.Reason)
 	}
 }
+
+func TestScanRejectsChangedBinding(t *testing.T) {
+	r, c, key := setupCase(t)
+	_, e := r.PollOpen(t.Context(), key, pagesFunc(func(visit func(json.RawMessage) error) error {
+		return visit(json.RawMessage(fmt.Sprintf(`{"data":[{"ndr_id":%q,"awb":"mismatch"}]}`, c.NDR)))
+	}))
+	if e != ErrConflict {
+		t.Fatal(e)
+	}
+}

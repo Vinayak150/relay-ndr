@@ -3,6 +3,9 @@ package recovery
 import "context"
 
 type Metrics struct {
+	OnTime                  int64    `json:"on_time"`
+	Late                    int64    `json:"late"`
+	UnknownTime             int64    `json:"unknown_time"`
 	Opened                  int64    `json:"opened"`
 	Responded               int64    `json:"responded"`
 	VerifiedRecovery        int64    `json:"verified_recovery"`
@@ -23,13 +26,16 @@ func (r Runner) Metrics(ctx context.Context, tenant string) (Metrics, error) {
  AND c.outcome='applied' AND o.state='accepted' AND NOT EXISTS(SELECT 1 FROM relay_checks bad WHERE bad.operation=o.id AND bad.outcome='conflict')) verified
  FROM relay_sessions s LEFT JOIN relay_economics eco USING(tenant,ndr) WHERE s.tenant=$1
  )
- SELECT count(*),count(*) FILTER(WHERE responded),count(*) FILTER(WHERE verified IS NOT NULL),
+ SELECT count(*) FILTER(WHERE opened_at BETWEEN attempted_at AND attempted_at+interval '30 minutes'),
+ count(*) FILTER(WHERE opened_at>attempted_at+interval '30 minutes'),
+ count(*) FILTER(WHERE attempted_at IS NULL OR attempted_at>opened_at),
+ count(*),count(*) FILTER(WHERE responded),count(*) FILTER(WHERE verified IS NOT NULL),
  count(*) FILTER(WHERE verified IS NULL AND NOT (snapshot->>'Closed')::boolean),
  percentile_cont(0.5) WITHIN GROUP(ORDER BY extract(epoch FROM verified-coalesce(attempted_at,opened_at))) FILTER(WHERE verified IS NOT NULL AND verified>=coalesce(attempted_at,opened_at))
  ,
  CASE WHEN count(*)>0 AND count(cost_paise)=count(*) THEN count(*) FILTER (WHERE delivered AND verified IS NOT NULL) END,
  CASE WHEN count(cost_paise)=count(*) THEN sum(cost_paise)::float8/100/nullif(count(*) FILTER(WHERE delivered AND verified IS NOT NULL),0) END
- FROM cases`, tenant).Scan(&m.Opened, &m.Responded, &m.VerifiedRecovery, &m.Unresolved, &m.MedianResolutionSeconds, &m.Delivered, &m.CostPerRescue)
+ FROM cases`, tenant).Scan(&m.OnTime, &m.Late, &m.UnknownTime, &m.Opened, &m.Responded, &m.VerifiedRecovery, &m.Unresolved, &m.MedianResolutionSeconds, &m.Delivered, &m.CostPerRescue)
 	if e == nil && m.Opened > 0 {
 		v := float64(m.VerifiedRecovery) / float64(m.Opened)
 		m.RecoveryProxy = &v

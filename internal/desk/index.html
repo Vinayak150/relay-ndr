@@ -25,7 +25,7 @@
 <h2 id="queueTitle">Case queue</h2>
 <div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
 <p id="count" class="status"></p>
-<div id="queue" class="queue"></div>
+<div id="pages" class="bar" hidden></div><div id="queue" class="queue"></div>
 </section>
 <section class="card" aria-labelledby="caseTitle">
 <div class="eyebrow">Case workspace</div>
@@ -64,6 +64,8 @@ function button(label, click) {
   return node;
 }
 const matches = (row, mode) => mode === 'all' || (mode === 'mine' ? row.mine : row.mode === mode);
+let pageIndex=0;
+const pageSize=60;
 function renderQueue() {
   const mode = filter.value || 'all';
   filter.replaceChildren(...Object.entries(modes).map(([key, label]) =>
@@ -80,7 +82,18 @@ function renderQueue() {
     [row.id,row.owner,row.mode,row.language,row.action,row.state,row.receipt,row.advice]
       .some(value => String(value ?? '').toLowerCase().includes(query)));
   byId('count').textContent = queueReady ? visible.length + ' of ' + rows.length + ' cases' : '';
-  queue.replaceChildren(...visible.map(row => {
+  pageIndex=Math.min(pageIndex,Math.max(0,Math.ceil(visible.length/pageSize)-1));
+  const pages=byId('pages');
+  pages.hidden=visible.length<=pageSize;
+  pages.replaceChildren();
+  if(!pages.hidden){
+    const prev=button('Previous',()=>{pageIndex--;renderQueue();queue.scrollTop=0});
+    const next=button('Next',()=>{pageIndex++;renderQueue();queue.scrollTop=0});
+    prev.disabled=pageIndex===0;
+    next.disabled=(pageIndex+1)*pageSize>=visible.length;
+    pages.append(prev,'Page '+(pageIndex+1)+' of '+Math.ceil(visible.length/pageSize),next);
+  }
+  queue.replaceChildren(...visible.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).map(row => {
     const node = button("Case " + row.id.slice(0,8).toUpperCase(), () => {
       if (selected === row.id || writing) return;
       request++;
@@ -140,7 +153,7 @@ async function poll() {
         const m=await res.json();
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
         const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
-        if(current===session) byId('outcomes').textContent=m.opened+' chats opened · '+m.responded+' responded · '+ratio+' verified recovery actions · median '+med+' · delivered after recovery '+(m.delivered??'—')+' · cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2));
+        if(current===session) byId('outcomes').textContent=m.opened+' simulated chats · '+m.on_time+' opened within 30 min · '+m.late+' late · '+m.unknown_time+' timing unknown · '+m.unresolved+' unresolved · '+m.responded+' responded · '+ratio+' verified recovery actions · median '+med+' · delivered after recovery '+(m.delivered??'—')+' · cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2));
       }
     } catch { if(current===session) byId('outcomes').textContent='Recovery metrics unavailable.'; }
 
@@ -239,7 +252,7 @@ byId('auth').onsubmit = event => {
 };
 byId('logout').onclick = () => location.reload();
 byId('refresh').onclick = async () => {await poll(); await loadCase()};
-search.oninput = filter.onchange = renderQueue;
+search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue();queue.scrollTop=0};
 renderQueue();
 setInterval(poll,4000);
 </script>

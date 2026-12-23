@@ -47,3 +47,17 @@ func TestCompleteCostCohort(t *testing.T) {
 		t.Fatal("partial cohort", e)
 	}
 }
+
+func TestOpeningWindow(t *testing.T) {
+	r, c, _ := setupCase(t)
+	ctx := t.Context()
+	for _, x := range []struct{ seconds, onTime, late, unknown int64 }{{1800, 1, 0, 0}, {1801, 0, 1, 0}, {-1, 0, 0, 1}} {
+		if _, e := r.DB.Exec(ctx, "UPDATE relay_sessions SET attempted_at=opened_at-make_interval(secs=>$2) WHERE tenant=$1", c.Tenant, float64(x.seconds)); e != nil {
+			t.Fatal(e)
+		}
+		m, e := r.Metrics(ctx, c.Tenant)
+		if e != nil || m.OnTime != x.onTime || m.Late != x.late || m.UnknownTime != x.unknown {
+			t.Fatal(m, e)
+		}
+	}
+}

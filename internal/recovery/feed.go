@@ -82,8 +82,35 @@ func (r Runner) PollOpen(ctx context.Context, token string, reader FeedReader) (
 		if e != nil {
 			return e
 		}
+		// A full scan is mostly repeats. Read existing bindings once per page.
+		ids := make([]string, 0, len(items))
+		for _, x := range items {
+			ids = append(ids, x.ID)
+		}
+		rows, err := r.DB.Query(ctx, `SELECT ndr,awb FROM relay_sessions WHERE tenant=$1 AND ndr=ANY($2::text[])`, tenant, ids)
+		if err != nil {
+			return err
+		}
+		seen := make(map[string]string, len(ids))
+		for rows.Next() {
+			var id, awb string
+			if err = rows.Scan(&id, &awb); err != nil {
+				rows.Close()
+				return err
+			}
+			seen[id] = awb
+		}
+		if err = rows.Err(); err != nil {
+			return err
+		}
 		for _, item := range items {
 			if item.Status != "" && !strings.EqualFold(item.Status, "open") {
+				continue
+			}
+			if awb, ok := seen[item.ID]; ok {
+				if awb != item.AWB {
+					return ErrConflict
+				}
 				continue
 			}
 			c := Case{Tenant: tenant, NDR: item.ID, AWB: item.AWB}

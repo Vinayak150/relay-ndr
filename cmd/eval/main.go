@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bufio"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"relay/internal/chat"
@@ -65,6 +66,9 @@ func score(x sample) (bool, string) {
 	return false, "unexpected-write"
 }
 func main() {
+	cost := flag.Int64("cohort-paise", -1, "total intervention costs in paise for the entire pilot cohort")
+	delivered := flag.Int("delivered", -1, "independently verified deliveries among eligible recovered shipments")
+	flag.Parse()
 	z, e := zip.OpenReader(".local/pilot.zip")
 	if e != nil {
 		panic(e)
@@ -79,7 +83,7 @@ func main() {
 	seen := map[string]bool{}
 	bad := map[string]int{}
 	counts := map[string]int{}
-	passed := 0
+	passed, eligible := 0, 0
 	for scan.Scan() {
 		var x sample
 		if json.Unmarshal(scan.Bytes(), &x) != nil || x.ID == "" || seen[x.ID] {
@@ -89,6 +93,10 @@ func main() {
 		counts[x.Language]++
 		if ok, cause := score(x); ok {
 			passed++
+			switch x.Gold.Action {
+			case "address_update", "reattempt", "prepaid":
+				eligible++
+			}
 		} else {
 			bad[x.Language+"/"+x.Gold.Action+"/"+cause]++
 			if len(seen)-passed <= 10 {
@@ -100,6 +108,18 @@ func main() {
 		panic("incomplete pilot")
 	}
 	fmt.Printf("Offline fixed-clock, simulated PIN service: %d/%d, totals %v, failures %v\n", passed, len(seen), counts, bad)
+	fmt.Printf("Eligible offline recovery decisions %d. Delivery is unobserved in the pilot.\n", eligible)
+	if *cost != -1 || *delivered != -1 {
+		if *cost < 0 || *delivered < 0 || *delivered > eligible || passed != len(seen) {
+			fmt.Fprintln(os.Stderr, "need complete passing replay, nonnegative cost and valid delivery count")
+			os.Exit(2)
+		}
+		if *delivered > 0 {
+			fmt.Printf("Input scenario, cost per delivered rescue ₹%.2f\n", float64(*cost)/100/float64(*delivered))
+		} else {
+			fmt.Println("No delivered rescues, cost per rescue undefined")
+		}
+	}
 	if passed < len(seen) {
 		os.Exit(1)
 	}
