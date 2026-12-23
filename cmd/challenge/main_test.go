@@ -13,7 +13,7 @@ func TestFrozenCases(t *testing.T) {
 	for _, set := range []struct {
 		name  string
 		count int
-	}{{"contrast", 64}, {"followup", 32}, {"portal", 24}, {"stress", 64}, {"transfer", 32}} {
+	}{{"contrast", 64}, {"followup", 32}, {"portal", 24}, {"stress", 64}, {"transfer", 32}, {"holdout", 16}} {
 		data, e := os.ReadFile("../../evaluation/" + set.name + ".tsv")
 		if e != nil {
 			t.Fatal(e)

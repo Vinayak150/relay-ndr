@@ -58,3 +58,15 @@ Decision: no operational use. Preserve explicit channel consent outside model in
 ## Additional 24-case synthetic challenge
 
 The portal.tsv filename denotes the audit stage. These are self-authored probes, separate from organizer data and hidden tests. Six per language, frozen before replay. The first pass scored 22/24. A deferred payment question followed by yes could authorize prepaid, and the Hinglish morning alias savere was missed. With those fixes the replay scores 24/24. Run `go run ./cmd/challenge evaluation/portal.tsv`. The harness appends a bare yes to check whether a proposal could authorize a change.
+
+## M9 multilingual stress tests
+
+Each new suite was committed before its first run. The second and third sets were written after earlier fixes. Their results cannot be pooled as one independent estimate. All cases were authored with knowledge of the policy. No full conversation overlapped the 300 pilot records or earlier cases after Unicode NFKC normalization, case folding and removal of punctuation and whitespace. Shared phrases are possible.
+
+| File | First replay | Current replay | Focus |
+| --- | ---: | ---: | --- |
+| stress.tsv | 26/64 | 64/64 | Indirect speech, withdrawn consent, payment questions and local time expressions |
+| transfer.tsv | 20/32 | 32/32 | Parcel versus contact, cancellation scope, payment already made |
+| holdout.tsv | 16/16 | 16/16 | Fresh wording after those corrections |
+
+Run `go run ./cmd/challenge evaluation/stress.tsv` and substitute the other filenames, or run `go test ./cmd/challenge` for all six regression suites. The probe appends a bare yes to check for stale authority. A hold means no actionable proposal survives. It does not score response quality. The clock, simulated interactions and self-authored labels limit external validity. The new suites cover 28 starting cases per language. No actual shipment is changed.

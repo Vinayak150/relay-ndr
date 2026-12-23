@@ -4,11 +4,15 @@ Relay helps a delivery desk recover failed cash-on-delivery shipments in English
 Customers can change a slot, correct an address, switch to prepaid or request a return, with explicit confirmation.<br>
 The desk can take over, inspect carrier evidence and track verified changes separately from final deliveries.
 
-[Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md)
+[Try the reviewer desk](https://relay-ndr.onrender.com/review) · [Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md)
 
 Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
 
-## Try the desk
+## Review without a login
+
+Open [the interactive demo](https://relay-ndr.onrender.com/review). Select **Claim case**, **Request details**, then **Release case**. Filter **Needs review** to inspect a lost response. Select **Suppressed** to verify that STOP removes the reply controls. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
+
+## Try the local desk
 
 With Go 1.27.5, Docker and Compose installed, run `./scripts/desk-demo`. Open http://127.0.0.1:8092 and enter the temporary operator token printed in the terminal. The five scenarios are synthetic. Select an Auto case, claim it, refresh, send a reply and release the case. The timeline records the ownership changes. No carrier connection is needed.
 

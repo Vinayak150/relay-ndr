@@ -17,7 +17,7 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 
 | Item | Evidence |
 | --- | --- |
-| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. The 64, 32 and 24 challenge suites pass after corrections. See [first-pass results](../evaluation/README.md). These are regression checks. |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. All 232 additional challenge conversations pass in regression. Of the latest 112, the final 16 passed on the first run. See the separate first-pass scores. See [first-pass results](../evaluation/README.md). These are regression checks. |
 | G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
 | G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
 | Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |
@@ -28,7 +28,7 @@ This is an engineering checklist. It uses the official v1.1 client brief, kickof
 
 1. Open [health](https://relay-ndr.onrender.com/health) and wait for a cold start if needed. Expect HTTP 200 and ok.
 2. Open [chat](https://relay-ndr.onrender.com/chat) with a fresh open sandbox AWB and matching reviewer key. Use a test shipment with a valid next day. Request morning, change it to evening, then confirm. Check the carrier timeline for one reattempt. Use separate fresh cases for STOP and contradictory instructions.
-3. Use the [operator desk](https://relay-ndr.onrender.com/) with a privately supplied operator token. It shows the configured tenant only. For a fully isolated alternative run ./scripts/desk-demo. Claim an automatic case, refresh, send an approved reply, refresh and release. Never publish a bearer token.
+3. Try the [reviewer desk](https://relay-ndr.onrender.com/review) without credentials. It is a browser-only simulation. Use the [operator desk](https://relay-ndr.onrender.com/) with a privately supplied operator token. It shows the configured tenant only. For a fully isolated alternative run ./scripts/desk-demo. Claim an automatic case, refresh, send an approved reply, refresh and release. Never publish a bearer token.
 4. See the [walkthrough](Relay-walkthrough.mp4) with synthetic narration. It uses screenshots from the live sandbox before the timing counters were added. [Architecture](../ARCHITECTURE.md), [AI usage](ai-usage.md) and [evaluation API](evaluation-contract.md) describe the implementation.
 
 ## Release gates

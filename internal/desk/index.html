@@ -8,26 +8,35 @@
 :root{color-scheme:light;--paper:#f6f4ed;--white:#fffef9;--ink:#172b29;--muted:#526461;--line:#d8e0d8;--teal:#08685e;--mint:#e2f2ea}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header,main{max-width:1280px;margin:auto;padding:24px clamp(16px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.05em}h2{font-size:20px;letter-spacing:-.035em}small,.muted{color:var(--muted)}small{font-weight:650}.eyebrow{color:var(--teal);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}form,.bar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--white);color:var(--ink)}button{font-weight:650;cursor:pointer}button:hover:not(:disabled){border-color:var(--teal)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.primary{background:var(--teal);border-color:var(--teal);color:white}.layout{display:grid;grid-template-columns:minmax(280px,2fr) minmax(0,3fr);gap:18px;align-items:start}.card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #172b2908}.bar{margin:12px 0}.bar input{flex:1;min-width:110px}.queue{display:grid;gap:6px;max-height:62vh;overflow:auto;padding:3px}.row{text-align:left;width:100%;overflow-wrap:anywhere}.row[aria-pressed=true],.brief{background:var(--mint);border-color:#aacfc0}.row small{display:block}.brief{margin:14px 0;padding:14px;border-radius:10px}.brief p,li p{white-space:pre-wrap;overflow-wrap:anywhere}.meta{overflow-wrap:anywhere;margin-top:4px}.status{min-height:24px;margin:8px 0;color:var(--muted)}.warning{color:#963d14}ol{list-style:none;padding:0;margin:8px 0 0}li{border-top:1px solid var(--line);padding:10px 0}#token{max-width:100%}@media(max-width:720px){.layout{grid-template-columns:1fr}.queue{max-height:36vh}header,main{padding-top:16px;padding-bottom:16px}}
 #metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}#metrics div{padding:14px;border-radius:12px;background:#153b36;color:#d9eee6;font-size:13px}#metrics strong{display:block;font-size:26px;color:white;font-variant-numeric:tabular-nums}.row small{font-weight:500;margin-top:3px}.actions{margin:10px 0}#actions button:not(:first-child){background:#e2f2ea}#history{border-top:1px solid var(--line);padding-top:14px}#events small{text-transform:uppercase;letter-spacing:.08em;font-size:11px}#events p{margin-top:4px}@media(max-width:720px){#metrics{grid-template-columns:repeat(2,1fr)}.bar input{width:100%}.row{min-width:0}form{min-width:0}}
+[hidden]{display:none!important}a{color:var(--teal);font-weight:650;text-underline-offset:3px}.welcome{background:#133934;color:white;border-radius:16px;padding:clamp(18px,4vw,38px);margin-bottom:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}.welcome p{max-width:60ch;color:#d5e7dd;margin-top:6px}.welcome h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em}.welcome a{display:inline-block;border-radius:9px;background:#c1f4d4;color:#12362e;text-decoration:none;padding:12px 16px}.welcome .eyebrow{color:#9fe4ca;margin-bottom:8px}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}#outcomes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}#outcomes span{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:5px 10px;font-size:13px}.row[data-urgent=true]{border-left:4px solid #bc612b}
+li[data-role=operator],li[data-role=assistant]{background:#f1f7f3}li[data-role=verification]{border-left:3px solid var(--teal)}#events li{padding:10px 12px;border-radius:6px}#events{display:flex;flex-direction:column;gap:5px}#practice{padding:12px 16px;border:1px solid #aacfc0;background:var(--mint);border-radius:12px}#practice strong{color:var(--teal)}#workspace{scroll-margin-top:10px}#auth{max-width:100%}#auth input{min-width:0}#guide{margin:0 0 12px}#guide summary{cursor:pointer}#guide p{padding:10px 0;max-width:82ch}
+#detailStats summary{color:var(--teal);cursor:pointer;font-weight:650}#detailStats{margin-bottom:14px}#metrics{margin-bottom:10px}#notice:empty{display:none}#guide{margin:10px 0}#practice strong{display:block}#queue .row{padding:12px 14px}nav a{font-size:14px}#caseTitle{margin-top:4px}
+@media(max-width:720px){header{padding-block:10px;gap:6px}header h1{font-size:23px}header nav{gap:12px;font-size:13px}header nav a{font-size:13px}#reset{padding:6px 8px}#metrics{gap:6px}#metrics div{padding:8px 10px;font-size:12px}#metrics strong{font-size:18px}#practice{font-size:14px}#connection{font-size:13px;min-height:0}.card{padding:14px}.bar{gap:6px}#search{min-width:90px}#filter{max-width:55%}#events small{letter-spacing:.02em}#queue .row{padding:10px}.layout{gap:10px}#guide{font-size:14px}}
 </style>
 </head>
 <body>
 <header>
 <div><div class="eyebrow">Operator desk</div><h1>Relay</h1></div>
+<nav><a href="/chat">Customer chat</a><a id="switch" href="/review">Reviewer demo</a><button id="reset" hidden>Reset demo</button></nav>
 <form id="auth" autocomplete="off">
 <input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
 <button class="primary">Connect</button>
 <button type="button" id="logout">Disconnect</button></form>
 </header>
 <main>
+<section id="welcome" class="welcome"><div><div class="eyebrow">NDR recovery · Evaluator access</div><h2>Explore the delivery desk</h2><p>Take over a conversation, inspect a lost carrier response and see how STOP blocks outreach. Five synthetic cases. No sign-in needed.</p></div><a href="/review">Open reviewer demo →</a></section>
+<section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab. No carrier requests or customer messages. Try Claim case → Request details → Release case.</section>
+<details id="guide"><summary>How to evaluate Relay</summary><p>The demo uses the desk interface with sample data. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
 <p id="connection" class="status" role="status">Enter your operator token to load the queue.</p>
-<div id="metrics" aria-label="Queue overview"></div><p id="outcomes" class="status"></p><div class="layout">
+<div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Contact, resolution and rescue metrics</summary><p id="outcomes" class="status"></p></details><div class="layout">
 <section class="card" aria-labelledby="queueTitle">
 <h2 id="queueTitle">Case queue</h2>
 <div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
 <p id="count" class="status"></p>
 <div id="pages" class="bar" hidden></div><div id="queue" class="queue"></div>
 </section>
-<section class="card" aria-labelledby="caseTitle">
+<section id="workspace" class="card" aria-labelledby="caseTitle">
 <div class="eyebrow">Case workspace</div>
 <h2 id="caseTitle">Select a case</h2>
 <p id="meta" class="muted meta"></p>
@@ -45,11 +54,63 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const filter = byId('filter'), search = byId('search'), queue = byId('queue');
-const modes = {all:'All', mine:'Mine', auto:'Auto', human:'Human', closed:'Closed', suppressed:'Suppressed'};
+const modes = {all:'All',review:'Needs review', mine:'Mine', auto:'Auto', human:'Human', closed:'Closed', suppressed:'Suppressed'};
 let token = '', session = 0, polling, rows = [], selected, revision, request = 0;
 let stale = false, writing = false, loading = false, queueReady = false;
 const path = '/desk/cases';
-const api = (url, options = {}) => fetch(url, {
+const reviewing=location.pathname==='/review';
+byId('detailStats').open=matchMedia('(min-width:721px)').matches;
+// Synthetic scenarios live only in this tab. No API credentials or network fallback.
+function createPracticeDesk() {
+ const examples=[
+  ['SKY-1042','Choose a different slot','hinglish','auto','reattempt','-','-','Claim this case, send Request details, then release it. A correction needs fresh confirmation.',[
+   ['assistant','Kal subah delivery kar dein?'],
+   ['customer','Subah nahi. Shaam ka slot milega?'],
+   ['assistant','Kal shaam ke liye confirm karein?']]],
+  ['SEA-2187','Lost carrier response','en','human','reattempt','uncertain','unknown','Check the carrier timeline before retrying. Keep the original booking key.',[
+   ['customer','Tomorrow afternoon, please.'],['assistant','Confirm tomorrow afternoon?'],['customer','Yes'],
+   ['dispatch','Reattempt requested · attempt 1'],['dispatch','Response lost · result uncertain'],['verification','No matching receipt yet · manual review']]],
+  ['SUN-3105','Corrected address','ta','closed','address','accepted','applied','Address change verified. Final delivery is tracked separately.',[
+   ['customer','புதிய முகவரிக்கு அனுப்புங்கள்.'],['verification','PIN serviceable · address withheld'],['assistant','புதிய முகவரியை உறுதி செய்கிறீர்களா?'],['customer','ஆம்'],['dispatch','Address update · attempt 1'],['verification','Address change applied']]],
+  ['OAK-4820','Contact stopped','hi','suppressed','opt-out','accepted','applied','Outreach blocked. No takeover or further replies.',[
+   ['customer','अब मुझे संदेश मत भेजिए।'],['assistant','अब कोई संदेश नहीं भेजा जाएगा।'],['verification','Opt-out applied · reminders stopped']]],
+  ['BAY-5931','No response','en','human','-','-','-','One reminder sent. Review without triggering another automatic message.',[
+   ['assistant','When can we try delivery again?'],['assistant','Would you like help with this delivery?'],['control','No reply after one reminder · escalated']]]
+ ];
+ const data=examples.map(([id,title,language,mode,action,state,receipt,advice,history])=>{
+  const events=history.map(([role,text],version)=>({role,text,version,at:new Date(Date.now()-(history.length-version)*60000).toISOString()}));
+  return {id,title,language,mode,action,state,receipt,advice,events,version:events.length-1,mine:false,owner:''};
+ });
+ const replies={checking:'I’m checking your shipment.',clarify:'Kaunsa din aur slot chahiye?',wait:'Please give me a moment to check.'};
+ return async (url,opts={})=>{
+  if(url===path)return Response.json(data);
+  if(url==='/desk/metrics')return Response.json({contacted:5,responded:4,resolved:1,unresolved:4,
+   recovery_proxy:.2,median_resolution_seconds:300,rescued_percent:null,cost_per_rescue:null,on_time:5,late:0,unknown_time:0});
+  const row=data.find(x=>url===path+'/'+x.id);
+  if(!row)return new Response(null,{status:404});
+  if(!opts.method)return Response.json(row);
+  const {version,action}=JSON.parse(opts.body);
+  const conflict=()=>new Response(null,{status:409});
+  if(row.version!==version||row.mode==='suppressed'||row.mode==='closed')return conflict();
+  let text,role='control';
+  if(action==='claim'&&!row.mine){
+    row.owner='Reviewer';row.mine=true;row.mode='human';
+    text='Reviewer joined · automatic replies paused';
+    row.advice='Send an approved reply, then release the case.';
+  }else if(action==='release'&&row.mine){
+    row.owner='';row.mine=false;row.mode='auto';
+    text='Released · previous approvals cleared';
+    row.advice='Control released. The operator’s reply remains in the timeline.';
+  }else if(row.mine&&Object.hasOwn(replies,action)){
+    role='operator';
+    text=action==='clarify'&&row.language!=='hinglish'?'Which day and slot would you prefer?':replies[action];
+    row.advice='Your reply appears below. Release the case to finish.';
+  }else return conflict();
+  row.events.push({version:++row.version,at:new Date().toISOString(),text,role});
+  return new Response(null,{status:204});
+ };
+}
+const api = reviewing ? createPracticeDesk() : (url, options = {}) => fetch(url, {
   ...options, cache:'no-store', headers:{Authorization:'Bearer ' + token, ...options.headers}
 });
 function status(id, message, warning = false) {
@@ -63,7 +124,7 @@ function button(label, click) {
   node.onclick = click;
   return node;
 }
-const matches = (row, mode) => mode === 'all' || (mode === 'mine' ? row.mine : row.mode === mode);
+const matches = (row, mode) => mode === 'all' || (mode==='review' && ['review','uncertain'].includes(row.state)) || (mode === 'mine' ? row.mine : row.mode === mode);
 let pageIndex=0;
 const pageSize=60;
 function renderQueue() {
@@ -75,11 +136,11 @@ function renderQueue() {
     ['Open automation',rows.filter(x=>x.mode==='auto').length],
     ['My cases',rows.filter(x=>x.mine).length],
     ['Needs review',rows.filter(x=>['review','uncertain'].includes(x.state)).length],
-    ['Verified changes',rows.filter(x=>x.receipt==='applied').length]
+    ['Recovery actions',rows.filter(x=>x.receipt==='applied' && x.state==='accepted' && ['address','payment-mode','reattempt'].includes(x.action)).length]
   ].map(([label,value])=>{const box=document.createElement('div'),num=document.createElement('strong');num.textContent=value;box.append(num,label);return box}) : []));
   const query = search.value.trim().toLowerCase();
   const visible = rows.filter(row => matches(row,mode) &&
-    [row.id,row.owner,row.mode,row.language,row.action,row.state,row.receipt,row.advice]
+    [row.id,row.title || "",row.owner,row.mode,row.language,row.action,row.state,row.receipt,row.advice]
       .some(value => String(value ?? '').toLowerCase().includes(query)));
   byId('count').textContent = queueReady ? visible.length + ' of ' + rows.length + ' cases' : '';
   pageIndex=Math.min(pageIndex,Math.max(0,Math.ceil(visible.length/pageSize)-1));
@@ -93,9 +154,10 @@ function renderQueue() {
     next.disabled=(pageIndex+1)*pageSize>=visible.length;
     pages.append(prev,'Page '+(pageIndex+1)+' of '+Math.ceil(visible.length/pageSize),next);
   }
+  if(queueReady&&!visible.length){queue.textContent='No matching cases. Try another filter.';return}
   queue.replaceChildren(...visible.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).map(row => {
-    const node = button("Case " + row.id.slice(0,8).toUpperCase(), () => {
-      if (selected === row.id || writing) return;
+    const node = button(row.title || "Case " + row.id.slice(0,8).toUpperCase(), () => {
+      if (writing) return;
       request++;
       loading = false;
       selected = row.id;
@@ -103,8 +165,9 @@ function renderQueue() {
       stale = false;
       byId('events').replaceChildren();
       loadCase();
+      if(matchMedia('(max-width:720px)').matches) byId('workspace').scrollIntoView();
     });
-    node.className = 'row';
+    node.className = 'row'; node.dataset.urgent=String(matches(row,'review'));
     node.setAttribute('aria-pressed', String(row.id === selected));
     const info = document.createElement('small');
     info.textContent = [modes[row.mode],row.state,row.language,row.mine ? 'Assigned to you' : row.owner || 'Unassigned'].filter(Boolean).join(' · ');
@@ -120,8 +183,8 @@ function renderCase() {
     byId('events').replaceChildren();
     status('notice','Case changed. Refresh before taking action.',true);
   }
-  byId('caseTitle').textContent = selected ? 'Case details' : 'Select a case';
-  byId('meta').textContent = [selected,row?.action,row?.receipt,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
+  byId('caseTitle').textContent = selected ? (row?.title || 'Case details') : 'Select a case';
+  byId('meta').textContent = [selected,row?.action==='-'?null:row?.action,row?.receipt==='-'?null:row?.receipt,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
   byId('brief').hidden = !selected;
   byId('advice').textContent = row?.advice || 'No next-step advice available.';
   byId('history').hidden = revision === undefined;
@@ -129,7 +192,7 @@ function renderCase() {
   byId('refresh').disabled = loading || writing;
   const commands = [];
   if (row && revision !== undefined && row.version === revision && !stale && !loading && !writing) {
-    if (!row.owner && row.mode !== 'suppressed') commands.push(['claim','Claim case']);
+    if (!row.owner && row.mode !== 'suppressed' && !(reviewing && row.mode==='closed')) commands.push(['claim','Claim case']);
     if (row.mine) {
       commands.push(['release','Release case']);
       if (row.mode === 'human') commands.push(['checking','Checking shipment'],['clarify','Request details'],['wait','Ask to wait']);
@@ -138,34 +201,35 @@ function renderCase() {
   byId('actions').replaceChildren(...commands.map(([action,label]) => button(label, () => submit(action))));
 }
 async function poll() {
-  if (!token || polling === session) return;
+  if ((!reviewing && !token) || polling === session) return;
   const current = polling = session;
   try {
     const response = await api(path);
-    if (response.status===401 && current===session) { token=''; rows=[]; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
+    if (response.status===401 && current===session) { token=''; rows=[]; byId('outcomes').textContent=''; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
     if (!response.ok) throw Error(response.status);
     const data = await response.json();
     if (current !== session) return;
     rows = data;
     try {
       const res=await api('/desk/metrics');
-      if(res.ok && current===session){
+      if(!res.ok)throw Error('metrics');
+      if(current===session){
         const m=await res.json();
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
         const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
         const rescued=m.rescued_percent==null?'Awaiting delivery data':m.rescued_percent.toFixed(1)+'%';
-        if(current===session) byId('outcomes').textContent=[
+        if(current===session) byId('outcomes').replaceChildren(...[
           m.contacted+' contacted (simulated chats)',m.responded+' responded',
           m.resolved+' resolved (incl. verified returns)',m.unresolved+' without verified resolution',
-          'Median time to resolve '+med,'Rescued '+rescued,
+          'Median time to resolve '+med,'Rescue rate · '+rescued,
           'Cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2)),
           ratio+' verified recovery actions',m.on_time+' opened within 30 min',m.late+' late',m.unknown_time+' timing unknown'
-        ].join(' · ');
+        ].map(label=>{const el=document.createElement('span');el.textContent=label;return el}));
       }
     } catch { if(current===session) byId('outcomes').textContent='Recovery metrics unavailable.'; }
 
-    queueReady = true;
-    status('connection','Queue synced at ' + new Date().toLocaleTimeString());
+    byId('welcome').hidden=true;queueReady = true;
+    status('connection',reviewing?'Practice queue · Sample data only':'Queue synced at ' + new Date().toLocaleTimeString());
     renderQueue();
     renderCase();
   } catch {
@@ -190,14 +254,14 @@ async function loadCase() {
       const item = document.createElement('li'), heading = document.createElement('small'), body = document.createElement('p');
       const at=new Date(event.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'});
       heading.textContent = at+' IST · '+event.role+' · Revision '+event.version;
-      body.textContent = event.text;
+      item.dataset.role=event.role; body.textContent = event.text;
       item.append(heading,body);
       return item;
     }));
     revision = detail.version;
     stale = false;
     status('notice',detail.events.length ? '' : 'No timeline events.');
-    poll();
+    if(!reviewing)poll();
   } catch {
     if (current !== request) return;
     status('notice','Could not refresh the case. Try again.',true);
@@ -235,7 +299,8 @@ async function submit(action) {
       stale = true;
       renderCase();
       status('notice',message,warning);
-      poll();
+      await poll();
+      if(reviewing && current===session && !warning) await loadCase();
     }
   }
 }
@@ -244,7 +309,7 @@ byId('auth').onsubmit = event => {
   const input = byId('token');
   if (!input.value.trim()) return;
   token = input.value.trim();
-  byId('outcomes').textContent='';
+  byId('outcomes').textContent='';pageIndex=0;
   input.value = '';
   session++;
   request++;
@@ -262,7 +327,13 @@ byId('logout').onclick = () => location.reload();
 byId('refresh').onclick = async () => {await poll(); await loadCase()};
 search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue();queue.scrollTop=0};
 renderQueue();
-setInterval(poll,4000);
+if(reviewing){
+ document.title='Relay · Reviewer demo';
+ byId('auth').hidden=true;byId('welcome').hidden=true;byId('practice').hidden=false;
+ byId('switch').textContent='Operator sign-in';byId('switch').href='/';
+ byId('reset').hidden=false;byId('reset').onclick=()=>location.reload();
+ poll().then(()=>{if(rows.length){selected=rows[0].id;loadCase()}});
+}else setInterval(poll,4000);
 </script>
 </body>
 </html>

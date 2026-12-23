@@ -1,3 +1,9 @@
+# Reviewer access
+
+[Open the practice queue](https://relay-ndr.onrender.com/review) on a phone or desktop. The page shares the operator interface, uses five synthetic examples in tab memory, and forbids network connections through its content security policy. Test a slot correction, an unconfirmed booking, a Tamil address correction, a Hindi opt-out and an unanswered chat. Practice counts and timestamps describe sample data only. Reset discards the session.
+
+The live operator route still requires a separate token. It reads the configured sandbox tenant and uses versioned PostgreSQL writes. Never enter operator credentials on the practice page. For a repeatable UI check install Playwright for Python in a local environment with Chrome, then run `python3 scripts/check-review.py https://relay-ndr.onrender.com`.
+
 # Local operator desk
 
 Run `./scripts/desk-demo` in Relay. Open http://127.0.0.1:8092 and enter the temporary demo token from the same terminal. Select an Auto case, claim it, refresh and choose an approved message. Refresh to inspect the timeline. Release and refresh again. The five synthetic cases include a suppressed contact, a held write and simulated proof of a change. No customer or carrier is connected. Stop with Ctrl+C.

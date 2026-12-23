@@ -24,3 +24,5 @@ M5.5. ChatGPT implemented bounded clarification, durable silence handling, carri
 M6 and M7. ChatGPT used direct terminal edits and deployment connectors. No separate inference model ran in the CLI for this audit. The hosted path is deterministic. Qwen remains an optional local experiment. The walkthrough uses synthetic narration and screenshots captured during an authorized synthetic browser run. The evaluator calls and operator tests target sandbox data only. No real customer call was placed.
 
 M8. ChatGPT compared the supplied Round 2 screenshots to the implementation, authored synthetic probes, updated language handling, added timestamps and carrier evidence to the timeline, and separated shipment resolution from delivered rescues. Direct shell commands ran the checks without a separate CLI model.
+
+M9. ChatGPT authored three additional synthetic probe sets, reviewed failed consent decisions and implemented a browser-only reviewer queue. Direct Go, PostgreSQL and Chrome checks ran without a separate CLI model. No customer data entered the test sets.
