@@ -1,0 +1,40 @@
+# Relay | Pilot readiness, 23 December 2026
+
+This is an engineering checklist. It uses the official v1.1 client brief, kickoff transcript, pilot files and the [requirements captured during discovery](evaluation-contract.md). The signed-in submission page could not be rechecked. Confirm any updated rules, video requirements and access fields before submission.
+
+## Mandatory product evidence
+
+| Area | Evidence and limits |
+| --- | --- |
+| M1 Discovery | [Client decision brief](discovery.md) covers stakeholders, scope, failure modes, escalation and a four-week matched comparison. Baseline RTO is 31%, target below 24%. Target reattempt success above 70% and median resolution under two hours. No measured business improvement is claimed. |
+| M2 Ingestion | Paginated open NDR scans, shared rate gate, webhook wake route, durable tenant and NDR binding, retries and reconciliation. The desk separates on-time simulated chat openings, delays and missing timestamps. Free-host sleep and pre-existing backlog prevent a continuous 30-minute guarantee. Webhook registration is optional and has not been performed. |
+| M3 Dialogue | English, Hindi, Hinglish and Tamil. Ask for missing fields, confirm the latest revision, validate IST slots through day three and exclude Sundays. Simulate a reminder after 20 minutes and escalate after another hour. Chat is a browser simulation. No WhatsApp or SMS delivery claims. |
+| M4 Action and proof | The official sandbox returned applied evidence for reschedule, address, online payment, return and opt-out. The customer must confirm the specific change except for immediate opt-out. Lost responses reuse a durable key. A receipt proves a change only. |
+| M5 Operations | Authenticated desk with queue search, filtering, pagination, takeover, approved replies, release, workflow history and metrics. One configured operator per process. Protected history requires the current owner and expires from view after 24 hours. |
+| M6 Safety | STOP suppression, no unauthorized promises, conflict escalation and tenant separation. Hosted policy runs without model calls. Phone numbers and addresses are excluded from external model inputs. Address data still exists in private operational storage. Limit use to synthetic data. |
+
+## Additional requirements and bonuses
+
+| Item | Evidence |
+| --- | --- |
+| G1 Evaluation | 300/300 after tuning. English 94, Hindi 69, Hinglish 88, Tamil 49. The 64 and 32 challenge suites now pass after corrections. See [first-pass results](../evaluation/README.md). These are regression checks. |
+| G1 Economics | 183 eligible pilot decisions. Total cohort intervention cost divided by verified recovered deliveries. For example, ₹900 total over 100 delivered rescues gives ₹9 each. This is a sensitivity example. At ₹900 the pilot needs at least 91 rescues to beat ₹10. Missing delivery evidence leaves the dashboard cost unavailable. |
+| G2 Brand configuration | JSON rules choose tone, allowed languages and actions without code changes. A blocked action escalates. STOP overrides restrictions. The hosted demo uses defaults. |
+| Serviceability | Sandbox PIN lookup precedes address writes. The offline replay uses a permissive stub. |
+| Native scripts | Devanagari and Tamil responses plus Hinglish switching. Mixed-language reversal and Tamil ambiguity were also checked on the hosted service without creating shipment operations. |
+| Voice | Partial. A test adapter and reservation guard exist. Provider acceptance, a consented live call and two-way voice remain unverified. No credit or expenditure assumed. |
+
+## Reviewer path
+
+1. Open [health](https://relay-ndr.onrender.com/health) and wait for a cold start if needed. Expect HTTP 200 and ok.
+2. Open [chat](https://relay-ndr.onrender.com/chat) with a fresh open sandbox AWB and matching reviewer key. Use a test shipment with a valid next day. Request morning, change it to evening, then confirm. Check the carrier timeline for one reattempt. Use separate fresh cases for STOP and contradictory instructions.
+3. Use the [operator desk](https://relay-ndr.onrender.com/) with a privately supplied operator token. It shows the configured tenant only. For a fully isolated alternative run ./scripts/desk-demo. Claim an automatic case, refresh, send an approved reply, refresh and release. Never publish a bearer token.
+4. See the [walkthrough](Relay-walkthrough.mp4) with synthetic narration. It uses screenshots from the live sandbox before the timing counters were added. [Architecture](../ARCHITECTURE.md), [AI usage](ai-usage.md) and [evaluation API](evaluation-contract.md) describe the implementation.
+
+## Release gates
+
+A free instance can sleep. Check both the application and the database throughout judging through 31 January. A successful check today cannot prove future uptime. Keep reviewer access private. Confirm portal instructions, narration rules and the submission cutoff in the signed-in dashboard. Submission requires the entrant's explicit approval.
+
+## Hosted observations
+
+The first scan and existing test cases accounted for 2,015 unique sessions across 10 brands. Nine simulated chats opened within 30 minutes and 2,006 were late. This historical sandbox backlog cannot establish prospective service levels. The scan did not add shipment writes. Chrome verified queue pagination, filtering, operator claim and release at that size. New cases created after the opening-history change persist a localized first message at version zero. Earlier messages are never fabricated retroactively.

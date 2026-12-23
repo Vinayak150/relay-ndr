@@ -1,6 +1,12 @@
 # Relay
 
-Relay recovers failed cash-on-delivery shipments through multilingual conversations and an operator desk. The customer confirms a specific action. PostgreSQL records that confirmation and the work to be done together. When the carrier loses a response, Relay checks the shipment before retrying with the same key.
+Relay helps a delivery desk recover failed cash-on-delivery shipments in English, Hindi, Hinglish and Tamil.<br>
+Customers can change a slot, correct an address, switch to prepaid or request a return, with explicit confirmation.<br>
+The desk can take over, inspect carrier evidence and track verified changes separately from final deliveries.
+
+[Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md)
+
+Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
 
 ## Try the desk
 
@@ -20,7 +26,7 @@ RELAY_LOCAL_ADVISOR=1 optionally enables local Ollama question ranking. It requi
 ## Verify
 
 - `./scripts/monitor verify` runs three race-checked passes using PostgreSQL, followed by go vet. Set RELAY_TEST_CHROME to the Chrome executable to include desktop and narrow browser checks.
-- `go run ./cmd/eval` requires the organizer-supplied pilot ZIP at .local/pilot.zip. The tuned offline replay uses a fixed clock and simulated PIN acceptance.
+- `go run ./cmd/eval` requires the organizer-supplied pilot ZIP at .local/pilot.zip. For an explicit cost scenario run `go run ./cmd/eval -cohort-paise 90000 -delivered 100`. The tuned offline replay uses a fixed clock and simulated PIN acceptance.
 - `go test ./cmd/challenge` covers multilingual contrasts and approval changes. See [independent benchmark records](evaluation/README.md) for the original error rates.
 - The live suite is opt-in. It creates synthetic records. Use a private .local/sandbox-tenant.json with api_key and .local/sandbox-address.json with payload.pincode set to a serviceable test PIN. With permission set RELAY_LIVE_SYNTHETIC=1 and run `./scripts/local go test -count=1 -run TestLiveSynthetic ./internal/evalapi`. Choose a day when tomorrow is not Sunday.
 
