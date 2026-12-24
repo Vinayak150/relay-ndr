@@ -120,6 +120,7 @@ var oneStep = regexp.MustCompile(`^(?:(?:please|kindly|can you|could you|कृ�
 var nextDate = regexp.MustCompile(`^(?:please |कृपया |தயவுசெய்து )?(?:same (?:slot|time)[, ]+|उसी समय |அதே நேரத்தில் )?(?:the |move it |shift it )?(?:day after that|one day later|next day|ek din baad|agle din|उसके अगले दिन|एक दिन बाद|அதற்கு அடுத்த நாள்|ஒரு நாள் கழித்து)(?:[, ]+(?:at the same time|same (?:time|slot)|उसी समय|அதே நேரத்தில்|please))?$`)
 
 func (s *Session) relative17(t string, p *Decision, deadline int64, now time.Time) (Reply, bool) {
+	t = normalRelative18(relativeUnits18.Replace(t))
 	m := oneStep.FindStringSubmatch(t)
 	day := nextDate.MatchString(t)
 	op := ""
@@ -223,8 +224,8 @@ var mute17 = regexp.MustCompile(`^(?:(?:कृपया )?(?:मुझे )?(?:�
 var refusal17 = regexp.MustCompile(`(?:i (?:won't|will not|cannot) (?:be accepting|accept) (?:this|the|my) (?:package|order|parcel)|मैं इस (?:पार्सल|ऑर्डर) को स्वीकार नहीं करूँगा|main is (?:parcel|order) ko accept nahi karunga|நான் இந்த (?:தொகுப்பை|பார்சலை) ஏற்கமாட்டேன்)$`)
 var sendBack17 = regexp.MustCompile(`^(?:(?:please |kindly )?return (?:it|this|the parcel) to (?:the )?sender|(?:कृपया )?इसे प्रेषक को वापस भेजें|(?:kripya |please )?ise sender ko wapas bhejo|(?:தயவுசெய்து )?அதை அனுப்புநருக்கு திருப்பி அனுப்பவும்)$`)
 
-var refusalPrefix = regexp.MustCompile(`^(?:no(?: thanks)?|नहीं|இல்லை)[, ]+`)
-var refusalCommand = regexp.MustCompile(`^(?:कृपया )?(?:भेजने वाले|प्रेषक) को (?:लौटा दें|वापस भेजें)$|^(?:அனுப்பியவருக்கு|அனுப்புநருக்கு) (?:திரும்ப|திருப்பி) அனுப்பவும்$`)
+var refusalPrefix = regexp.MustCompile(`^(?:no(?: thanks| thank you)?|nahi|nahin|नहीं|இல்லை)[, ]+`)
+var refusalCommand = regexp.MustCompile(`^(?:कृपया )?(?:इसे )?(?:भेजने वाले|प्रेषक) को (?:लौटा दें|वापस भेजें)$|^(?:அனுப்பியவருக்கு|அனுப்புநருக்கு) (?:திரும்ப|திருப்பி) (?:அனுப்பவும்|அனுப்புங்கள்)$|^(?:please )?sender ko (?:wapas|vaapas) bhejo$`)
 
 func rejectAndReturn(t string) bool {
 	if m := refusalPrefix.FindStringIndex(t); m != nil {

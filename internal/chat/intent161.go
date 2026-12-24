@@ -78,7 +78,7 @@ func semanticIntent(raw string) (string, float64) {
 func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	before := s.Revision
 	prior := s.Pending
-	r := s.interpret(raw, now, check)
+	r := s.review18(raw, prior, before, s.interpret(raw, now, check))
 	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
 		return r
 	}

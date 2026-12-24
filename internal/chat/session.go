@@ -102,7 +102,7 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	}
 	s.Language = s.Policy.Language(s.Language)
 	text = strings.ReplaceAll(text, "’", "'")
-	if withdrawsContact(text) || mute17.MatchString(text) {
+	if withdrawsContact(text) || mute17.MatchString(text) || stopFuture18.MatchString(text) {
 		return s.suppressContact()
 	}
 	if s.Closed || s.Taken || text == "" {
@@ -186,8 +186,14 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if prior != nil && !hasNamedWindow17(text, now) && has(text, "let me check", "need to check", "check with", "ask my family", "pooch ke", "pooch kar", "puch ke", "पूछ कर", "पूछकर", "கேட்டு சொல்", "கேட்டுவிட்டு") {
 		return s.Question(TopicScope)
 	}
-	if rejectAndReturn(text) {
+	if rejectAndReturn(text) || explicitReturn18(text) {
 		text = "return parcel to sender"
+	}
+	if ambiguousEdit18(text, prior, now) {
+		return s.Question(TopicSlot)
+	}
+	if prior != nil && has(text, "ஸ்லாட்", "நேரம்") && has(text, "திரும்பப் பெற", "ரத்து") && has(text, "வைத்திரு") {
+		return s.Question(TopicSlot)
 	}
 	if r, ok := s.relative17(text, prior, deadline, now); ok {
 		return r

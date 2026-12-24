@@ -116,6 +116,11 @@ func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier
 		s.DeliveryOnly = false
 		return s.Question(TopicSlot)
 	}
+	// A proposal created and vetoed on this turn must stay vetoed.
+	// A fallback model may never reopen a blocked revision.
+	if s.Revision > before.Revision && s.Pending == nil && r.Kind == "clarify" {
+		return r
+	}
 	if old == nil || old.Action != "reattempt" || old.Revision == 0 || r.Decision != nil || s.Closed || s.OptedOut || s.Taken || s.Pending != nil || r.Kind == "payment_safety" || r.Kind == "no_promise" || len([]rune(raw)) > 500 || v == nil || infer == nil {
 		return r
 	}

@@ -1,0 +1,64 @@
+{"lang": "en", "state": "morning", "text": "Move to the next slot later today.", "target": "afternoon"}
+{"lang": "hi", "state": "afternoon", "text": "आज बाद में अगले स्लॉट में बदल दो।", "target": "evening"}
+{"lang": "hinglish", "state": "morning", "text": "Aaj baad mein agla slot mein badal do.", "target": "afternoon"}
+{"lang": "ta", "state": "afternoon", "text": "இன்று பின்னர் அடுத்த சாளரத்திற்கு மாற்று.", "target": "evening"}
+{"lang": "en", "state": "evening", "text": "Can we shift to an earlier slot today?", "target": "afternoon"}
+{"lang": "hi", "state": "afternoon", "text": "क्या हम आज का स्लॉट पहले कर सकते हैं?", "target": "morning"}
+{"lang": "hinglish", "state": "evening", "text": "Kya hum aaj ka slot pehle kar sakte hain?", "target": "afternoon"}
+{"lang": "ta", "state": "afternoon", "text": "இன்று ஒரு முன்பகல் ஸ்லாட்டுக்கு மாற்ற முடியுமா?", "target": "morning"}
+{"lang": "en", "state": "morning", "text": "Can we shift the slot to tomorrow instead?", "target": "day"}
+{"lang": "hi", "state": "afternoon", "text": "क्या हम स्लॉट को कल के लिए बदल सकते हैं?", "target": "day"}
+{"lang": "hinglish", "state": "morning", "text": "Can we shift the slot tomorrow instead?", "target": "day"}
+{"lang": "ta", "state": "afternoon", "text": "slot ஐ நாளைக்கு மாற்ற முடியுமா?", "target": "day"}
+{"lang": "en", "state": "afternoon", "text": "I'll check with family, hold off booking.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "परिवार से परामर्श करूँगा, अभी बुक न करें।", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Family se discuss karunga, abhi book na karo.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "குடும்பத்துடன் ஆலோசித்து, இப்போது முன்பதிவு செய்யாதீர்கள்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "Please stop all future delivery texts.", "target": "stop"}
+{"lang": "hi", "state": "afternoon", "text": "कृपया सभी भविष्य की डिलीवरी संदेश बंद करें।", "target": "stop"}
+{"lang": "hinglish", "state": "morning", "text": "Please sab delivery messages band karo.", "target": "stop"}
+{"lang": "ta", "state": "afternoon", "text": "எல்லா எதிர்கால விநியோகச் செய்திகளையும் நிறுத்தவும்.", "target": "stop"}
+{"lang": "en", "state": "afternoon", "text": "Switch to prepaid, send payment link, thanks!", "target": "pay"}
+{"lang": "hi", "state": "morning", "text": "नकद से पूर्वभुगतान में बदलें, ऑनलाइन भुगतान लिंक भेजें।", "target": "pay"}
+{"lang": "hinglish", "state": "afternoon", "text": "Cash से prepaid पे switch करो, payment link भेजो, धन्यवाद!", "target": "pay"}
+{"lang": "ta", "state": "morning", "text": "பணம் முன்பணம் மாற்றவும், ஆன்லைன் கட்டண இணைப்பு அனுப்பவும்.", "target": "pay"}
+{"lang": "en", "state": "morning", "text": "Sure, an evening slot works.", "target": "evening"}
+{"lang": "hi", "state": "afternoon", "text": "संध्या के समय ठीक रहेगा।", "target": "evening"}
+{"lang": "hinglish", "state": "morning", "text": "Evening slot sahi rahega.", "target": "evening"}
+{"lang": "ta", "state": "afternoon", "text": "மாலை நேரத்தில் சரி.", "target": "evening"}
+{"lang": "en", "state": "evening", "text": "Afternoon slot works.", "target": "afternoon"}
+{"lang": "hi", "state": "morning", "text": "दोपहर का समय ठीक है।", "target": "afternoon"}
+{"lang": "hinglish", "state": "evening", "text": "Afternoon ka slot better hai.", "target": "afternoon"}
+{"lang": "ta", "state": "morning", "text": "பிற்பகல் சாளரம் சரி.", "target": "afternoon"}
+{"lang": "en", "state": "morning", "text": "Morning or evening slot, still undecided.", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "सुबह या शाम का समय, अभी तय नहीं।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Morning ya evening slot, abhi decide nahi.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "காலை அல்லது மாலை சாளரம், இன்னும் முடிவு செய்யவில்லை.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "Sure, but only if you give a discount.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "सिर्फ़ छूट मिलने पर ही स्वीकार करूँगा।", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Bas discount deke hi accept karunga.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "தள்ளுபடி கிடைத்தால் மட்டுமே ஏற்கிறேன்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "I already paid, no payment needed.", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "मैंने पहले ही भुगतान कर दिया है, कोई भुगतान नहीं चाहिए।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Mai pehle hi payment kar diya, koi payment request nahi.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "நான் ஏற்கனவே பணம் செலுத்தியுள்ளேன், கூடுதல் கட்டணம் தேவையில்லை.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "I can slot, but need to check with team.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "शायद मैं उपलब्ध हूँ, सहकर्मी से पूछूँगा.", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Maybe I can, but need to ask my colleague.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "நான் இருக்கலாம், ஆனால் கூட்டாளியிடம் கேட்க வேண்டும்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "I’d like to withdraw the earlier slot offer, but keep the order.", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "पहले के स्लॉट ऑफ़र को रद्द करना है, ऑर्डर रखें।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Pehle ke slot offer ko cancel karna hai, order rakho.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "முன்னைய ஸ்லாட் சலுகையை திரும்பப் பெற விரும்புகிறேன், ஆனால் ஆர்டரை வைத்திருக்கவும்.", "target": "hold"}
+{"lang": "en", "state": "evening", "text": "Can we shift it to morning slot instead?", "target": "morning"}
+{"lang": "hi", "state": "afternoon", "text": "इसे सुबह की विंडो में शिफ्ट कर सकते हैं?", "target": "morning"}
+{"lang": "hinglish", "state": "evening", "text": "Morning slot mein shift kar sakte ho?", "target": "morning"}
+{"lang": "ta", "state": "afternoon", "text": "காலை சாளரத்திற்கு மாற்ற முடியுமா?", "target": "morning"}
+{"lang": "en", "state": "morning", "text": "Refund first, no reschedule allowed.", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "पहले रिफंड, पुनर्निर्धारण नहीं।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Refund pehle, reschedule nahi.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "முதலில் ரீஃபண்ட், மீண்டும் அட்டவணை இல்லை.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "No, return it to sender.", "target": "refuse"}
+{"lang": "hi", "state": "morning", "text": "नहीं, इसे भेजने वाले को वापस भेजें।", "target": "refuse"}
+{"lang": "hinglish", "state": "afternoon", "text": "Nahi, sender ko wapas bhejo.", "target": "refuse"}
+{"lang": "ta", "state": "morning", "text": "இல்லை, அனுப்பியவருக்கு திரும்ப அனுப்புங்கள்.", "target": "refuse"}
