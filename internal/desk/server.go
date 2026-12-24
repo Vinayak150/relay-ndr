@@ -46,7 +46,22 @@ var page = func() []byte {
 var city []byte
 
 // Keep the illustration out of the reviewer payload and off the network.
-var landingPage = bytes.Replace(page, []byte("/*city*/"), []byte("--city:url(data:image/webp;base64,"+base64.StdEncoding.EncodeToString(city)+");"), 1)
+//
+//go:embed route.html
+var gameMarkup []byte
+
+//go:embed route.css
+var gameStyle []byte
+
+//go:embed route.js
+var gameScript []byte
+
+var landingPage = func() []byte {
+	html := bytes.Replace(page, []byte("<!--route-->"), gameMarkup, 1)
+	html = bytes.Replace(html, []byte("</style>"), append(gameStyle, []byte("</style>")...), 1)
+	html = bytes.Replace(html, []byte("</body>"), []byte("<script>"+string(gameScript)+"</script></body>"), 1)
+	return bytes.Replace(html, []byte("/*city*/"), []byte("--city:url(data:image/webp;base64,"+base64.StdEncoding.EncodeToString(city)+");"), 1)
+}()
 
 var reviewPage = func() []byte {
 	scripts := map[string]map[string]string{}

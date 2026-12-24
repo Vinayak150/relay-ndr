@@ -1,0 +1,56 @@
+/* Road and vehicle share one projection, including at phone widths. */
+.vista{overflow:hidden;min-height:clamp(485px,38vw,552px)}
+.vista:before{display:none}
+#bay{position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(70%,780px);aspect-ratio:3/2;background:var(--city) center/cover;pointer-events:none;z-index:-2}
+#bay canvas{display:block;width:100%;height:100%}
+.vista:after{pointer-events:none}
+#beacon{position:absolute;left:74%;top:38%;transform:translate(-50%,-100%);pointer-events:auto;border:0;background:transparent;width:52px;height:57px;padding:0;display:grid;place-items:center}
+#beacon span{display:grid;place-items:center;width:40px;height:40px;color:#152c32;background:#ffb153;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff4ca;box-shadow:0 0 0 6px #ffae4244,0 0 26px #ff8a21,0 4px 8px #122c35}
+#beacon span:before{content:attr(data-icon);transform:rotate(45deg);font-size:17px;font-weight:800}
+#beacon span{font-size:0}
+#beacon:hover span,#beacon:focus-visible span{background:#fff3b4}
+#intro,#drive{pointer-events:none}
+:is(#intro,#drive) :is(button,a){pointer-events:auto}
+#drive{width:48%;max-width:490px}
+#drive h2{font-size:clamp(30px,3.2vw,45px);margin:16px 0;outline:none;text-wrap:balance}
+#drive p{max-width:none;line-height:1.45}
+#options{display:grid;gap:9px;margin:18px 0 12px}
+#options button,#options a{display:block;text-decoration:none;font-weight:650;text-align:left;border-radius:11px;padding:12px 16px;color:white;font-size:16px;background:#0c3643ee;border:1px solid #71959f}
+#options button:hover,#options a:hover,#options button.next{background:#ffbb72;color:#092d37;border-color:#ffbb72}
+#options button[aria-disabled=true]{color:#ffdeb8;border-color:#ffa565;background:#502e20}
+#drive #feedback{font-size:15px;color:#ffdb9f}
+.driveNav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.driveNav button,.driveNav a{font-size:14px;background:transparent;color:white;min-height:44px;display:flex;align-items:center}
+#intro #tour{color:#dcebef;margin-left:12px;font-size:14px}
+@media(min-width:741px) and (max-width:1100px){
+ #bay{right:-9%}
+ .vista:after{background:linear-gradient(90deg,#082e3b 18%,#082e3bec 37%,transparent 66%)}
+ #intro p{max-width:46%}
+}
+@media(max-width:740px){
+ .welcome .vista{min-height:0;padding-top:clamp(178px,56vw,390px)}
+ #bay{width:100%;top:0;right:0;transform:none}
+ .vista:after{background:linear-gradient(180deg,transparent 44vw,#082e3b 61vw)}
+ #drive{width:100%;max-width:none}
+ #intro #tour{display:block;margin:10px 0 0}
+ #drive h2{margin:8px 0;font-size:27px}
+ #options{margin:12px 0}
+ #beacon{height:46px;width:46px}
+ #beacon span{width:32px;height:32px}
+ .driveNav{gap:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #beacon span{transition:scale .18s ease}
+ #beacon:hover span{scale:1.1}
+ #options button{animation:reveal .24s ease-out}
+}
+
+#headlights{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);background:transparent;border:none;width:max(44px,10%);height:max(44px,12%);border-radius:45%;padding:0}
+#headlights:hover{box-shadow:0 0 24px #ffbc5959}
+#mission:focus-visible{box-shadow:none;text-decoration:underline;text-decoration-color:#ffb661;text-decoration-thickness:2px;text-underline-offset:6px}
+#drive .driveNav a{background:#082e3bdb;border-radius:6px;padding:0 5px}
+@media(min-width:741px) and (max-width:1150px){
+ #intro #tour{display:block;width:fit-content;margin:10px 0 0}
+ .vista:after{background:linear-gradient(90deg,#082e3b 24%,#082e3bed 38%,transparent 66%)}
+}
+@media(forced-colors:active){#headlights{display:none}}
