@@ -63,6 +63,14 @@ header svg{flex:none}
  #send{margin:10px 12px}
 }
 @media(max-height:460px){main:has(#start[hidden]) header{display:none}main:has(#start[hidden]) footer{padding:3px 0}}
+/* Shared night-route palette. Keep the transcript high contrast. */
+:root{--ink:#102f39;--muted:#47616a;--line:#d5e1e3;--accent:#b83b0d}
+body{background:radial-gradient(circle at 80% 0,#205363,transparent 60%),#062631}
+main{box-shadow:0 26px 75px #001a2490}
+header{background:#0c3d4c;border-bottom:3px solid #ffab55}
+#start input:focus-visible,#message:focus-visible{outline-color:#007573}
+#thread{background:#eff5f5}
+#thread p.me{background:#0d5261;color:white}
 </style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><div class="sandbox">REVIEWER SETUP</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
 <script>
 "use strict";const $=id=>document.getElementById(id);let handle="",busy=false,cursor=0,suppressed=false;

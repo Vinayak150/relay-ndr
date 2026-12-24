@@ -38,6 +38,13 @@ var page = func() []byte {
 	}
 	return bytes.Replace(source, []byte("{/*approved*/}"), payload, 1)
 }()
+
+//go:embed city.webp
+var city []byte
+
+// Keep the illustration out of the reviewer payload and off the network.
+var landingPage = bytes.Replace(page, []byte("/*city*/"), []byte("--city:url(data:image/webp;base64,"+base64.StdEncoding.EncodeToString(city)+");"), 1)
+
 var reviewPage = func() []byte {
 	scripts := map[string]map[string]string{}
 	for _, lang := range []string{"en", "hi", "ta"} {
@@ -148,7 +155,7 @@ func New(run recovery.Runner, access Access) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		if (r.URL.Path == "/" || r.URL.Path == "/review") && r.Method == "GET" {
 			if r.URL.Path == "/review" {
 				w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; media-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
@@ -157,7 +164,7 @@ func New(run recovery.Runner, access Access) http.Handler {
 			if r.URL.Path == "/review" {
 				w.Write(reviewPage)
 			} else {
-				w.Write(page)
+				w.Write(landingPage)
 			}
 			return
 		}

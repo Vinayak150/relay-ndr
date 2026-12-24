@@ -226,6 +226,111 @@ body{background:radial-gradient(ellipse at 80% 0,#e2eafa,transparent 44rem),var(
 }
 @media(max-width:600px){#metrics button{padding:7px 9px;font-size:13px}#route:not([hidden]){grid-template-columns:1fr 1fr}#route button{font-size:14px;padding:10px}}
 @media(forced-colors:active){#route [aria-current=true],#inbox [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}
+/* The route illustration lives on the landing page only. */
+:root{--ink:#102f39;--paper:#f2f6f6;--muted:#47616a;--line:#d5e1e3;--accent:#b83b0d}
+body{background:var(--paper)}
+body>header{background:#072b36;border-bottom:1px solid #ffffff21;box-shadow:none}
+body:has(#welcome:not([hidden])){background:#062631;color:white}
+main:has(#welcome:not([hidden])){margin-top:clamp(14px,2.2vw,36px)}
+.welcome{display:block;padding:0;background:#0a3340;border:1px solid #ffffff24;border-radius:22px;overflow:hidden;box-shadow:0 20px 48px #00141e3b}
+.vista{/*city*/isolation:isolate;position:relative;padding:clamp(36px,4.1vw,66px)}
+.vista:before,.vista:after{content:"";position:absolute;inset:0;z-index:-1}
+.vista:before{background:var(--city,none) right 53%/69% auto no-repeat}
+.vista:after{background:linear-gradient(90deg,#082e3b 30%,#082e3bf5 36%,#082e3bbf 43%,transparent 65%)}
+.vista .eyebrow,.vista em,.manifest .eyebrow{color:#ffc07c}
+.vista h2{font-size:clamp(44px,4.9vw,74px);line-height:1.02;margin:22px 0 16px}
+.vista p{color:#d6e8ec;max-width:min(43%,41ch);font-size:clamp(16px,1.28vw,19px)}
+.vista small{color:#c3d8df}
+.vista .cta{border-radius:10px;min-height:48px;color:#fff;border-color:#a0bbc4;background:#082e3bcc}
+.vista .cta:hover{background:#184a5a}
+.vista .cta.primary{background:#ffac5d;color:#2d1908;border-color:#ffb467;box-shadow:0 3px 16px #ff8e261a}
+.vista .cta.primary:hover{background:#ffc17d;transform:translateY(-2px)}
+.vista :focus-visible,#access :focus-visible{outline-color:#ffbd70}
+.welcome .manifest{position:relative;display:grid;grid-template-columns: auto minmax(0,1fr);grid-template-rows:max-content 1fr;align-items:start;gap:9px 4%;border-top:1px solid #ffffff29;border-radius:0;background:#0d3946;padding:24px 4%;box-shadow:none}
+.manifest .eyebrow{padding-left:1px}
+#sampleId{color:white}
+.manifest .scene{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:17em;font-size:5px}
+.manifest .scene:after{display:none}
+.manifest .choices,.manifest .eyebrow{margin:0 0 0 98px}
+.manifest .choices{gap:4px}
+.manifest .choices button{border-radius:8px;padding:7px 11px;font-size:13px}
+.manifest .receipt{align-self:stretch;grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 18px;background:none;border-left:1px dashed #71919a;padding:2px 0 2px 7%;box-shadow:none;border-radius:0;color:white}
+.manifest .receipt p{color:#c7dce1;font-size:14px;margin:0}
+.receipt a{display:inline-flex;align-items:center;color:#ffc488;border:0;padding:0;grid-row:1/3;grid-column:2;min-height:44px}
+#access{background:transparent;border-color:#45646d}
+#access summary,main:has(#welcome:not([hidden])) #guide{color:#d1e2e6}
+main:has(#welcome:not([hidden])) #guide summary{color:#d2e7ed}
+main:has(#welcome:not([hidden])) #guide a{color:#ffbc7c}
+#auth input{color:var(--ink)}
+@media(min-width:1001px) and (max-width:1230px){
+ .manifest .receipt{display:block}.receipt a{min-height:32px}
+ .vista:before{background-size:auto 100%;background-position:115% 50%}
+ .vista:after{background:linear-gradient(90deg,#082e3b 25%,#082e3be8 39%,transparent 65%)}
+}
+@media(max-width:1000px){
+ .vista:before{background-size:cover;background-position:75% 50%}
+ .vista:after{background:linear-gradient(90deg,#062631 0%,#062631ed 32%,#0626317a 60%,transparent)}
+ .vista p{max-width:50%}
+ .welcome .manifest{display:flex;flex-direction:column;align-items:stretch;padding:22px}
+ .manifest .scene{top:18px;left:20px;transform:none}
+ .manifest .receipt{padding:15px 0 0;border:0;border-top:1px dashed #72929b;margin-top:10px}
+}
+@media(max-width:740px){
+ .welcome .vista{padding:clamp(166px,51vw,350px) 6% 22px}
+ .vista:before{background-size:100% auto;background-position:top}
+ .vista:after{background:linear-gradient(180deg,transparent 37vw,#082e3b 60vw)}
+ .vista p{max-width:42ch;font-size:15px}
+ .vista h2{font-size:clamp(28px,8.4vw,49px);margin:12px 0}
+ .vista .eyebrow{font-size:10px;text-shadow:0 1px 5px #03232b}
+ .manifest .receipt{display:block}
+ .welcome .manifest{padding:18px 6%}
+ .manifest .scene{font-size:3px;top:6px;left:auto;right:6%}
+ .manifest .choices,.manifest .eyebrow{margin:0}
+ .manifest .eyebrow{font-size:10px;padding:9px 0 11px}
+ .manifest .choices button{padding:7px 5px;font-size:12px}
+ .receipt a{margin-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes approach{from{transform:scale(1.045)}to{transform:scale(1)}}
+ .vista:before{animation:approach 1.1s cubic-bezier(.2,.75,.4,1)}
+ .manifest:focus-within .parcel{translate:0 -4px}
+}
+@media(forced-colors:active){.vista:before,.vista:after{display:none}.welcome .vista{padding:5%}}
+#metrics{background:#dde9eb}
+#metrics button[aria-pressed=true],#replyReview header{background:#0d4253}
+#inbox .row[aria-pressed=true]{background:linear-gradient(95deg,#e2f2f2,#f2fafa);box-shadow:inset 4px 0 #06766f}
+#workspace #proof>div{background:#f5f9f9}
+#route button:is(:hover,[aria-current=true]){border-color:#107573;background:#ebf8f7;box-shadow:inset 0 -3px #107573}
+#route span,#guide summary{color:#076366}
+#practice strong{background:#e0f3ee;color:#205a51;border-color:#bee2db}
+#replay{margin:14px 0}
+#replay summary{width:fit-content;max-width:100%;padding:10px 16px;background:#0c3d4c;color:white;border-radius:9px;font-size:14px}
+#replay summary::marker{color:#ffb364}
+#replay[open] summary{border-radius:10px 10px 0 0}
+.player{background:linear-gradient(120deg,#0c3d4c,#052732);color:#e5f1f2;border-radius:0 12px 12px 12px;padding:16px;font-size:13px}
+.player .eyebrow{color:#ffbf7d}
+#position{font:600 13px var(--mono)}
+#frame{border-left:3px solid #8fcec7;background:#ffffff0f;padding:11px 14px;margin:12px 0 0;border-radius:0 9px 9px 0;min-height:100px}
+#frame:is([data-role=verification],[data-role=dispatch]){border-color:#ffb560}
+#speaker{text-transform:capitalize;color:#b3dcd9}
+#quote{margin:5px 0 0;line-height:1.6;font-size:16px;color:white}
+#seek{display:block;width:100%;padding:0;cursor:pointer;accent-color:#ffb363;margin:0;background:transparent}
+.transport{display:flex;gap:7px}
+.transport button{color:white;background:#ffffff10;border-color:#ffffff70;min-width:44px}
+.transport button:enabled:hover{background:#ffffff30}
+.transport button:disabled{opacity:.45;cursor:default}
+.player :focus-visible{outline-color:#ffc57e;box-shadow:none}
+#play{min-width:88px;background:#ffc27f;color:#1c282d}
+#play:enabled:hover{background:#ffdbab}
+#eventAt{font-size:12px;color:#c2dbe0}
+#chapters{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+#chapters button{border:none;border-bottom:3px solid #649299;border-radius:5px 5px 0 0;flex:auto;background:#ffffff08;color:#d9e9eb;min-height:40px;padding:7px 9px;font-size:13px}
+#chapters button:hover{background:#ffffff18}
+#chapters button[aria-current=step]{border-color:#ffbf7d;color:#ffd59c;background:#ffffff12}
+@media(prefers-reduced-motion:no-preference){
+ #chapters button{transition:background-color .18s,border-color .18s}
+}
+@media(min-width:941px){#inbox{position:sticky;top:0}.queue{max-height:calc(100dvh - 166px);min-height:260px}}
 </style>
 </head>
 <body>
@@ -236,10 +341,10 @@ body{background:radial-gradient(ellipse at 80% 0,#e2eafa,transparent 44rem),var(
 </header>
 <main>
 <section id="welcome" class="welcome">
-<div><div class="eyebrow">Delivery recovery &nbsp; / &nbsp; India AI Open</div>
-<h2>Give failed deliveries<br><em>a second chance.</em></h2>
-<p>Pick up a multilingual chat, check a missing carrier receipt and see how Relay prevents a duplicate booking.</p>
-<div class="ctas"><a class="cta primary" href="/review">Open reviewer demo <span aria-hidden="true">→</span></a><a class="cta" id="tour" href="#guide">90-second guide</a></div>
+<div class="vista"><div class="eyebrow">Delivery recovery &nbsp; / &nbsp; India AI Open</div>
+<h2>Missed delivery.<br><em>Second chance.</em></h2>
+<p>A customer said yes. The carrier went silent. Replay the conversation and decide whether it’s safe to book again.</p>
+<div class="ctas"><a class="cta primary" href="/review#SEA-2187">Open reviewer demo <span aria-hidden="true">→</span></a><a class="cta" id="tour" href="#guide">90-second guide</a></div>
 <small>5 synthetic cases &nbsp; · &nbsp; No sign-in or live messages</small></div>
 <div class="manifest" id="manifest">
 <div class="eyebrow">Synthetic shipment · <span id="sampleId">SEA-2187</span></div>
@@ -249,7 +354,7 @@ body{background:radial-gradient(ellipse at 80% 0,#e2eafa,transparent 44rem),var(
 <button type="button" aria-pressed="false">Address</button>
 <button type="button" aria-pressed="false">STOP</button></div>
 <div class="receipt" aria-live="polite" aria-atomic="true"><strong id="sampleTitle">One request. No receipt.</strong>
-<p id="sampleText">The customer confirmed tomorrow afternoon. The carrier response went missing. Check before booking again.</p>
+<p id="sampleText">Follow the booking from customer confirmation to a missing carrier response.</p>
 <a id="sampleLink" href="/review#SEA-2187">Inspect this case →</a></div>
 </div></section>
 <details id="access"><summary>Operator sign-in</summary><form id="auth" autocomplete="off">
@@ -282,6 +387,19 @@ body{background:radial-gradient(ellipse at 80% 0,#e2eafa,transparent 44rem),var(
 <p id="meta" class="muted meta"></p>
 <div id="assignment" hidden><b></b><span></span></div>
 <div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
+<details id="replay" hidden>
+<summary>Replay <span id="frameCount"></span></summary>
+<div class="player">
+<div class="tools"><span class="eyebrow" id="record"></span><span id="position"></span></div>
+<div id="chapters" role="group" aria-label="Jump to a stage"></div>
+<div id="frame" aria-live="polite" aria-atomic="true"><b id="speaker"></b><p id="quote" dir="auto"></p></div>
+<input type="range" id="seek" min="1" aria-label="History event">
+<div class="tools">
+<div class="transport"><button type="button" id="prev" aria-label="Previous event">←</button>
+<button type="button" id="play">Play</button>
+<button type="button" id="next" aria-label="Next event">→</button></div>
+<small id="eventAt"></small></div>
+</div></details>
 <dl id="proof" hidden></dl>
 <section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
 <div class="actions">
@@ -636,6 +754,11 @@ function renderCase() {
   byId('voice').hidden=!(reviewing&&selected==='BAY-5931'&&!row?.mine&&row?.mode==='human');
   if(byId('voice').hidden)stopPreview();else showScript();
   byId('history').hidden = revision === undefined || stale;
+  if(loading || writing || byId('history').hidden){
+    pauseReplay();
+    replay.open=false;
+    replay.hidden=true;
+  }
   evidence.hidden=!byId('events').querySelector('[data-role=dispatch],[data-role=verification]');
   byId('refresh').hidden = !selected;
   byId('refresh').disabled = loading || writing;
@@ -704,6 +827,77 @@ async function poll() {
     if (polling === current) polling = undefined;
   }
 }
+// Replay reads the same snapshot as the history list. It never calls the desk API.
+const replay=byId('replay'), seek=byId('seek'), play=byId('play');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let clock;
+function pauseReplay(){
+  clearInterval(clock);
+  clock=undefined;
+  play.textContent=seek.value===seek.max?'Restart':'Play';
+}
+function showFrame(index){
+  const entry=byId('events').children[index-1];
+  if(!entry)return pauseReplay();
+  seek.value=index;
+  let active;
+  for(const chip of byId('chapters').children){
+    chip.removeAttribute('aria-current');
+    if(Number(chip.dataset.start)<=index)active=chip;
+  }
+  active?.setAttribute('aria-current','step');
+  const role=entry.dataset.role, text=entry.querySelector('p');
+  byId('speaker').textContent=role;
+  byId('quote').textContent=text.textContent;
+  byId('quote').lang=text.lang;
+  byId('frame').dataset.role=role;
+  byId('eventAt').textContent=entry.dataset.at+' IST';
+  byId('position').textContent=index+' / '+seek.max;
+  seek.setAttribute('aria-valuetext','Event '+index+' of '+seek.max+', '+role);
+  byId('prev').disabled=index===1;
+  byId('next').disabled=seek.value===seek.max;
+  if(!clock || byId('next').disabled)pauseReplay();
+}
+function bindReplay(){
+  const length=byId('events').childElementCount;
+  replay.hidden=length<2;
+  if(replay.hidden)return;
+  byId('record').textContent=selected+' · History only';
+  byId('frameCount').textContent=length+' events';
+  // Group consecutive roles, preserving interleaved checks and corrections.
+  const stages={customer:'Chat',assistant:'Chat',operator:'Operator',dispatch:'Dispatch',verification:'Check',control:'Control'};
+  const chapters=byId('chapters');
+  chapters.replaceChildren();
+  let previous;
+  Array.from(byId('events').children).forEach((entry,i)=>{
+    const label=stages[entry.dataset.role] || 'Event';
+    if(label===previous)return;
+    previous=label;
+    const jump=button(label,()=>stepTo(i+1));
+    jump.dataset.start=i+1;
+    jump.setAttribute('aria-label',label+' · event '+(i+1));
+    chapters.append(jump);
+  });
+  chapters.hidden=chapters.childElementCount<2;
+  seek.max=length;
+  showFrame(1);
+}
+function stepTo(index){pauseReplay();showFrame(index)}
+byId('prev').onclick=()=>stepTo(seek.valueAsNumber-1);
+byId('next').onclick=()=>stepTo(seek.valueAsNumber+1);
+seek.oninput=()=>stepTo(seek.valueAsNumber);
+play.onclick=()=>{
+  if(clock || calm.matches || !replay.open)return pauseReplay();
+  if(seek.value===seek.max)showFrame(1);
+  play.textContent='Pause';
+  clock=setInterval(()=>showFrame(seek.valueAsNumber+1),3200);
+};
+function motionPolicy(){pauseReplay();play.hidden=calm.matches}
+calm.addEventListener('change',motionPolicy);
+motionPolicy();
+replay.ontoggle=()=>{if(!replay.open)pauseReplay()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
+byId('backQueue').addEventListener('click',pauseReplay);
 async function loadCase() {
   if (!selected || loading || writing) return;
   const current = ++request;
@@ -729,6 +923,7 @@ async function loadCase() {
       return item;
     }));
     filterHistory(false);
+    if(reviewing)bindReplay();
     revision = detail.version;
     byId("workspace").setAttribute("data-enter","");
     stale = false;
