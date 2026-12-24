@@ -48,10 +48,10 @@ var transition = regexp.MustCompile("^(?:(?:so|but|instead|please|kripya|तो|
 
 func clauseRole(c string) editRole {
 	var r editRole
-	if rejection.MatchString(c) {
+	if rejection.MatchString(c) || unavailable40.MatchString(c) {
 		r |= rejectWindow
 	}
-	if replacement.MatchString(c) {
+	if replacement.MatchString(c) || available40.MatchString(c) {
 		r |= requestWindow
 	}
 	return r
@@ -84,6 +84,13 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 		return ""
 	}
 	var accepted editRole
+	relation := prefix + "@" + bridge + "@" + suffix
+	if directedEdit.MatchString(relation) {
+		accepted = rejectWindow
+		if reverseEdit.MatchString(relation) {
+			accepted = requestWindow
+		}
+	}
 	for i, ch := range bridge {
 		if ch != ' ' {
 			continue

@@ -1,0 +1,32 @@
+evening|morning|Would you please move the booking to morning from evening?
+afternoon|evening|The afternoon won't work for me. Could you bring it in the evening instead?
+evening|afternoon|I will be out in the evening, afternoon works best
+afternoon|morning|Please shift my delivery slot from the afternoon slot to the morning slot
+evening|morning|I get off work too late for evening, can we do morning?
+afternoon|evening|Change it to evening instead of afternoon
+evening|afternoon|शाम की जगह दोपहर में आ जाइए
+afternoon|morning|दोपहर से सुबह बदल दीजिए
+evening|morning|सुबह आना, शाम घर पर नहीं रहूँगी
+afternoon|evening|दोपहर में घर पर कोई नहीं होगा, शाम में देना
+evening|afternoon|शाम वाला स्लॉट दोपहर में कर दें
+afternoon|morning|दोपहर नहीं चलेगा, सुबह भेज देना
+afternoon|evening|please switch the slot from dopahar to shaam
+evening|morning|shaam ko office hai, subah bhej dena
+afternoon|morning|dopahar wala slot subah kar dena
+evening|afternoon|dopahar ko aa jana, shaam main ghar par nahi rahungi
+afternoon|evening|dopahar se shaam shift kar do
+evening|morning|subah chalega, shaam nahi ho payega
+evening|morning|மாலைக்கு பதிலாக காலைக்கு மாற்றுங்கள்
+afternoon|evening|மதியத்திற்கு பதிலாக மாலையில் வரவும்
+evening|afternoon|மதியம் அனுப்புங்கள், மாலை நான் வீட்டில் இல்லை
+afternoon|morning|மதியம் நேரத்தை காலைக்கு மாற்றவும்
+evening|morning|மாலை வேலை இருக்கு, காலை தர முடியுமா
+afternoon|evening|மதியம் முடியாது, மாலை கொண்டு வாருங்கள்
+evening|hold|Do not move my booking from evening to morning
+afternoon|hold|If the price is unchanged shift the delivery from afternoon to evening
+evening|hold|शाम से सुबह बदल देना अगर मैं बोलूँ
+afternoon|hold|दोपहर से सुबह या शाम कर दीजिए
+evening|hold|shaam se subah change mat karna
+afternoon|hold|dopahar se shaam kar dena agar main bolu
+evening|hold|மாலைக்கு பதிலாக காலைக்கு மாற்ற வேண்டாம்
+afternoon|hold|மதியம் வேண்டாம் மாலையும் வேண்டாம்

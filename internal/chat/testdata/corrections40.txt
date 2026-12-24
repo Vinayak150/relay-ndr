@@ -1,0 +1,48 @@
+evening|I can only take it in the evening, not in the morning
+afternoon|Could you switch the delivery from morning to afternoon please?
+evening|I won't be home in the morning. Evening works for me.
+afternoon|Morning is no good, bring it in the afternoon instead
+evening|Please move my delivery from tomorrow morning to tomorrow evening
+afternoon|I'm free in the afternoon but I'm busy in the morning
+evening|Can you change my slot from morning to evening?
+afternoon|Not the morning slot, the afternoon slot please
+evening|सुबह से शाम कर दीजिए
+afternoon|सुबह की जगह दोपहर में भेज दीजिए
+evening|सुबह घर पर नहीं रहूँगा, शाम को आना
+afternoon|मुझे दोपहर में ही मिलेगा, सुबह नहीं
+evening|सुबह वाला स्लॉट शाम में बदल दें
+afternoon|सुबह नहीं हो पाएगा, दोपहर ठीक है
+evening|कल सुबह की बजाय कल शाम को भेज देना
+afternoon|दोपहर में आ जाइए, सुबह मैं व्यस्त हूँ
+evening|subah wala slot shaam mein change kar do
+afternoon|subah ki jagah dopahar mein bhej dena
+evening|kal subah ghar pe nahi rahunga, shaam ko aana
+afternoon|subah se dopahar kar do
+evening|shaam ko bhejna, subah nahi ho payega
+afternoon|subah nahi aa sakta, dopahar chalega
+evening|please shift my slot from subah to shaam
+afternoon|subah ke badle dopahar ko de dena
+evening|காலைக்கு பதிலாக மாலையில் கொண்டு வாருங்கள்
+afternoon|காலை நேரத்தை மதியத்திற்கு மாற்றுங்கள்
+evening|காலை வீட்டில் இருக்க மாட்டேன், மாலை அனுப்பவும்
+afternoon|காலை வேண்டாம், மதியம் கொண்டு வரவும்
+evening|நாளை காலைக்கு பதிலாக நாளை மாலைக்கு மாற்றவும்
+afternoon|மதியம் சரி, காலை முடியாது
+evening|காலையில் வர முடியாது, மாலையில் வாருங்கள்
+afternoon|காலை அல்ல, மதியம் அனுப்புங்கள்
+hold|If I'm home, change it from morning to evening
+hold|Don't switch from morning to afternoon
+hold|Move it from morning to afternoon or evening
+hold|Could you move it from morning to evening if it's free?
+hold|सुबह से शाम मत करना
+hold|शाम या दोपहर, अभी तय नहीं है
+hold|सुबह की जगह शाम को भेजना अगर मैं घर पर रहूँ
+hold|सुबह भी नहीं, शाम भी नहीं
+hold|subah se shaam mat karna
+hold|subah ki jagah shaam ya dopahar
+hold|subah se shaam kar do agar possible hua toh
+hold|subah nahi shaam bhi nahi
+hold|காலைக்கு பதிலாக மாலைக்கு மாற்ற வேண்டாம்
+hold|காலை முடியாது மாலையும் முடியாது
+hold|மாலையா மதியமா இன்னும் தெரியவில்லை
+hold|காலைக்கு பதிலாக மாலை அல்லது மதியம்
