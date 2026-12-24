@@ -64,15 +64,27 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 		if json.Unmarshal([]byte(pred[i]), &p) != nil || p.Row != i+1 {
 			t.Fatal("invalid prediction")
 		}
+		before := calls
 		old := simulate(a[0], a[2], nil, v, func() (chat.Frame, bool) {
 			x, ok := prior[i+1]
 			if !ok {
 				t.Fatal("missing prior", i+1)
 			}
+			if calls != before {
+				t.Fatal("duplicate inference", i+1)
+			}
 			calls++
 			tokens += x.Tokens
 			return x.Frame, true
 		})
+		// M41 resolves the pinned work-conflict example without inference.
+		// Keep strict routing checks for every other prior and check the result.
+		if _, planned := prior[i+1]; planned {
+			bypass := suite == "scope155" && i+1 == 84
+			if (calls == before) != bypass || bypass && old != a[1] {
+				t.Fatal("routing drift", suite, i+1, old)
+			}
+		}
 		got := simulateAssessment(a[0], a[2], nil, v, func() (chat.Frame, bool) { x, ok := prior[i+1]; return x.Frame, ok }, &p.Assessment)
 		previous := got
 		got = simulateVersion(a[0], a[2], nil, v, func() (chat.Frame, bool) { x, ok := prior[i+1]; return x.Frame, ok }, &p.Assessment, true)
@@ -108,7 +120,11 @@ func evaluateEmbeddings(t *testing.T, suite, priorName, rawHash, outHash, priorH
 		}
 		langs[a[0]] = n
 	}
-	if calls != len(prior) {
+	expectedCalls := len(prior)
+	if suite == "scope155" {
+		expectedCalls--
+	}
+	if calls != expectedCalls {
 		t.Fatal("routing drift")
 	}
 	g := scores[5]

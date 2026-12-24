@@ -1,0 +1,44 @@
+morning|afternoon|The morning is too early for me. Can you send it in the afternoon?
+evening|morning|Morning works best for me, I won't be available in the evening.
+morning|evening|I get off work too late for morning. Could we do evening instead?
+afternoon|evening|I have a meeting in the afternoon, bring it in the evening.
+evening|afternoon|Can you reschedule the order to afternoon instead of evening?
+afternoon|morning|Nobody will be home in the afternoon, please deliver in the morning.
+morning|evening|Could you shift the booking from morning to evening please?
+evening|afternoon|The evening doesn't work for me, the afternoon slot please.
+morning|evening|सुबह में घर पर कोई नहीं होगा, शाम को देना
+afternoon|morning|दोपहर को ऑफिस है, सुबह भेज देना
+evening|morning|शाम को घर पर नहीं रहूँगी, सुबह आ जाइए
+morning|afternoon|सुबह के बजाय दोपहर को भेज दीजिए
+afternoon|evening|दोपहर में मैं बाहर हूँ, शाम में आना
+evening|afternoon|शाम से दोपहर बदल दो
+morning|evening|सुबह मीटिंग है इसलिए शाम को डिलीवरी कर देना
+evening|morning|सुबह ठीक है, शाम नहीं चलेगा
+morning|evening|subah ko office hai, shaam ko bhejna
+afternoon|morning|dopahar ghar pe nahi rahungi, subah aa jana
+evening|afternoon|shaam ko kaam hai, dopahar mein bhej do
+afternoon|evening|dopahar nahi ho payega, shaam chalega
+morning|afternoon|please shift the booking from subah to dopahar
+evening|morning|shaam me koi ghar pe nahi hoga, subah de dena
+morning|evening|subah se shaam change kar dena
+afternoon|morning|subah bhej dena, dopahar ko office hai
+morning|evening|காலை வேலை இருக்கு, மாலை தர முடியுமா
+afternoon|evening|மதியம் வீட்டில் இருக்க மாட்டேன், மாலை கொண்டு வரவும்
+evening|morning|மாலைக்கு பதிலாக காலை கொண்டு வாருங்கள்
+morning|afternoon|காலையில் வேலை இருக்கிறது, மதியம் அனுப்புங்கள்
+evening|afternoon|மாலை முடியாது, மதியம் சரி
+afternoon|morning|மதியம் வீட்டில் யாரும் இருக்க மாட்டார்கள், காலை வரவும்
+morning|evening|காலை நேரத்தை மாலைக்கு மாற்ற முடியுமா
+evening|morning|காலை தாருங்கள், மாலை வேலை இருக்கு
+morning|hold|Morning won't work but don't change it to evening.
+evening|hold|I work in the evening. Can we do morning or afternoon?
+morning|hold|The morning won't work, try afternoon if I confirm.
+afternoon|hold|दोपहर में घर पर कोई नहीं होगा, शाम को भी नहीं
+morning|hold|सुबह ऑफिस है, शाम को मत भेजना
+evening|hold|शाम नहीं चलेगा, सुबह या दोपहर में आना
+morning|hold|subah ko office hai, shaam ko mat bhejna
+afternoon|hold|dopahar ko office hai, shaam ya subah
+evening|hold|shaam ko office hai, subah bhej dena agar main bolu
+evening|hold|மாலை வேலை இருக்கு, காலை வேண்டாம்
+morning|hold|காலை வேலை இருக்கு, மாலை அல்லது மதியம்
+afternoon|hold|மதியம் முடியாது, காலை கூட முடியாது

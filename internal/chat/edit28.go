@@ -30,7 +30,7 @@ var rejection = regexp.MustCompile("^(?:" +
 	"|@ (?:நேரத்திற்கு )?inplaceof|@ மிகவும் சீக்கிரம்" +
 	"|i(?:'ll| will) be (?:away|out|busy) in the @|(?:मैं|main) @ (?:बाहर रहूँगा|bahar rahunga)" +
 	"|(?:i(?: am|'m) (?:not available|not free|busy|away|out|at work|in class)|i (?:can't|cannot|won't be able to) (?:receive|accept|take) (?:the parcel|it|delivery)) (?:in the )?@" +
-	"|@ (?:won't work|isn't possible|is (?:too early|too late|out|not possible|bad for work)|doesn't work)(?: for me)?" +
+	"|" + unsuitableEN +
 	"|(?:मैं |main |நான் |இதை )?@ (?:ko |को )?(?:नहीं|नहीं चल पाएगा|उपलब्ध नहीं हूँ|नहीं चलेगा|बहुत जल्दी है|बाहर है|मुझे नहीं मिलना|मैं (?:बाहर|व्यस्त) हूँ|nahi|nahin|nahi chalega|available nahi hoon|nahi ho payega|bahut (?:jaldi|early) hai|outside|mujhe nahi milna|main (?:busy|bahar) hoon|நான் வெளியில் இருப்பேன்|எனக்கு வர வேண்டாம்|வர முடியாது|நான் வீட்டில் இல்லை|முடியாது|அல்ல)" +
 	"|not (?:in the )?@|@ (?:nahi hai|வேண்டாம் எனக்கு)" +
 	")$")
@@ -42,19 +42,19 @@ var replacement = regexp.MustCompile("^(?:" +
 	"|(?:please )?(?:make it|move it to|reschedule for|switch to|shift it to|change it to|i prefer|i can receive it|i am available|i'm available) @(?: instead)?" +
 	"|@ (?:works(?: best)?(?: for me)?|is better|is fine|would be better|please|kaam karega|best hai|theek hai|sahi hai|ठीक है|बेहतर है|சரி|நல்லது)" +
 	"|(?:please )?(?:इसे |इसे केवल |இதை )?@(?: ko| में| को| ही| மட்டும்| நேரத்தில்)? (?:delivery (?:karo|karein|kar do|kar dena)|deliver (?:karo|karein|kar do|kar dena)|bhej dena|aana|bhej do|kar do|कर दें|कर दीजिए|डिलीवरी (?:करें|कर दो|करना|कर दीजिए)|डिलीवर करें|भेज दें|के लिए शेड्यूल करें|டெலிவரி செய்யவும்|அனுப்பவும்|டெலிவரி வேண்டும்)" +
-	"|(?:actually |यह वास्तव में |அது உண்மையில் )?@(?: है)?" +
 	")$")
+var bareWindow = regexp.MustCompile("^(?:actually |यह वास्तव में |அது உண்மையில் )?@(?: है)?$")
 var transition = regexp.MustCompile("^(?:(?:so|but|instead|please|kripya|तो|इसलिए|लेकिन|isliye|toh|lekin|எனவே|ஆனால்|அதனால்) )+")
 
-func clauseRole(c string) editRole {
-	var r editRole
-	if rejection.MatchString(c) || unavailable40.MatchString(c) {
-		r |= rejectWindow
+func signedEdit(old, next string) bool {
+	explicit := replacement.MatchString(next) || available40.MatchString(next)
+	if !explicit && !bareWindow.MatchString(next) {
+		return false
 	}
-	if replacement.MatchString(c) || available40.MatchString(c) {
-		r |= requestWindow
-	}
-	return r
+	// Preserve existing shorthand, but a work or household conflict alone
+	// cannot turn a bare time mention into a delivery request.
+	return rejection.MatchString(old) || unavailable40.MatchString(old) ||
+		explicit && conflict41.MatchString(old)
 }
 
 // Enumerate every possible clause boundary. Retain a single direction
@@ -95,12 +95,12 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 		if ch != ' ' {
 			continue
 		}
-		left := clauseRole(prefix + "@" + bridge[:i])
-		right := clauseRole(transition.ReplaceAllString(bridge[i+1:]+"@"+suffix, ""))
-		if left&requestWindow != 0 && right&rejectWindow != 0 {
+		left := prefix + "@" + bridge[:i]
+		right := transition.ReplaceAllString(bridge[i+1:]+"@"+suffix, "")
+		if signedEdit(right, left) {
 			accepted |= requestWindow
 		}
-		if left&rejectWindow != 0 && right&requestWindow != 0 {
+		if signedEdit(left, right) {
 			accepted |= rejectWindow
 		}
 	}

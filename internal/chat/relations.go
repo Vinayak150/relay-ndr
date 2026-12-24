@@ -24,7 +24,17 @@ var reverseEdit = regexp.MustCompile("^" + enChange + "to ")
 // participate in the existing all-boundaries agreement check.
 const whenEN = "(?:in the |during the )?@"
 const whoEN = "i (?:am|will be)|i'm|i'll be"
+const unsuitableEN = "@ (?:won't work|isn't possible|is (?:too early|too late|out|not possible|bad for work)|doesn't work)(?: for me)?"
+const whenHI = "@(?: ko| mein| को| में)?"
 const placeHI = "(?:घर (?:पर|पे)|ghar (?:par|pe))"
+
+var conflict41 = regexp.MustCompile("^(?:" +
+	"the " + unsuitableEN +
+	"|i (?:get off work|finish work|leave work) too late for (?:the )?@" +
+	"|" + whenHI + " " + placeHI + " (?:कोई नहीं होगा|koi nahin? hoga)" +
+	"|" + whenHI + " (?:office|काम|ऑफिस|kaam) (?:hai|है)" +
+	"|@ (?:எனக்கு )?வேலை (?:இருக்கு|இருக்கிறது)" +
+	")$")
 
 var unavailable40 = regexp.MustCompile("^(?:" +
 	"(?:i (?:won't|will not) be (?:home|free|available|there)|(?:" + whoEN + ") (?:not home|unavailable|busy|out|away)) " + whenEN +
@@ -35,6 +45,7 @@ var unavailable40 = regexp.MustCompile("^(?:" +
 var available40 = regexp.MustCompile("^(?:" +
 	"(?:(?:" + whoEN + ") (?:free|available)|i can (?:only )?(?:take|receive|accept) (?:it|the delivery|the parcel)) " + whenEN +
 	"|(?:please )?(?:the )?@ slot please" +
-	"|(?:कृपया |please )?@(?: ko| mein| को| में)? (?:भेज दीजिए|भेज देना|आ जाइए|आना|दे देना|bhejna|de dena|aa jana|chalega|bhej dijiye)" +
-	"|(?:please )?@ (?:கொண்டு (?:வாருங்கள்|வரவும்)|அனுப்புங்கள்|வாருங்கள்|வரவும்|கொடுக்கவும்|வாங்க)" +
+	"|(?:can|could) we (?:please )?do (?:the )?@(?: instead)?" +
+	"|(?:कृपया |please )?" + whenHI + " (?:भेज दीजिए|भेज देना|आ जाइए|आना|दे देना|देना|bhejna|de dena|aa jana|chalega|bhej dijiye)" +
+	"|(?:please )?@ (?:கொண்டு (?:வாருங்கள்|வரவும்)|அனுப்புங்கள்|வாருங்கள்|வரவும்|கொடுக்கவும்|வாங்க|(?:தர|கொடுக்க|அனுப்ப) முடியுமா)" +
 	")$")
