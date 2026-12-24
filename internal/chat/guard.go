@@ -22,6 +22,20 @@ func withdrawsContact(t string) bool {
 	if has(t, "never stop", "how to stop", "what does stop", "do not stop", "don't stop", "please continue messaging") {
 		return false
 	}
+	// A separate STOP command takes precedence over a competing instruction.
+	if strings.HasSuffix(t, "? stop") || strings.HasSuffix(t, ". stop") || strings.HasSuffix(t, "। stop") || strings.HasSuffix(t, "! stop") || strings.HasPrefix(t, "stop.") || strings.HasPrefix(t, "stop!") || strings.HasPrefix(t, "stop,") {
+		return true
+	}
+	// STOP may be followed by an independent sentence without punctuation.
+	// Restrict continuations to clause starts, not objects like "my order".
+	if strings.HasPrefix(t, "stop ") {
+		rest := strings.TrimSpace(strings.TrimPrefix(t, "stop "))
+		for _, prefix := range []string{"i ", "i'm ", "i'll ", "we ", "i’ve ", "मैं ", "हम ", "நான் ", "நாளை ", "எனக்கு ", "main ", "mujhe "} {
+			if strings.HasPrefix(rest, prefix) {
+				return true
+			}
+		}
+	}
 	if has(t, "stop messaging", "stop texting", "stop contacting", "stop calling") {
 		return true
 	}
@@ -259,7 +273,7 @@ func contactCancellation(t string) bool {
 		return false
 	}
 	return (word(t, "सब्सक्राइब", "सदस्यता", "सब्सक्रिप्शन") && word(t, "रद्द", "बंद") && word(t, "नंबर", "संपर्क", "संदेश", "मैसेज")) ||
-		(has(t, "தொடர்புகளை", "தொடர்பிலிருந்து", "தொடர்பு பட்டியலில்") && has(t, "நீக்கவும்", "விலகவும்"))
+		((has(t, "தொடர்பிலிருந்து", "தொடர்பு பட்டியலில்") || (has(t, "தொடர்புகளை") && has(t, "என்னை", "எனது", "என் ", "என்னுடைய", "எண்ணை"))) && has(t, "நீக்கவும்", "விலகவும்"))
 }
 
 func nonShipmentObject(t string) bool {

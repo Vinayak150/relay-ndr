@@ -129,7 +129,7 @@ func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier
 		return r
 	}
 	f, ok := infer()
-	if !ok || f.Stance != "request" {
+	if !ok || otherTask(raw) || unresolvedConsent20(raw) || f.Stance != "request" {
 		return r
 	}
 	if label == "stop" && f.Intent == "unsubscribe" {

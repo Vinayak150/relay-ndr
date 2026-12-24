@@ -84,7 +84,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		return r
 	}
 	proposal := r.Kind == "confirm" && s.Pending != nil && s.Revision > before && (s.Pending.Action == "reattempt" || s.Pending.Action == "payment-mode")
-	if r.Kind == "confirm" && s.Pending != nil && s.Pending.Revision > before && s.Pending.Action != "address" && (differentObject19(raw) || outside19(raw)) {
+	if r.Kind == "confirm" && s.Pending != nil && s.Pending.Revision > before && (unresolvedConsent20(raw) || s.Pending.Action != "address" && (differentObject19(raw) || outside19(raw))) {
 		return s.withhold18()
 	}
 	if prior != nil && prior.Revision == before && before > 0 && (r.Kind == "redirect" || proposal) {

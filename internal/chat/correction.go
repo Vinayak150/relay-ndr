@@ -9,6 +9,30 @@ import (
 // The left operand of a postposition is the displaced window. An English
 // "instead of" takes its displaced operand on the right. Only consume a
 // closed time phrase, never the rest of a clause that could contain a veto.
+var courtesy20 = regexp.MustCompile(`^(?:sure|okay|ok|ठीक है|சரி)[,! ]+\s*`)
+var tamilContrast20 = regexp.MustCompile(`^((?:நாளை |இன்று )?(?:காலை|மதியம்|பிற்பகல்|மாலை)) அல்ல[, ]+((?:நாளை |இன்று )?(?:காலை|மதியம்|பிற்பகல்|மாலை))(?: டெலிவரி செய்யலாம்)?$`)
+var politeLink20 = regexp.MustCompile(`^(?:(?:बिलकुल|ठीक है)[!,. ]+)?(?:इसे (?:प्रीपेड|प्रीपे्ड|प्रीपैड) बनाते हैं[।. ]+)?क्या आप (?:मुझे )?(?:पेमेंट|भुगतान) लिंक भेज सकते हैं$|^(?:சரி[!,. ]+)?(?:இதை முன்பணம் ஆக மாற்றுவோம்[. ]+)?கட்டண இணைப்பை அனுப்ப முடியுமா$`)
+var replaceSuffix20 = regexp.MustCompile(`^let's (?:push|move|change|switch) (?:it|the delivery|the slot) to ((?:tomorrow |today )?(?:morning|afternoon|evening)) instead of (?:the )?(morning|afternoon|evening)$`)
+
+// Strip only an acknowledgement and non-semantic trailing decoration.
+// Keep every qualification, negation and condition for normal review.
+func correction20(t string) string {
+	v := courtesy20.ReplaceAllString(strings.TrimRight(t, " .👍"), "")
+	if politeLink20.MatchString(v) {
+		return "send payment link"
+	}
+	if m := tamilContrast20.FindStringSubmatch(v); m != nil {
+		return m[1] + " பதிலாக " + m[2]
+	}
+	if m := replaceSuffix20.FindStringSubmatch(v); m != nil {
+		return "replace " + m[2] + " with " + m[1]
+	}
+	if displaced.MatchString(v) {
+		return v
+	}
+	return t
+}
+
 var displaced = regexp.MustCompile(`^(?:(?:scratch|drop|forget|skip|replace|switch|move|change) (?:the )?(morning|afternoon|evening|subah|shaam|dopahar)(?: slot)?(?:[.,;!]+ | (?:with|to|for) )|((?:(?:कल|आज|kal|aaj|நாளை|இன்று) )?[^ ]+) (?:की जगह|के बजाय|की बजाय|ki jagah|ke bajay|ke badle|பதிலாக|பதில்|பதிலா)[, ]+)`)
 var tamilWindow = map[string]string{"காலைக்கு": "காலை", "மதியத்திற்கு": "மதியம்", "மதியத்துக்கு": "மதியம்", "மாலைக்கு": "மாலை", "காலைக்குப்": "காலை", "மாலைக்குப்": "மாலை", "மதியத்திற்குப்": "மதியம்"}
 

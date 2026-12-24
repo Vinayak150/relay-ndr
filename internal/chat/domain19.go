@@ -65,6 +65,42 @@ func outside19(t string) bool {
 // Avoid interpreting a calendar event, alarm or train as a delivery.
 func differentObject19(t string) bool {
 	t = strings.ToLower(t)
-	return word(t, "alarm", "alarms", "calendar", "meeting", "meetings", "appointment", "appointments", "reminders", "weather", "forecast", "flight", "train", "playlist", "song", "timer", "अलार्म", "मीटिंग", "बैठक", "कैलेंडर", "कैलेंडर्", "मौसम", "ट्रेन", "गाना", "फ्लाइट", "கூட்டம்", "சந்திப்பு", "அலாரம்", "வானிலை") ||
+	return otherTask(t) || word(t, "alarm", "alarms", "calendar", "meeting", "meetings", "appointment", "appointments", "reminders", "weather", "forecast", "flight", "train", "playlist", "song", "timer", "अलार्म", "मीटिंग", "बैठक", "कैलेंडर", "कैलेंडर्", "मौसम", "ट्रेन", "गाना", "फ्लाइट", "கூட்டம்", "சந்திப்பு", "அலாரம்", "வானிலை") ||
 		has(t, "calendar event", "अलार्म", "अपॉइंटमेंट", "अपॉइंटमेन्ट", "रिमाइंडर", "வானிலை", "அலார", "காலண்ட", "நாட்காட்டி", "சந்திப்பை", "கூட்டத்தை", "ரயில்", "பாடலை")
+}
+
+// Resolve the object before inheriting a shipment or a pending date.
+// A bare cancellation could withdraw the edit or refuse the whole parcel.
+func otherTask(t string) bool {
+	t = strings.Trim(strings.ToLower(strings.Join(strings.Fields(t), " ")), " .,!?।")
+	switch t {
+	case "cancel", "please cancel", "cancel please", "cancel it", "cancel karo", "रद्द करें", "ரத்து செய்":
+		return true
+	}
+	// Booking a block of calendar time, asking about weather and reporting
+	// a completed cancellation cannot authorize a new shipment mutation.
+	if word(t, "block", "reserve", "ब्लॉक", "முடக்கவும்") && has(t, "hour", "minute", "घंट", "मिनट", "மணி நேர", "நிமிட") {
+		return true
+	}
+	if has(t, "already cancelled", "already canceled", "रद्द कर दिया", "रद्द कर चुका", "ரத்து செய்துவிட்ட", "ரத்து செய்தேன்") {
+		return true
+	}
+	if has(t, "बर्फ गिर", "बारिश हो", "பனி பெய்", "மழை பெய்", "वापस पढ़", "ऑनलाइन जानकारी", "नाश्ता रद्द", "भोजनालय") {
+		return true
+	}
+	return word(t, "taxi", "cab", "uber", "ola", "trip", "journey", "agenda", "program", "programme", "groceries", "टैक्सी", "कैब", "यात्रा", "कार्यक्रम", "सूची", "டாக்ஸி", "டாக்சி", "பயணம்", "நிகழ்ச்சி") ||
+		has(t, "wake me", "wake up", "shopping list", "remind me", "उठना", "जगाना", "जगाओ", "कैसी दिखती", "वेक अप", "பயணத்", "வாடகை வண்டி", "ஞாபகப்படுத்த", "நினைவூட்ட", "எழுப்ப", "பட்டியலில் இருந்து")
+}
+
+// Approval by a third party is unresolved even if the only named time
+// is complete. A later "yes" cannot establish that the condition was met.
+func unresolvedConsent20(t string) bool {
+	t = strings.ToLower(t)
+	t = strings.NewReplacer("‑", "-", "–", "-", "—", "-", "’", "'").Replace(t)
+	if has(t, "only if", "if approved", "approval", "authorization", "authorisation", "go-ahead", "go ahead from", "मंजूरी", "मंज़ूरी", "अनुमति", "அனுமதி", "ஒப்புதல்", "manzoori") {
+		return true
+	}
+	other := has(t, "family", "manager", "parents", "boss", "परिवार", "मैनेजर", "माता", "पिता", "घरवाल", "parivar", "parivaar", "gharwal", "குடும்ப", "மேலாளர்")
+	depends := has(t, "ask", "check", "before", "need", "confirm", "पहले", "पूछ", "पुष्टि", "pehle", "pahle", "pooch", "puch", "முதலில்", "சரிபார்", "கேட்க", "உறுதி")
+	return other && depends
 }

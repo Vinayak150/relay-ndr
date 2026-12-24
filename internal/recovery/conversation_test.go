@@ -137,7 +137,7 @@ func TestDifferentEventsCannotConsumeSameProposal(t *testing.T) {
 	r, c, _ := setupCase(t)
 	ctx := t.Context()
 	now := time.Now()
-	if _, e := r.Apply(ctx, c, "offer", 0, "cancel", now, nil); e != nil {
+	if _, e := r.Apply(ctx, c, "offer", 0, "cancel my order", now, nil); e != nil {
 		t.Fatal(e)
 	}
 	results := make(chan error, 2)

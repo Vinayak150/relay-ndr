@@ -149,7 +149,7 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 			"मैं इस भुगतान अनुरोध की पुष्टि नहीं कर सकता। अनजान लिंक न खोलें और ओटीपी या यूपीआई पिन किसी को न बताएं। विक्रेता के आधिकारिक ऐप या वेबसाइट पर अपना ऑर्डर जाँचें।",
 			"இந்தப் பணக் கோரிக்கையை என்னால் சரிபார்க்க முடியாது. அறிமுகமற்ற இணைப்பைத் திறக்காதீர்கள். OTP அல்லது UPI PIN பகிராதீர்கள். விற்பனையாளரின் அதிகாரப்பூர்வ செயலி அல்லது இணையதளத்தில் ஆர்டரைச் சரிபார்க்கவும்.")}
 	}
-	if nonShipmentObject(text) {
+	if nonShipmentObject(text) || otherTask(text) {
 		return s.Question(TopicScope)
 	}
 	if has(text, "discount", "refund", "free delivery", "छूट", "डिस्काउंट", "डिस्काउन्ट", "டிஸ்கவுண்ட்", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
@@ -198,7 +198,13 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if prior != nil && !hasNamedWindow17(text, now) && has(text, "let me check", "need to check", "check with", "ask my family", "pooch ke", "pooch kar", "puch ke", "पूछ कर", "पूछकर", "கேட்டு சொல்", "கேட்டுவிட்டு") {
 		return s.Question(TopicScope)
 	}
-	if rejectAndReturn(text) || explicitReturn18(text) {
+	// Remove a closing courtesy only for whole-turn productions.
+	core := thanks20.ReplaceAllString(text, "")
+	text = bindShift20(correction20(core), prior, now)
+	if text == "" {
+		return s.Question(TopicSlot)
+	}
+	if refusedShipment20(text) || rejectAndReturn(text) || explicitReturn18(text) {
 		text = "return parcel to sender"
 	}
 	if ambiguousEdit18(text, prior, now) {

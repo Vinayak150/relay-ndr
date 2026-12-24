@@ -44,6 +44,7 @@ type conversation struct {
 }
 
 type server struct {
+	turnTime      func() time.Time
 	lifetime      context.Context
 	db            *pgxpool.Pool
 	origin        string
@@ -67,7 +68,7 @@ func handler(db *pgxpool.Pool, enabled bool, origin string) http.Handler {
 }
 
 func newServer(db *pgxpool.Pool, origin string) *server {
-	return &server{lifetime: context.Background(), db: db, origin: origin, clients: make(map[string]*credential),
+	return &server{turnTime: time.Now, lifetime: context.Background(), db: db, origin: origin, clients: make(map[string]*credential),
 		cases: make(map[recovery.Case]*conversation), sessions: make(map[string]*conversation)}
 }
 
@@ -314,7 +315,7 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 		}
 		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && (p.Valid != nil && *p.Valid && p.City == "" || strings.EqualFold(city, p.City) && (p.Valid == nil || *p.Valid))
 	}
-	event, now := rand.Text(), time.Now()
+	event, now := rand.Text(), s.turnTime()
 	var ranker recovery.QuestionAdvisor
 	if os.Getenv("RELAY_LOCAL_ADVISOR") == "1" {
 		ranker = advisor.New()

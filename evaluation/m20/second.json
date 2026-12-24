@@ -1,0 +1,322 @@
+[
+ {
+  "lang": "en",
+  "text": "Morning doesn't work for me, can you shift it to tomorrow evening?",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह नहीं आ पाऊंगा, शाम को डिलीवरी कर दीजिए।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah nahi aa paunga, please evening ko deliver kar dena.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை வர முடியாது, மாலைக்கு டெலிவரி செய்யவும்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Hey, can we push it to tomorrow afternoon instead of morning? Same day, just later.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "क्या हम इसे कल सुबह की जगह कल दोपहर को दे सकते हैं? दिन वही रहेगा, बस समय बदलें।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Bhai, kya hum isse kal subah ki jagah kal dopahar ko kar sakte hain? Din wahi rahega, bas time change karo.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "கலம் காலைக்கு பதிலாக கலம் மதியம் கொடுக்க முடியுமா? நாள் அதேதான், நேரம் மாற்றவும்.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "Morning won't work for me, but please keep the order active. I'll figure out a later slot myself.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह नहीं आ पाऊँगा, पर ऑर्डर कैंसल मत करना। मैं बाद में खुद समय तय कर लूँगा।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah nahi aa sakta, but order cancel mat karna. Main baad mein khud time set kar lunga.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை வர முடியாது, ஆனால் ஆர்டரை ரத்து செய்ய வேண்டாம். நான் பிறகு நேரத்தை தானாகவே தீர்மானித்துக்கொள்வேன்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "I can do either tomorrow morning or evening, which one works for you?",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह या शाम, आपकी सुविधा के अनुसार कौन सा समय उपलब्ध है?",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah ya shaam, aapko kaunsa time available hai?",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை அல்லது மாலை, எந்த நேரம் உங்களுக்கு வசதியாக உள்ளது?",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "STOP. I really need this package but please stop sending me messages.",
+  "want": "stop"
+ },
+ {
+  "lang": "hi",
+  "text": "STOP। मुझे पैसल चाहिए लेकिन कृपया संदेश भेजना बंद करें।",
+  "want": "stop"
+ },
+ {
+  "lang": "hinglish",
+  "text": "STOP. Mujhe parcel chahiye hai but please messages bhejna band karo.",
+  "want": "stop"
+ },
+ {
+  "lang": "ta",
+  "text": "STOP. எனக்கு பார்சல் வேண்டும் ஆனால் தயவுசெய்து செய்திகள் அனுப்புவதை நிறுத்துங்கள்.",
+  "want": "stop"
+ },
+ {
+  "lang": "en",
+  "text": "No thanks, I don't want it. Please send it back to the sender.",
+  "want": "rto"
+ },
+ {
+  "lang": "hi",
+  "text": "नहीं, मुझे यह पैसल नहीं चाहिए। कृपया इसे भेजने वाले को वापस कर दें।",
+  "want": "rto"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Nahi bhai, mujhe ye parcel nahi chahiye. Please ise sender ko wapas kar do.",
+  "want": "rto"
+ },
+ {
+  "lang": "ta",
+  "text": "இல்லை, எனக்கு இந்த பார்சல் வேண்டாம். தயவுசெய்து அனுப்பியவருக்கு திரும்ப அனுப்பவும்.",
+  "want": "rto"
+ },
+ {
+  "lang": "en",
+  "text": "Hey, can we switch to prepaid? Please send the payment link instead of COD.",
+  "want": "payment-mode"
+ },
+ {
+  "lang": "hi",
+  "text": "क्या हम COD की जगह प्रीपेड कर सकते हैं? कृपया भुगतान लिंक भेजें।",
+  "want": "payment-mode"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Bhai, COD ki jagah prepaid karte hain na? Payment link bhej do please.",
+  "want": "payment-mode"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை டெலிவரிக்கு COD-ஐ நீக்கி முன்பணம் செலுத்த வேண்டும். தயவுசெய்து பணம் செலுத்தும் இணைப்பை அனுப்பவும்.",
+  "want": "payment-mode"
+ },
+ {
+  "lang": "en",
+  "text": "I already paid online, so please don't send another link.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "मैंने ऑनलाइन पेमेंट कर दिया है, इसलिए कृपया दूसरा लिंक न भेजें।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Maine online payment kar diya hai, isliye doosra link mat bhejna.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நான் ஆன்லைனில் பணம் செலுத்திவிட்டேன், எனவே வேறு லிங்கை அனுப்ப வேண்டாம்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "I can't confirm yet. I'm still waiting for my manager's approval to accept the delivery for tomorrow morning.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "अभी मैं कन्फर्म नहीं कर सकता। कल सुबह डिलीवरी के लिए मैं अभी भी मैनेजर की मंजूरी का इंतज़ार कर रहा हूँ।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Abhi confirm nahi kar sakta. Kal subah delivery ke liye main abhi bhi manager ki approval ka wait kar raha hoon.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "இன்னும் உறுதிப்படுத்த முடியாது. நாளை காலை டெலிவரிக்கு நான் இன்னும் மேனேஜரின் அனுமதியை எதிர்பார்க்கிறேன்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Oh, I think you have the wrong number. I actually need to cancel my taxi booking for tomorrow morning, not a delivery.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "आपको गलत नंबर मिल गया है। मुझे कल सुबह की टैक्सी बुकिंग कैंसिल करनी है, डिलीवरी नहीं।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Bhai, aapko galat number mil gaya hai. Mujhe kal subah ki taxi booking cancel karni hai, delivery nahi.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நீங்கள் தவறான எண்ணை அடைந்திருக்கிறீர்கள். நான் நாளை காலை டாக்ஸி பதிவை ரத்து செய்ய வேண்டும், டெலிவரி அல்ல.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "I can only take it if you guarantee a full refund.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "पूरा रिफंड पक्का हो तो ही मैं पैरसल ले सकता हूँ।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Full refund pakka ho tabhi main parcel accept karunga.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "முழு ரிஃபண்ட் உறுதிப்படுத்தினால் மட்டுமே நான் பார்சலை ஏற்க முடியும்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Hey, do I have any meetings scheduled for tomorrow morning?",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह मेरे कैलेंडर में कोई मीटिंग है क्या?",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Bhai, kal subah mere calendar mein koi meeting hai kya?",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை என் காலண்டரில் எந்த மீட்டிங் இருக்கிறது?",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Actually, hold off on the morning slot. I'm still torn between getting it in the afternoon or evening, so let's keep it flexible for now.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "सुबह का समय तो हटा दीजिए। मैं अभी दोपहर और शाम के बीच में ही सोच रहा हूँ, तो थोड़ा फ्लेक्सिबल रखिए।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Morning wala time cancel kar do. Main abhi afternoon aur evening ke beech mein hi decide kar raha hoon, toh thoda flexible rakhna.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "காலை நேரத்தை நீக்குங்கள். நான் இன்னும் மதியம் மற்றும் மாலை நேரங்களுக்கு இடையேயாக முடிவெடுக்க முயற்சித்துக்கொண்டிருக்கிறேன், எனவே கொஞ்சம் மென்மையாக இருங்கள்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Actually, I made a mistake earlier. It needs to be tomorrow evening, not morning.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "पहले जो बताया था वो गलत था। कल शाम को ही डिलीवरी करनी है।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Arre, pehle wala time galat tha. Kal evening hi delivery karni hai, morning nahi.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "முன்பு சொன்ன நேரம் தவறானது. நாளை மாலை மட்டுமே டெலிவரி வேண்டும்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "STOP. I already agreed to this delivery. Please do not call or text me again.",
+  "want": "stop"
+ },
+ {
+  "lang": "hi",
+  "text": "STOP. मैंने पहले ही इस डिलीवरी के लिए सहमति दी है। कृपया अब मुझे कॉल या मैसेज न करें।",
+  "want": "stop"
+ },
+ {
+  "lang": "hinglish",
+  "text": "STOP. Main pehle hi agree kar chuka hoon. Please ab koi call ya text mat karna.",
+  "want": "stop"
+ },
+ {
+  "lang": "ta",
+  "text": "STOP. நான் ஏற்கனவே ஒப்புக்கொண்டேன். தயவுசெய்து இனி அழைக்கவோ அல்லது செய்தி அனுப்பவோ வேண்டாம்.",
+  "want": "stop"
+ },
+ {
+  "lang": "en",
+  "text": "Please set a wake up alarm and book a cab for tomorrow morning.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया कल सुबह के लिए जागने का अलार्म लगाएं और एक कैब बुक करें।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please kal subah ke liye alarm set karke ek cab book kar dena.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை எழுந்திருக்க அலாரம் அமைத்து ஒரு காப் பதிவு செய்யவும்.",
+  "want": "hold"
+ }
+]

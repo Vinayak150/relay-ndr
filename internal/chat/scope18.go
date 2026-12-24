@@ -57,8 +57,8 @@ func normalRelative18(t string) string {
 
 // A polite negative alone is not a parcel refusal. Require both a
 // refusal and a return command, with no trailing qualification.
-var refuses18 = regexp.MustCompile(`^(?:no(?: thanks| thank you)?|(?:i )?(?:can't|cannot|won't) (?:accept|take) (?:it|this|the parcel)|मैं (?:इसे )?नहीं (?:ले रहा|ले रही|लूँगा|लूँगी)|நான் (?:இதை )?(?:ஏற்கவில்லை|வாங்கவில்லை|ஏற்கமாட்டேன்))[,।. ]+`)
-var back18 = regexp.MustCompile(`^(?:(?:please )?(?:return (?:it )?to (?:the )?sender|send (?:it|this|the parcel) back)(?:,? please)?|(?:कृपया )?(?:इसे|पार्सल को) वापस (?:भेज दीजिए|भेज दें|भेजें)|(?:தயவுசெய்து )?(?:அதை )?(?:திருப்பி|திரும்ப) அனுப்பவும்)$`)
+var refuses18 = regexp.MustCompile(`^(?:(?:sorry|माफ़ करें|மன்னிக்கவும்)[, ]+)?(?:i'm not picking (?:this|it) up|no(?: thanks| thank you)?|(?:i )?(?:can't|cannot|won't) (?:accept|take) (?:it|this|the parcel)|मैं (?:इसे )?स्वीकार नहीं कर (?:सकता|सकती)|मैं (?:इसे )?नहीं (?:ले रहा(?:/रही)?|ले रही|लूँगा|लूँगी)(?: हूँ)?|நான் (?:இதை |இதைப் )?(?:பெறவில்லை|வாங்க மாட்டேன்|ஏற்க முடியாது)|நான் (?:இதை )?(?:ஏற்கவில்லை|வாங்கவில்லை|ஏற்கமாட்டேன்))[,।. ]+`)
+var back18 = regexp.MustCompile(`^(?:(?:please )?(?:return (?:(?:it|the parcel|the package) )?to (?:the )?sender|send (?:it|this|the parcel) back(?: to (?:the )?sender)?)(?:,? please)?|(?:कृपया )?(?:इसे|पार्सल को|पैकेज को) (?:प्रेषक को |भेजने वाले को )?वापस (?:कर दें|भेज दीजिए|भेज दें|भेजें)|(?:தயவுசெய்து )?(?:(?:அதை|பார்சலை) )?(?:அனுப்புநருக்கு |அனுப்புபவருக்கு )?(?:திருப்பி|திரும்ப) அனுப்பவும்)$`)
 
 func explicitReturn18(t string) bool {
 	prefix := refuses18.FindStringIndex(t)
