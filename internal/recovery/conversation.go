@@ -107,7 +107,7 @@ func (r Runner) ApplyAdvised(ctx context.Context, c Case, event string, seen int
 			}
 		}
 		reply := s.Turn(text, now, check)
-		if advisor != nil && reply.Kind == "clarify" && reply.Decision == nil && s.Pending == nil {
+		if advisor != nil && reply.Kind == "clarify" && reply.Decision == nil && s.Pending == nil && s.Options == nil {
 			topics := s.Topics(text, now)
 			if len(topics) > 1 {
 				if topic, e := advisor.Choose(ctx, topics, s.Reason); e == nil {

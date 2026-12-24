@@ -8,6 +8,12 @@ import (
 // ResumeAt invalidates expired offers before presenting a confirmation.
 // The caller must persist the updated snapshot with the handle rotation.
 func (s *Session) ResumeAt(now time.Time) Reply {
+	if s.Options != nil {
+		if s.liveOptions(now) {
+			return s.choiceQuestion()
+		}
+		s.Options = nil
+	}
 	r := s.Resume()
 	p := s.Pending
 	if r.Text == "" || p == nil || p.Action != "reattempt" || p.Revision == 0 {

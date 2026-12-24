@@ -18,6 +18,7 @@ type Reply struct {
 	Decision   *Decision
 }
 type Session struct {
+	Options                                      *WindowOptions `json:",omitempty"`
 	WindowUntil                                  int64
 	DeliveryOnly, InferredClock                  bool
 	Language, Reason, City                       string
@@ -55,7 +56,7 @@ func (s *Session) Silence() Reply {
 	s.Taken = true
 	return Reply{Kind: "handoff"}
 }
-func (s *Session) Takeover() { s.Taken = true; s.Pending = nil }
+func (s *Session) Takeover() { s.Taken = true; s.Pending = nil; s.Options = nil }
 func (s *Session) propose(action string, fields map[string]string) Reply {
 	if !s.Policy.Allows(action) {
 		s.Takeover()
@@ -109,6 +110,14 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 		return Reply{}
 	}
 	s.Responded = true
+	if !s.liveOptions(now) {
+		s.Options = nil
+	}
+	if requested != "" && s.Options != nil {
+		return s.choiceQuestion()
+	}
+	oldOptions := s.Options
+	s.Options = nil
 	if requested != "" {
 		if s.Pending != nil && s.Pending.Revision > 0 {
 			return s.confirmation()
@@ -149,6 +158,9 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	// A report of payment is never authorisation to request another payment.
 	if reportedPayment(text) || has(text, "paisa chukta", "paise chukta", "भुगतान चुकाया", "पैसा दिया जा चुका") {
 		return Reply{Kind: "clarify", Text: s.choose("I can’t verify payment here. Please check the seller’s order status before paying again.", "Yahan payment verify nahi kar sakte. Dobara pay karne se pehle seller se status check karein.", "यहाँ भुगतान की पुष्टि नहीं हो सकती। दोबारा भुगतान से पहले विक्रेता से स्थिति जाँचें।", "இங்கு பணம் செலுத்தியதை உறுதிப்படுத்த முடியாது. மீண்டும் செலுத்தும் முன் விற்பனையாளரிடம் சரிபார்க்கவும்.")}
+	}
+	if r, ok := s.composeWindows(text, prior, oldOptions, now); ok {
+		return r
 	}
 	switch text {
 	case "yes", "yes, correct", "correct", "confirm", "yes please", "haan", "haan sahi hai", "हाँ", "हां", "हाँ, सही है", "ஆம்", "ஆம், சரி", "ok":
@@ -346,6 +358,7 @@ func (s *Session) schedule(text string, now time.Time, prior *Decision) Reply {
 }
 
 func (s *Session) suppressContact() Reply {
+	s.Options = nil
 	s.OptedOut = true
 	s.Closed = true
 	s.Pending = nil

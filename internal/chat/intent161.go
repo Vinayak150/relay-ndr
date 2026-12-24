@@ -78,11 +78,15 @@ func semanticIntent(raw string) (string, float64) {
 func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	before := s.Revision
 	prior := s.Pending
+	options := s.Options
 	r := s.review18(raw, prior, before, s.interpret(raw, now, check))
 	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
 		return r
 	}
 	proposal := r.Kind == "confirm" && s.Pending != nil && s.Revision > before && (s.Pending.Action == "reattempt" || s.Pending.Action == "payment-mode")
+	if r.Kind == "confirm" && s.Pending != nil && s.Pending.Revision > before && s.Pending.Action != "address" && (differentObject19(raw) || outside19(raw)) {
+		return s.withhold18()
+	}
 	if prior != nil && prior.Revision == before && before > 0 && (r.Kind == "redirect" || proposal) {
 		state := prior.Action
 		if state == "reattempt" {
@@ -115,7 +119,17 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if !proposal && !has(t, "delivery", "parcel", "pay", "paid", "cash", "slot", "return", "link", "order", "bhej", "paisa", "paise", "पैस", "भेज", "डिलीवरी", "भुगतान", "लिंक", "பண", "லிங்க", "அனுப்ப", "சலுகை", "டெலிவரி") {
 		return r
 	}
-	label, p := semanticIntent(raw)
+	// A bare ordinal has no independent intent. Verify its resolved referent
+	// only when the interpreter produced exactly that displayed option.
+	evidence := raw
+	if n := ordinal19(raw); proposal && options != nil && n > 0 && n <= len(options.Items) && s.Pending.Action == "reattempt" {
+		v := options.Items[n-1]
+		if s.Pending.Fields["date"] != v.Date || s.Pending.Fields["slot"] != v.Slot {
+			return s.withhold18()
+		}
+		evidence = v.Date + " " + v.Slot
+	}
+	label, p := semanticIntent(evidence)
 	if p < .95 {
 		return r
 	}
