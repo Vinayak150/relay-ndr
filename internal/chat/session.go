@@ -257,26 +257,15 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if paymentIntent(text) {
 		return s.propose("payment-mode", map[string]string{"mode": "prepaid"})
 	}
-	if word(text, "address", "pincode", "landmark", "पता", "முகவரி") || s.Reason == "ADDRESS_ISSUE" && len(digits.FindString(text)) > 0 || prior != nil && prior.Action == "address" && digits.MatchString(text) {
-		f := map[string]string{"city": s.City}
-		if prior != nil && prior.Action == "address" {
-			f = prior.Fields
-		}
-		body := addressStart.ReplaceAllString(strings.TrimSpace(raw), "")
-		if m := landmark.FindStringSubmatch(body); m != nil {
-			f["line1"] = strings.TrimSpace(m[1])
-			f["landmark"] = strings.TrimSpace(m[2] + m[3])
-		}
-		pins := digits.FindAllString(raw, -1)
-		if len(pins) == 1 {
-			f["pincode"] = pins[0]
-		} else {
-			delete(f, "pincode")
-		}
+	if landmarkReply.MatchString(strings.TrimSpace(raw)) || word(text, "address", "pincode", "landmark", "पता", "முகவரி") || s.Reason == "ADDRESS_ISSUE" && len(digits.FindString(text)) > 0 || prior != nil && prior.Action == "address" && digits.MatchString(text) {
+		f := addressParts(raw, s.City, prior)
 		if !validAddress(f, check) {
 			s.Revision++
 			s.Pending = &Decision{"address", 0, f}
-			if f["landmark"] == "" || f["line1"] == "" {
+			if f["line1"] != "" && f["landmark"] == "" {
+				return Reply{Kind: "address", Text: s.choose("Add a nearby landmark using “Landmark: …”.", "Paas ki jagah “Landmark: …” likh kar bhejiye.", "पास की जगह “लैंडमार्क: …” लिखकर भेजें।", "அருகிலுள்ள இடத்தை “அடையாளம்: …” என அனுப்பவும்.")}
+			}
+			if f["line1"] == "" {
 				return s.say("address")
 			}
 			return s.say("pin")

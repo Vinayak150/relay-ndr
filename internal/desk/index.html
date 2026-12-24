@@ -152,6 +152,7 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #proof div{border-top:1px solid var(--line);padding-top:9px}
 #proof dt{color:var(--muted);font-size:12px;font-weight:600}
 #proof dd{font-size:14px;margin:4px 0 0}
+#proof dd small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}
 #proof div:last-child dd{color:var(--fg);font-weight:600}
 #detailStats summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #detailStats summary::before{content:'＋';color:var(--ink)}
@@ -223,7 +224,7 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <div id="pages" class="bar" hidden></div><div id="queue" class="queue"></div>
 </section>
 <section id="workspace" class="card" tabindex="-1" aria-labelledby="caseTitle">
-<button class="jump" id="backQueue" type="button">← Back to queue</button><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow">Case workspace</div>
+<button class="jump" id="backQueue" type="button">← Back to queue</button><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow"><span id="caseSource">Case workspace</span></div>
 <p id="outside" class="status" role="status"></p><h2 id="caseTitle">Select a case</h2>
 <p id="meta" class="muted meta"></p>
 <div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
@@ -490,6 +491,7 @@ function renderCase() {
     status('notice','Case changed. Refresh before taking action.',true);
   }
   if(!selected && document.body.classList.contains('caseOpen'))showQueue();
+  byId('caseSource').textContent=reviewing?'Reviewer demo · Simulated case':'Operator desk';
   byId('caseTitle').textContent = selected ? (row?.title || 'Case details') : 'Select a case';
   byId('meta').textContent = [selected,row?.action==='-'?null:row?.action,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
   byId('brief').hidden = !row;
@@ -499,6 +501,8 @@ function renderCase() {
   if(row)byId('meta').textContent+=' · '+languageName(row);
   byId('advice').textContent = row?.advice || 'No next-step advice available.';
   if(row?.state==='uncertain'&&row.mode!=='suppressed'&&row.receipt!=='conflict')byId('advice').textContent='The request may have succeeded. Check the original booking in the carrier timeline before any retry.';
+  if(tone==='done' && ['address','reattempt','payment-mode'].includes(row.action) && !reviewing && !stale && row.version===revision)
+    byId('advice').textContent+=' Change verified. Delivery requires separate proof.';
   const proof=byId('proof');
   proof.replaceChildren();
   proof.hidden=true;
@@ -509,6 +513,9 @@ function renderCase() {
       const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
       dt.textContent=title;
       dd.textContent=event.querySelector('p').textContent;
+      const stamp=document.createElement('small');
+      stamp.textContent=(reviewing?'Simulated':'Relay log')+' · '+event.dataset.at+' IST';
+      dd.append(stamp);
       cell.append(dt,dd);proof.append(cell);proof.hidden=false;
     }
   }
@@ -600,7 +607,7 @@ async function loadCase() {
       heading.append(role,at+' IST · Rev '+event.version);
       if(/[\u0900-\u097f]/.test(event.text))body.lang='hi';
       if(/[\u0b80-\u0bff]/.test(event.text))body.lang='ta';
-      item.dataset.role=event.role; body.textContent = event.text;
+      item.dataset.at=at; item.dataset.role=event.role; body.textContent = event.text;
       item.append(heading,body);
       return item;
     }));

@@ -30,6 +30,8 @@ with sync_playwright() as playwright:
     p.click('[data-case-id="SEA-2187"]')
    btn('Claim case').wait_for()
    assert 'No matching receipt' in p.inner_text('#proof')
+   assert p.is_visible('#caseSource') and 'simulated' in p.inner_text('#caseSource').lower()
+   assert 'Simulated' in p.inner_text('#proof') and 'IST' in p.inner_text('#proof')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   initial()
   assert p.locator('.row').count()==5 and not p.locator('#auth').is_visible()
