@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Delivery conversation</title><style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#1b211f;--muted:#56605c;--line:#dcded8;--accent:#b9380b;--paper:#f5f5f0;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+:root{--ink:#1b211f;--muted:#56605c;--line:#dcded8;--accent:#b84b2b;--paper:#f4f3ef;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 button,input,select,a{font:inherit;color:inherit}
 button,input,select,.cta{border:1px solid #a7ada8;background:white;border-radius:8px;padding:9px 14px;min-height:42px;min-width:0;max-width:100%}
@@ -34,12 +34,39 @@ footer{margin:10px 28px 0;padding:17px 0 21px;display:flex;justify-content:space
 #thread p{max-width:87%;align-self:flex-start;border:1px solid var(--line);background:white;box-shadow:0 1px 2px #0001;padding:11px 15px;font-size:15px;border-radius:16px 16px 16px 4px;overflow-wrap:anywhere;white-space:pre-wrap}
 #thread .me{align-self:flex-end;background:#164f47;border-color:#164f47;color:white;border-radius:16px 16px 4px 16px}
 #status:not(:empty){padding:10px 24px 6px;color:#214b44}#status.warn{color:#98321a}
-#send{display:flex;gap:10px;margin:15px 22px}#send input{flex:1}
+#send{display:flex;gap:10px;margin:15px 22px}
 @media(max-width:520px){body{padding:14px 10px}#start{padding:22px 19px 12px}header{padding:20px}footer{margin-inline:20px}#thread:not(:empty){padding:16px}#send{margin:12px 14px}}
-</style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><h2>Open a test shipment</h2><p>Enter the tracking number (AWB) and key for the same sandbox. Confirmed changes update that test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><input id="message" placeholder="Type your message…" aria-label="Message" autocomplete="off" required maxlength="4000"><button class="primary">Send</button></form><footer><a href="/review">← No-key demo</a><a href="/">Operator desk</a></footer></main>
+main{width:min(100%,560px)}
+header{background:linear-gradient(110deg,#142822,#21453b);position:relative}
+header svg{flex:none}
+#start h2{font-size:clamp(23px,4vw,29px)}
+#start p{font-size:15px}
+#start .sandbox{font:600 12px var(--mono);letter-spacing:.06em;color:var(--accent)}
+#start input:focus{border-color:#245a85}
+#thread p{line-height:1.65;font-size:16px;flex:none}
+#thread p:lang(hi),#thread p:lang(ta){line-height:1.85}
+#thread p::before{display:block;content:attr(data-who);font:600 12px system-ui;margin-bottom:5px;color:#43594f}
+#thread .me::before{color:#cdf2de}
+#send{align-items:flex-end}
+#message{resize:vertical;min-width:0;flex:1;min-height:48px;max-height:24dvh;font:16px/1.65 system-ui;padding:10px 12px;border:1px solid #909a94;border-radius:10px;field-sizing:content}
+#send button{min-height:48px}
+#status:not(:empty){font-size:14px;font-weight:550}
+#status[data-stopped]{background:#fff0ed;color:#902119;padding:14px 20px}
+#thread{overscroll-behavior:contain}
+#thread:focus-visible{outline-offset:-3px}
+@media(max-width:600px),(max-height:680px){
+ body:has(#start[hidden]){padding:0;display:block}
+ main:has(#start[hidden]){border:0;border-radius:0;height:100dvh;display:flex;flex-direction:column;margin:auto}
+ #thread:not(:empty){flex:1;min-height:0;height:auto}
+ main:has(#start[hidden]) header{padding:12px 16px}
+ main:has(#start[hidden]) footer{margin:0 14px;padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+ #send{margin:10px 12px}
+}
+@media(max-height:460px){main:has(#start[hidden]) header{display:none}main:has(#start[hidden]) footer{padding:3px 0}}
+</style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><div class="sandbox">REVIEWER SETUP</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
 <script>
 "use strict";const $=id=>document.getElementById(id);let handle="",busy=false,cursor=0,suppressed=false;
-function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);p.scrollIntoView({block:"nearest"})}
+function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;p.dataset.who=me?"You":"Relay";p.dir="auto";if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);$("thread").scrollTop=$("thread").scrollHeight}
 async function api(path,data){const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});return await r.json()}
 function messages(d){for(const m of d.messages||[])add(m.text)}
 function lock(x){busy=x;for(const b of document.querySelectorAll("button"))b.disabled=x}
@@ -59,10 +86,15 @@ $("start").onsubmit=async e=>{
   const d=await api("",{awb:$("awb").value.trim(),tms_api_key:$("key").value.trim()});
   if(!d.conversation_id)throw Error();
   $("key").value="";handle=d.conversation_id;uncertain=false;
-  messages(d);$("start").hidden=true;$("send").hidden=false;notify("Connected");$("message").focus();
+  $("start").hidden=true;$("send").hidden=false;messages(d);$("thread").scrollTop=$("thread").scrollHeight;notify("Connected");$("message").focus();
  }catch(err){
   notify(err.status===409?"This shipment is busy. Check its status and try again shortly.":err.status===404?"No open NDR found for this AWB and key.":"Could not open the shipment. Check the sandbox and credentials.",true)
  }finally{lock(false)}
+};
+$("message").onkeydown=e=>{
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!busy){
+  e.preventDefault();$("send").requestSubmit();
+ }
 };
 $("send").onsubmit=async e=>{
  e.preventDefault();if(busy||suppressed||!handle)return;
@@ -81,7 +113,7 @@ async function sync(){
  try{
   const d=await api("/"+encodeURIComponent(handle)+"/sync",{after:cursor});
   cursor=d.version;messages(d);
-  if(d.suppressed){suppressed=true;$("send").hidden=true;notify("Messages stopped.")}
+  if(d.suppressed){suppressed=true;$("message").value="";$("send").hidden=true;$("status").dataset.stopped="";notify("Messages stopped. No further replies can be sent.")}
   else if(!uncertain)notify(d.human?"Support is reviewing your delivery.":"Connected");
   syncFailures=0;
  }catch(err){

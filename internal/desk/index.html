@@ -42,11 +42,36 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 .welcome .eyebrow,.welcome em{color:var(--accent);font-style:normal}
 .welcome p{font-size:17px;max-width:46ch;color:var(--muted);line-height:1.6}
 .ctas{margin:28px 0 18px}.cta{display:inline-flex;align-items:center;gap:18px;text-decoration:none;color:var(--ink);padding:12px 18px;font-size:15px}
-.diagram{border-radius:14px;background:#f6f5ef;background-image:radial-gradient(#d9d9ce 1px,transparent 1px);background-size:18px 18px;padding:22px;border:1px solid #e7e6de;min-width:0}
-.diagram svg{display:block;width:100%;margin:14px auto}
-.diagram .eyebrow{color:#4d5651;letter-spacing:.04em}
-.diagram small{display:block;text-align:center;color:#47504d}
-@media(prefers-reduced-motion:no-preference){.trace{stroke-dasharray:600;animation:route 1.2s ease-out}@keyframes route{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}}
+/* The parcel is decorative. The receipt carries the actual demo state. */
+.manifest{background:radial-gradient(ellipse at 50% 20%,#344f46,transparent 68%),#142822;border-radius:16px;padding:20px;min-width:0;color:white}
+.manifest .eyebrow{color:#fff1d9}
+.scene{display:grid;place-items:center;perspective:800px;position:relative;font-size:clamp(10px,1vw,15px);height:17em;isolation:isolate}
+.scene:before{content:'';position:absolute;width:16em;height:6em;bottom:1em;background:#0007;border-radius:50%;filter:blur(14px)}
+.parcel{width:10em;height:10em;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-32deg)}
+@media(prefers-reduced-motion:no-preference){.manifest[data-demo="1"] .parcel{transform:rotateX(-31deg) rotateY(-53deg)}
+.manifest[data-demo="2"] .parcel{transform:rotateX(-17deg) rotateY(-20deg)}}
+.parcel i{position:absolute;inset:0;background:linear-gradient(130deg,#ffc078,#ef7838);transform:translateZ(5em);box-shadow:inset 0 0 0 1px #51200038}
+.parcel i:nth-child(2){transform:rotateY(90deg) translateZ(5em);background:linear-gradient(105deg,#b6421d,#e75d23)}
+.parcel i:nth-child(3){transform:rotateX(90deg) translateZ(5em);background:linear-gradient(125deg,#ffdb99,#ffad59)}
+.parcel i:first-child:before,.parcel i:last-child:before{content:'';position:absolute;left:40%;width:20%;height:25%;background:#ffe6af}
+.parcel i:last-child:before{height:100%;background:linear-gradient(90deg,#ffe6af 49%,#ca8a4b 50%,#ffe6af 51%)}
+.parcel i:first-child:after{content:'';position:absolute;inset:41% 28% 14% 12%;background:repeating-linear-gradient(90deg,#252921 0 2px,transparent 2px 4px,#252921 4px 5px,transparent 5px 8px) bottom/100% 42% no-repeat,linear-gradient(#252921,#252921) left top/65% 10% no-repeat,linear-gradient(#777,#777) left 26%/88% 5% no-repeat,#fff9ed;border:.45em solid #fff9ed}
+.parcel i:nth-child(2):after{content:'↑↑';font:700 2em system-ui;color:#572515;position:absolute;bottom:10%;right:12%}
+.receipt{background:#fffcf4;color:var(--ink);padding:16px 18px;border-radius:9px;box-shadow:0 5px 12px #0002}
+.receipt strong{display:block;font-size:19px;letter-spacing:-.025em}
+.receipt p{font-size:15px;line-height:1.45;margin:5px 0 12px;max-width:none}
+.receipt a{display:block;border-top:1px dashed #b9b8ac;padding-top:11px;font-weight:650;min-height:40px}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.choices button{flex:auto;padding:6px 9px;color:white;background:transparent;border-color:#81968f;min-height:44px}
+.choices button[aria-pressed=true],.choices button:hover{background:#fff;color:#142822}
+.manifest button:focus-visible{outline-color:#ffcb68}
+@media(prefers-reduced-motion:no-preference){
+ .parcel{transition:transform .48s cubic-bezier(.2,.8,.25,1)}
+ .receipt{animation:reveal .22s ease-out}
+ .row:hover svg{transform:translateY(-2px)}
+ .row svg{transition:transform .16s}
+}
+@media(max-width:520px){main:has(#welcome:not([hidden])){margin-top:14px}.welcome{gap:18px;padding:16px}.welcome h2{margin:14px 0}.ctas{margin:16px 0 10px}.manifest{padding:12px}.scene{font-size:9px}.choices button{font-size:13px}.receipt{padding:13px}}
 #access,#guide,#detailStats{font-size:14px;color:var(--muted)}
 #access{margin-top:16px;background:white;border:1px solid var(--line);border-radius:10px;padding:0 18px}
 #access summary{padding:15px 0;color:var(--ink);font-weight:600}
@@ -105,17 +130,17 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #events :is([data-role=assistant],[data-role=operator]){align-self:flex-end;background:#f0f5fb;border-color:#dbe6f2;border-bottom-right-radius:2px}
 #events [data-role=operator]{background:#fdf3e9;border-color:#eedac2}
 #events li[data-role=verification]{border-left:3px solid var(--fg)}
-@media(max-width:940px){.welcome{grid-template-columns:1fr;gap:30px}.diagram svg{max-width:460px}.layout{grid-template-columns:1fr}.jump{display:block;float:right;font-size:14px;font-weight:600;padding:4px}#count{float:right;margin:2px 0}#queueTitle{clear:left}.queue{max-height:none}#workspace>.jump{float:none;margin-bottom:12px}.brand span{display:none}}
+@media(max-width:940px){.welcome{grid-template-columns:1fr;gap:30px}.layout{grid-template-columns:1fr}.jump{display:block;float:right;font-size:14px;font-weight:600;padding:4px}#count{float:right;margin:2px 0}#queueTitle{clear:left}.queue{max-height:none}#workspace>.jump{float:none;margin-bottom:12px}.brand span{display:none}}
 @media(max-width:720px){main{width:94%;margin-top:16px}header{padding:12px 4%;gap:8px}nav{gap:12px}nav a,nav button{font-size:13px}
 #metrics{flex-wrap:nowrap;overflow-x:auto;gap:5px;scroll-padding:6px}
 #metrics button{flex:none;font-size:13px;padding:6px 9px;min-height:44px;gap:6px}
 #metrics button:focus-visible{outline-offset:-3px}
 #guide{margin:6px 0}#detailStats{margin:4px 0 8px}#snapshot{font-size:12px}
 #metrics strong{font-size:12px}
-.card,#workspace{padding:16px}.queue{margin:14px -16px -16px}.row{padding:12px 14px}.heading h2{font-size:27px}.welcome{padding:22px}.diagram{padding:10px}.welcome p{font-size:16px}
+.card,#workspace{padding:16px}.queue{margin:14px -16px -16px}.row{padding:12px 14px}.heading h2{font-size:27px}.welcome{padding:22px}.welcome p{font-size:16px}
 #caseTitle{font-size:22px}#refresh{padding:7px 10px}.brief,#voice{padding:12px}
 #events :is([data-role=assistant],[data-role=operator],[data-role=customer]){max-width:96%}}
-@media(max-width:500px){nav{width:100%;justify-content:space-between;margin:0}#practice strong{margin:0}#metrics svg{display:none}#metrics strong{font-size:23px}.bar>*{flex:1 1 116px}.cta{width:100%;justify-content:center}.diagram{margin-inline:-10px}}
+@media(max-width:500px){nav{width:100%;justify-content:space-between;margin:0}#practice strong{margin:0}#metrics svg{display:none}#metrics strong{font-size:23px}.bar>*{flex:1 1 116px}.cta{width:100%;justify-content:center}}
 .tools{justify-content:space-between}
 #evidence{min-height:36px;padding:7px 11px;font-size:13px}
 #evidence[aria-pressed=true]{background:var(--ink);color:white}
@@ -156,15 +181,17 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <p>Pick up a multilingual chat, check a missing carrier receipt and see how Relay prevents a duplicate booking.</p>
 <div class="ctas"><a class="cta primary" href="/review">Open reviewer demo <span aria-hidden="true">→</span></a><a class="cta" id="tour" href="#guide">90-second guide</a></div>
 <small>5 synthetic cases &nbsp; · &nbsp; No sign-in or live messages</small></div>
-<div class="diagram"><div class="eyebrow">01 &nbsp;/&nbsp; A delivery decision</div>
-<svg aria-hidden="true" viewBox="0 0 430 244" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g stroke="#242e2a" stroke-width="3"><path class="trace" d="M53 114H203Q216 114 226 104L277 53Q287 43 300 43H386"/><path stroke-dasharray="5 7" stroke="#ac3421" d="M210 114L278 182Q288 192 301 192H383"/></g>
-<g transform="translate(14 74)" stroke="#482b1a" stroke-width="2"><path d="M0 19 35 0 70 19 35 38Z" fill="#ffbc76"/><path d="M0 19V60L35 79V38Z" fill="#fa8138"/><path d="M35 38V79L70 60V19Z" fill="#ce4814"/><path d="M14 12 50 31V47L58 43V26L23 7Z" fill="#fff3cc"/><path d="M7 45 21 53M7 51 15 56"/></g>
-<g stroke-width="3"><circle cx="154" cy="114" r="16" fill="#fff" stroke="#202522"/><path d="M147 115l5 5 9-12" stroke="#17211f"/><rect x="209" y="97" width="34" height="34" rx="8" fill="#fff3d7" stroke="#945000"/><path d="M226 106v9m0 6v1" stroke="#945000"/>
-<circle cx="380" cy="43" r="17" fill="#256b50"/><path d="M372 43l6 6 10-13" stroke="white"/>
-<path fill="#ae2531" d="M373 175h14l10 10v14l-10 10h-14l-10-10v-14z"/><path stroke="white" d="M373 192h14"/></g>
-<g fill="#222925" font-size="15" font-weight="600" text-anchor="middle"><text x="51" y="178">Failed drop</text><text x="154" y="89">Chat</text><text x="215" y="158">Check</text><text x="354" y="84" fill="#256b50">Verified change</text><text x="347" y="232" fill="#b42318">Stop contact</text></g></svg>
-<small>Customer consent and carrier evidence guide each step.</small></div></section>
+<div class="manifest" id="manifest">
+<div class="eyebrow">Synthetic shipment · <span id="sampleId">SEA-2187</span></div>
+<div class="scene" aria-hidden="true"><div class="parcel"><i></i><i></i><i></i></div></div>
+<div class="choices" role="group" aria-label="Choose a synthetic shipment">
+<button type="button" aria-pressed="true">Missing receipt</button>
+<button type="button" aria-pressed="false">Address</button>
+<button type="button" aria-pressed="false">STOP</button></div>
+<div class="receipt" aria-live="polite" aria-atomic="true"><strong id="sampleTitle">One request. No receipt.</strong>
+<p id="sampleText">The customer confirmed tomorrow afternoon. The carrier response went missing. Check before booking again.</p>
+<a id="sampleLink" href="/review#SEA-2187">Inspect this case →</a></div>
+</div></section>
 <details id="access"><summary>Operator sign-in</summary><form id="auth" autocomplete="off">
 <input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
 <button class="primary">Connect</button>
@@ -310,6 +337,21 @@ function button(label, click) {
   node.onclick = click;
   return node;
 }
+const samples=[
+ ['SEA-2187',byId('sampleTitle').textContent,byId('sampleText').textContent],
+ ['SUN-3105','Address updated. Delivery pending.','The customer confirmed in Tamil. The carrier accepted the new address. Delivery still needs separate evidence.'],
+ ['OAK-4820','Contact stopped.','The customer opted out in Hindi. Reminders and replies are blocked. This does not confirm a return.']
+];
+const choices=Array.from(document.querySelectorAll('.choices button'));
+choices.forEach((button,index)=>button.onclick=()=>{
+  choices.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  const [id,title,description]=samples[index];
+  byId('manifest').dataset.demo=index;
+  byId('sampleId').textContent=id;
+  byId('sampleTitle').textContent=title;
+  byId('sampleText').textContent=description;
+  byId('sampleLink').href='/review#'+id;
+});
 byId('tour').onclick=()=>{byId('guide').open=true};
 const languageName = row => ({hi:'Hindi',ta:'Tamil',hinglish:'Hinglish',en:'English'})[row.language]||row.language;
 function stateOf(row){
@@ -621,7 +663,11 @@ if(reviewing){
  byId('access').hidden=true;byId('auth').hidden=true;byId('welcome').hidden=true;byId('practice').hidden=false;
  byId('switch').textContent='Operator sign-in';byId('switch').href='/';
  byId('reset').hidden=false;byId('reset').onclick=()=>location.reload();
- poll().then(()=>{if(rows.length && !compact.matches){selected=rows[0].id;loadCase()}});
+ poll().then(()=>{
+   const target=rows.find(row=>row.id===location.hash.slice(1));
+   if(target)Array.from(queue.children).find(el=>el.dataset.caseId===target.id)?.click();
+   else if(rows.length && !compact.matches){selected=rows[0].id;loadCase()}
+ });
 }else setInterval(poll,4000);
 </script>
 </body>
