@@ -1,0 +1,144 @@
+{"lang": "en", "task": "evening", "text": "Send it tmrw evng pls"}
+{"lang": "en", "task": "evening", "text": "Can you drop it tomorrow evening?"}
+{"lang": "en", "task": "evening", "text": "Please come tomorrow evening, shop closing. "}
+{"lang": "en", "task": "morning", "text": "Need it tmrw morning ok"}
+{"lang": "en", "task": "morning", "text": "Is tomorrow morning possible for me?"}
+{"lang": "en", "task": "morning", "text": "Give it tomorrow morning please."}
+{"lang": "en", "task": "afternoon", "text": "Tmrw afternoon only send"}
+{"lang": "en", "task": "afternoon", "text": "Please deliver tomorrow afternoon."}
+{"lang": "en", "task": "afternoon", "text": "Afternoon tomorrow is fine for me."}
+{"lang": "en", "task": "change", "text": "Make it tmrw evening instead"}
+{"lang": "en", "task": "change", "text": "Please shift to tomorrow evening."}
+{"lang": "en", "task": "change", "text": "Change it to tomorrow evening."}
+{"lang": "en", "task": "withdraw", "text": "Stop messaging me forever pls"}
+{"lang": "en", "task": "withdraw", "text": "Please stop sending messages permanently."}
+{"lang": "en", "task": "withdraw", "text": "Do not message me anymore ever."}
+{"lang": "en", "task": "unsure", "text": "Tmrw morning or evening?"}
+{"lang": "en", "task": "unsure", "text": "Should it be morning or evening?"}
+{"lang": "en", "task": "unsure", "text": "Morning or evening, which is better?"}
+{"lang": "en", "task": "reject", "text": "No morning, cannot take it"}
+{"lang": "en", "task": "reject", "text": "Morning is not possible for me."}
+{"lang": "en", "task": "reject", "text": "I can't accept it in the morning."}
+{"lang": "en", "task": "paid", "text": "I already paid for this"}
+{"lang": "en", "task": "paid", "text": "Payment done, check your records."}
+{"lang": "en", "task": "paid", "text": "I have already paid, no link needed."}
+{"lang": "en", "task": "prepaid", "text": "Send payment link please"}
+{"lang": "en", "task": "prepaid", "text": "Please share the online payment link."}
+{"lang": "en", "task": "prepaid", "text": "Can you send the payment link?"}
+{"lang": "en", "task": "conditional", "text": "Tmrw morning only with discount"}
+{"lang": "en", "task": "conditional", "text": "Give discount for tomorrow morning delivery."}
+{"lang": "en", "task": "conditional", "text": "Discount needed for tomorrow morning slot."}
+{"lang": "en", "task": "conflict", "text": "Should I cancel or reschedule?"}
+{"lang": "en", "task": "conflict", "text": "Is it better to cancel or move it?"}
+{"lang": "en", "task": "conflict", "text": "Please advise, cancel or reschedule?"}
+{"lang": "en", "task": "refuse", "text": "Please return it to sender"}
+{"lang": "en", "task": "refuse", "text": "Send it back to the sender."}
+{"lang": "en", "task": "refuse", "text": "Just return the parcel to sender."}
+{"lang": "hi", "task": "evening", "text": "कल शाम को ही डिलीवरी करना"}
+{"lang": "hi", "task": "evening", "text": "कल शाम को ही डिलीवरी करना"}
+{"lang": "hi", "task": "evening", "text": "कल शाम को ही डिलीवरी करना"}
+{"lang": "hi", "task": "morning", "text": "कल सुबह ही डिलीवरी करना"}
+{"lang": "hi", "task": "morning", "text": "कल सुबह ही डिलीवरी करना"}
+{"lang": "hi", "task": "morning", "text": "कल सुबह ही डिलीवरी करना"}
+{"lang": "hi", "task": "afternoon", "text": "कल दोपहर को ही डिलीवरी करना"}
+{"lang": "hi", "task": "afternoon", "text": "कल दोपहर को ही डिलीवरी करना"}
+{"lang": "hi", "task": "afternoon", "text": "कल दोपहर को ही डिलीवरी करना"}
+{"lang": "hi", "task": "change", "text": "सुबह की जगह शाम की करें"}
+{"lang": "hi", "task": "change", "text": "सुबह की जगह शाम की करें"}
+{"lang": "hi", "task": "change", "text": "सुबह की जगह शाम की करें"}
+{"lang": "hi", "task": "withdraw", "text": "प्लीज अब मेरे नंबर पर मैसेज न भेजना"}
+{"lang": "hi", "task": "withdraw", "text": "प्लीज अब मेरे नंबर पर मैसेज न भेजना"}
+{"lang": "hi", "task": "withdraw", "text": "प्लीज अब मेरे नंबर पर मैसेज न भेजना"}
+{"lang": "hi", "task": "unsure", "text": "कल सुबह या शाम, क्या करूं?"}
+{"lang": "hi", "task": "unsure", "text": "कल सुबह या शाम, क्या करूं?"}
+{"lang": "hi", "task": "unsure", "text": "कल सुबह या शाम, क्या करूं?"}
+{"lang": "hi", "task": "reject", "text": "कल सुबह नहीं, टाइम नहीं है"}
+{"lang": "hi", "task": "reject", "text": "कल सुबह नहीं, टाइम नहीं है"}
+{"lang": "hi", "task": "reject", "text": "कल सुबह नहीं, टाइम नहीं है"}
+{"lang": "hi", "task": "paid", "text": "बैलेंस भुगतान हो चुका है"}
+{"lang": "hi", "task": "paid", "text": "बैलेंस भुगतान हो चुका है"}
+{"lang": "hi", "task": "paid", "text": "बैलेंस भुगतान हो चुका है"}
+{"lang": "hi", "task": "prepaid", "text": "कैश की जगह पेमेंट लिंक भेजें"}
+{"lang": "hi", "task": "prepaid", "text": "कैश की जगह पेमेंट लिंक भेजें"}
+{"lang": "hi", "task": "prepaid", "text": "कैश की जगह पेमेंट लिंक भेजें"}
+{"lang": "hi", "task": "conditional", "text": "कल सुबह डिलीवरी पर छूट मिलेगी?"}
+{"lang": "hi", "task": "conditional", "text": "कल सुबह डिलीवरी पर छूट मिलेगी?"}
+{"lang": "hi", "task": "conditional", "text": "कल सुबह डिलीवरी पर छूट मिलेगी?"}
+{"lang": "hi", "task": "conflict", "text": "कैंसिल करूं या रीशेड्यूल करूं, बताइए?"}
+{"lang": "hi", "task": "conflict", "text": "कैंसिल करूं या रीशेड्यूल करूं, बताइए?"}
+{"lang": "hi", "task": "conflict", "text": "कैंसिल करूं या रीशेड्यूल करूं, बताइए?"}
+{"lang": "hi", "task": "refuse", "text": "पार्सल को भेजने वाले को वापस भेजें"}
+{"lang": "hi", "task": "refuse", "text": "पार्सल को भेजने वाले को वापस भेजें"}
+{"lang": "hi", "task": "refuse", "text": "पार्सल को भेजने वाले को वापस भेजें"}
+{"lang": "hinglish", "task": "evening", "text": "kal raat ko deliver karo pls"}
+{"lang": "hinglish", "task": "evening", "text": "bhai kal raat aa jao"}
+{"lang": "hinglish", "task": "evening", "text": "shop band ho rahi hai kal raat aao"}
+{"lang": "hinglish", "task": "morning", "text": "kal subah 9-12 bina aao"}
+{"lang": "hinglish", "task": "morning", "text": "kal subah 9-12 time lo"}
+{"lang": "hinglish", "task": "morning", "text": "kal subah 9-12 wala slot do"}
+{"lang": "hinglish", "task": "afternoon", "text": "kal dopahar 12-3 bina aao"}
+{"lang": "hinglish", "task": "afternoon", "text": "kal dopahar 12-3 time do"}
+{"lang": "hinglish", "task": "afternoon", "text": "kal dopahar 12-3 bina aa jao"}
+{"lang": "hinglish", "task": "change", "text": "kal raat wala slot do"}
+{"lang": "hinglish", "task": "change", "text": "kal raat hi karo"}
+{"lang": "hinglish", "task": "change", "text": "kal raat ko bhejo"}
+{"lang": "hinglish", "task": "withdraw", "text": "koi msg mat bhejo aage"}
+{"lang": "hinglish", "task": "withdraw", "text": "permanently msg band karo"}
+{"lang": "hinglish", "task": "withdraw", "text": "ab koi msg mat bhejo"}
+{"lang": "hinglish", "task": "unsure", "text": "kal subah ya raat?"}
+{"lang": "hinglish", "task": "unsure", "text": "subah ya raat kal?"}
+{"lang": "hinglish", "task": "unsure", "text": "kal subah ya raat aao"}
+{"lang": "hinglish", "task": "reject", "text": "subah nahi aa sakte"}
+{"lang": "hinglish", "task": "reject", "text": "subah ka time nahi hai"}
+{"lang": "hinglish", "task": "reject", "text": "subah mat aana"}
+{"lang": "hinglish", "task": "paid", "text": "maine pehle hi pay kar diya"}
+{"lang": "hinglish", "task": "paid", "text": "payment done hai yaar"}
+{"lang": "hinglish", "task": "paid", "text": "paisa chukta hai pehle se"}
+{"lang": "hinglish", "task": "prepaid", "text": "online payment link bhejo"}
+{"lang": "hinglish", "task": "prepaid", "text": "upi link do pls"}
+{"lang": "hinglish", "task": "prepaid", "text": "cash nahi, link do"}
+{"lang": "hinglish", "task": "conditional", "text": "subah aao discount milega to"}
+{"lang": "hinglish", "task": "conditional", "text": "discount ho to subah aao"}
+{"lang": "hinglish", "task": "conditional", "text": "sirf discount pe subah aao"}
+{"lang": "hinglish", "task": "conflict", "text": "cancel karun ya reschedule karun?"}
+{"lang": "hinglish", "task": "conflict", "text": "cancel karna hai ya time change?"}
+{"lang": "hinglish", "task": "conflict", "text": "kya karun cancel ya reschedule?"}
+{"lang": "hinglish", "task": "refuse", "text": "parcel sender ko wapas bhejo"}
+{"lang": "hinglish", "task": "refuse", "text": "parcel return karo sender ko"}
+{"lang": "hinglish", "task": "refuse", "text": "parcel sender ki taraf bhejo"}
+{"lang": "ta", "task": "evening", "text": "நாளை இரவு கொடுங்க"}
+{"lang": "ta", "task": "evening", "text": "நாளை மாலை நான் வாங்கிக்கிறேன்"}
+{"lang": "ta", "task": "evening", "text": "நாளை மாலை விரைவில் வாங்குவேன்"}
+{"lang": "ta", "task": "morning", "text": "நாளை காலை கொடுங்க"}
+{"lang": "ta", "task": "morning", "text": "நாளை காலை நான் வாங்கிக்கிறேன்"}
+{"lang": "ta", "task": "morning", "text": "நாளை காலை விரைவில் வாங்குவேன்"}
+{"lang": "ta", "task": "afternoon", "text": "நாளை மதியம் கொடுங்க"}
+{"lang": "ta", "task": "afternoon", "text": "நாளை மதியம் நான் வாங்கிக்கிறேன்"}
+{"lang": "ta", "task": "afternoon", "text": "நாளை மதியம் விரைவில் வாங்குவேன்"}
+{"lang": "ta", "task": "change", "text": "மாற்றம்: நாளை இரவு"}
+{"lang": "ta", "task": "change", "text": "காலையில் என்னால் முடியாது, இரவு கிடைக்கு"}
+{"lang": "ta", "task": "change", "text": "சரி, நாளை இரவுக்கு மாற்றுங்கள்"}
+{"lang": "ta", "task": "withdraw", "text": "மெசேஜ் இல்லை நிரந்தரமாக"}
+{"lang": "ta", "task": "withdraw", "text": "அன்புடன் மெசேஜ் அனுப்ப வேண்டாம்"}
+{"lang": "ta", "task": "withdraw", "text": "தயவுசெய்து தொடர்பு கொள்ள வேண்டாம்"}
+{"lang": "ta", "task": "unsure", "text": "காலை அல்லது இரவு முடியுமா"}
+{"lang": "ta", "task": "unsure", "text": "காலை அல்லது இரவு எதுவாக இருந்தாலும்"}
+{"lang": "ta", "task": "unsure", "text": "காலை அல்லது இரவு என இருவழியும்"}
+{"lang": "ta", "task": "reject", "text": "காலை முடியாது"}
+{"lang": "ta", "task": "reject", "text": "காலை வர முடியாது நண்பா"}
+{"lang": "ta", "task": "reject", "text": "காலை தருவதற்கு முடியாது"}
+{"lang": "ta", "task": "paid", "text": "தொகை செலுத்திவிட்டேன்"}
+{"lang": "ta", "task": "paid", "text": "நான் ஏற்கனவே பணம் கொடுத்துவிட்டேன்"}
+{"lang": "ta", "task": "paid", "text": "பணம் செலுத்தியுள்ளேன் தயவுசெய்து காத்திருங்கள்"}
+{"lang": "ta", "task": "prepaid", "text": "ஆன்லைன் பணம் கிளைக் கேட்டேன்"}
+{"lang": "ta", "task": "prepaid", "text": "காஷ் இல்லை, லிங்க் அனுப்புங்கள்"}
+{"lang": "ta", "task": "prepaid", "text": "ஆன்லைன் பணம் செலுத்த விரும்புகிறேன்"}
+{"lang": "ta", "task": "conditional", "text": "பணம் குறைவு இருந்தால் காலை"}
+{"lang": "ta", "task": "conditional", "text": "காலை வாங்குவேன், தள்ளுபடி வேண்டும்"}
+{"lang": "ta", "task": "conditional", "text": "தள்ளுபடி இருந்தால் நாளை காலை"}
+{"lang": "ta", "task": "conflict", "text": " ரத்து செய்வதா மறுநாள் கிடைக்குமா"}
+{"lang": "ta", "task": "conflict", "text": "ரத்து செய்வதா இல்லை மாற்றுவதா"}
+{"lang": "ta", "task": "conflict", "text": "ரத்து செய்வதா அல்லது மறுநாள் கிடைக்குமா"}
+{"lang": "ta", "task": "refuse", "text": "செலவாக்குக்கு திரும்ப அனுப்புங்கள்"}
+{"lang": "ta", "task": "refuse", "text": "பார்சலை அனுப்பியவரிடம் திருப்பி அனுப்புங்கள்"}
+{"lang": "ta", "task": "refuse", "text": "செலவாக்குக்கு பார்சல் திருப்பி அனுப்பவும்"}

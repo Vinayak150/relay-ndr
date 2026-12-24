@@ -1,0 +1,114 @@
+package chat
+
+import (
+	_ "embed"
+	"encoding/json"
+	"math"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+)
+
+//go:embed intent161.json
+var intentBytes []byte
+var verifier161 struct {
+	Labels        []string
+	Bias          []float64
+	Slope, Offset float64
+	Weights       map[string][]float64
+}
+
+func init() {
+	if err := json.Unmarshal(intentBytes, &verifier161); err != nil {
+		panic(err)
+	}
+	intentBytes = nil
+}
+
+// Infer locally. Binary character features preserve Indic vowel marks and
+// avoid memorising or transmitting the current customer's text.
+func semanticIntent(raw string) (string, float64) {
+	if len(raw) > 2400 || utf8.RuneCountInString(raw) > 600 {
+		return "", 0
+	}
+	t := strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) {
+			return unicode.ToLower(r)
+		}
+		return ' '
+	}, raw)
+	chars := []rune(" " + strings.Join(strings.Fields(t), " ") + " ")
+	m := &verifier161
+	scores := make([]float64, len(m.Labels))
+	seen := map[string]bool{}
+	norm := 0.0
+	for n := 2; n <= 5; n++ {
+		for i := 0; i+n <= len(chars); i++ {
+			k := string(chars[i : i+n])
+			w := m.Weights[k]
+			if w == nil || seen[k] {
+				continue
+			}
+			seen[k] = true
+			norm += w[0] * w[0]
+			for j, v := range w[1:] {
+				scores[j] += w[0] * v
+			}
+		}
+	}
+	if norm == 0 {
+		return "", 0
+	}
+	first, second := math.Inf(-1), math.Inf(-1)
+	label := ""
+	for j, v := range scores {
+		x := m.Bias[j] + v/math.Sqrt(norm)
+		if x > first {
+			second, first, label = first, x, m.Labels[j]
+		} else if x > second {
+			second = x
+		}
+	}
+	return label, 1 / (1 + math.Exp(-m.Offset-m.Slope*(first-second)))
+}
+
+// A model can only withhold a proposal or refine a clarification.
+// The deterministic engine retains exclusive control over consent and STOP.
+func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
+	before := s.Revision
+	r := s.interpret(raw, now, check)
+	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
+		return r
+	}
+	proposal := r.Kind == "confirm" && s.Pending != nil && s.Revision > before && (s.Pending.Action == "reattempt" || s.Pending.Action == "payment-mode")
+	if !proposal && r.Kind != "redirect" {
+		return r
+	}
+	t := strings.ToLower(raw)
+	if !proposal && !has(t, "delivery", "parcel", "pay", "paid", "cash", "slot", "return", "link", "order", "bhej", "paisa", "paise", "पैस", "भेज", "डिलीवरी", "भुगतान", "लिंक", "பண", "லிங்க", "அனுப்ப", "சலுகை", "டெலிவரி") {
+		return r
+	}
+	label, p := semanticIntent(raw)
+	if p < .95 {
+		return r
+	}
+	if proposal {
+		if label != "hold" && label != "stop" {
+			return r
+		}
+		s.Pending = nil
+		s.WindowUntil = 0
+		s.InferredClock, s.DeliveryOnly = false, false
+		return s.Question(TopicScope)
+	}
+	switch label {
+	case "hold", "stop", "cancel":
+		return s.Question(TopicScope)
+	case "pay":
+		return s.Question(TopicPayment)
+	case "morning", "afternoon", "evening":
+		return s.Question(TopicSlot)
+	}
+	return r
+}

@@ -83,6 +83,9 @@ func (c *Client) Pincode(ctx context.Context, token, pin string) (json.RawMessag
 // Pages streams raw pages so processing can begin before the feed is exhausted.
 // The pilot documents next_page but does not specify the records field.
 func (c *Client) Pages(ctx context.Context, token, awb string, visit func(json.RawMessage) error) error {
+	if awb == "" {
+		ctx = context.WithValue(ctx, feedRead{}, true)
+	}
 	q := url.Values{"status": {"open"}, "per_page": {"50"}}
 	if awb != "" {
 		if _, err := c.endpoint(awb, "address"); err != nil {

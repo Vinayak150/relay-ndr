@@ -1,5 +1,27 @@
 package chat
 
+import (
+	"relay/internal/tms"
+	"time"
+)
+
+// ResumeAt invalidates expired offers before presenting a confirmation.
+// The caller must persist the updated snapshot with the handle rotation.
+func (s *Session) ResumeAt(now time.Time) Reply {
+	r := s.Resume()
+	p := s.Pending
+	if r.Text == "" || p == nil || p.Action != "reattempt" || p.Revision == 0 {
+		return r
+	}
+	if tms.ValidSlot(now, p.Fields["date"], p.Fields["slot"]) && (s.WindowUntil == 0 || now.Unix() < s.WindowUntil) {
+		return r
+	}
+	s.Pending = nil
+	s.WindowUntil = 0
+	s.InferredClock, s.DeliveryOnly = false, false
+	return s.say("slot")
+}
+
 // Resume renders the saved prompt without consuming or revising the proposal.
 func (s Session) Resume() Reply {
 	if s.Closed || s.OptedOut || s.Taken {

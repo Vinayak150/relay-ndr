@@ -3,6 +3,7 @@ package chat
 import (
 	"regexp"
 	"strings"
+	"time"
 )
 
 // Keep the contact noun next to the prohibition. A request to withhold
@@ -27,7 +28,7 @@ func withdrawsContact(t string) bool {
 	if has(t, "don't stop", "do not stop", "don't opt me out", "do not opt me out", "not opting out", "don't opt out", "not unsubscribe", "don't unsubscribe", "do not unsubscribe", "stop mat", "band mat", "बंद मत", "बंद नहीं", "நிறுத்த வேண்டா", "stop wasting", "stop the cancellation", "stop delivery", "stop the delivery", "stop my delivery", "stop my order", "stop the order", "stop cancel", "stop payment", "stop the payment", "do not opt out", "don't opt out") {
 		return false
 	}
-	if t == "stop" || t == "please stop" || t == "stop please" || t == "unsubscribe" || has(t, "bhejna band kar", "msg band kar", "contact band kar", "text mat kar", "call mat kar", "संपर्क मत", "संपर्क न कर", "தொடர்பு கொள்ள வேண்டாம்", "தொடர்பு கொள்ளாத") || t == "stop now" || t == "stop all" {
+	if endContactEN.MatchString(t) || permanentMute.MatchString(t) || endContactHI.MatchString(t) || t == "stop" || t == "please stop" || t == "stop please" || t == "unsubscribe" || has(t, "bhejna band kar", "msg band kar", "contact band kar", "text mat kar", "call mat kar", "संपर्क मत", "संपर्क न कर", "தொடர்பு கொள்ள வேண்டாம்", "தொடர்பு கொள்ளாத") || t == "stop now" || t == "stop all" {
 		return true
 	}
 	if has(t, "what does", "what is", "meaning of", "how to", "how do i", "मतलब", "என்றால் என்ன") {
@@ -75,8 +76,8 @@ var background = strings.NewReplacer(
 
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
-var returnToSender = regexp.MustCompile(`^(?:(?:please )?i want (?:this|it|the parcel) sent back|(?:kripya )?parcel (?:return kar do sender ko|ko sender ke paas bhejo)(?: please)?|(?:தயவுசெய்து )?பார்சலை (?:ரிட்டர்ன் (?:செய்ய வேண்டும்|செய்யுங்கள்)|அனுப்பியவரிடம் அனுப்புங்கள்))$`)
-var directReturn = regexp.MustCompile(`^(?:कृपया )?(?:(?:पैकेज|पार्सल|ऑर्डर)(?: को)? (?:प्रेषक को )?(?:लौटाएँ|लौटाएं|रिटर्न करें)|वापसी करें,? प्रेषक को)$|^(?:please )?(?:parcel|package|order) ko (?:sender ko )?return (?:karo|kar do|kijiye)(?:,? please)?$`)
+var returnToSender = regexp.MustCompile(`^(?:(?:please )?i want (?:this|it|the parcel) sent back|(?:kripya )?parcel (?:return (?:kar do|karo) sender ko|ko sender ke paas bhejo)(?: please)?|(?:தயவுசெய்து )?பார்சலை (?:ரிட்டர்ன் (?:செய்ய வேண்டும்|செய்யுங்கள்)|அனுப்பியவரிடம் அனுப்புங்கள்))$`)
+var directReturn = regexp.MustCompile(`^(?:कृपया )?(?:(?:पैकेज|पार्सल|ऑर्डर)(?: को)? (?:प्रेषक को )?(?:लौटाएँ|लौटाएं|रिटर्न करें|रिटर्न कर दें)(?:,? धन्यवाद)?|वापसी करें,? प्रेषक को)$|^(?:please )?(?:parcel|package|order) ko (?:sender ko )?return (?:karo|kar do|kijiye)(?:,? please)?$`)
 
 func returnIntent(t string) bool {
 	if returnToSender.MatchString(t) || directReturn.MatchString(t) {
@@ -85,7 +86,7 @@ func returnIntent(t string) bool {
 	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return parcel to sender", "return the order", "return to the sender", "send parcel back", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
-	if has(t, "payment link", "payment ka link", "भुगतान लिंक", "पेमेंट लिंक", "பணம் செலுத்தும் லிங்க்") && word(t, "share", "send", "need", "want", "chahiye", "bhejo", "भेजें", "भेजो", "अनुरोध", "அனுப்பவும்", "வேண்டும்") {
+	if has(t, "payment link", "payment ka link", "भुगतान लिंक", "पेमेंट लिंक", "பணம் செலுத்தும் லிங்க்", "கட்டண இணைப்பு") && word(t, "share", "send", "need", "want", "chahiye", "bhejo", "भेजें", "भेजो", "अनुरोध", "அனுப்பவும்", "வேண்டும்") {
 		return true
 	}
 	return word(t, "upi", "prepaid") || has(t, "pay online", "pay digitally", "pay in advance", "pay via link", "ऑनलाइन", "इलेक्ट्रॉनिक भुगतान", "இணையத்தில் பணம்", "online pay", "प्रीपेड", "प्रीपैड", "ஆன்லை", "முன்பணமா")
@@ -105,7 +106,7 @@ func requiresClarification(t string) bool {
 	if (word(t, "हटा", "हटाओ", "हटाएं", "हटाएँ", "निकाल", "remove", "delete", "drop", "discard") && word(t, "स्लॉट", "समय", "सुबह", "शाम", "दोपहर", "morning", "evening", "afternoon", "slot")) || has(t, "இதையெல்லாம் அனுப்பாதீர்கள்") {
 		return true
 	}
-	if has(t, "doesn't work", "does not work", "won't work", "won’t work", "not available", "not possible", "வராது", "வேறு நேரம்", "நேற்று", "நாள் முழுக்க") || word(t, "raat", "raath", "रात", "இரவு", "overnight", "tonight") && clockSlot(t, nil) != "evening" {
+	if has(t, "doesn't work", "does not work", "won't work", "won’t work", "not available", "not possible", "வராது", "வேறு நேரம்", "நேற்று", "நாள் முழுக்க") || word(t, "raat", "raath", "रात", "இரவு", "இரவுக்கு", "இரவில்", "இரவில்தான்", "இரவுதான்", "இரவிற்கு", "overnight", "tonight") && clockSlot(t, nil) != "evening" {
 		return true
 	}
 	if has(oldTimeVeto.ReplaceAllString(t, " "), "மறுக்க", "மறுப்பு", "நிராகரி", "ஒத்துவரா", "விரும்பல", "வேணாம்", "வேண்டியதில்லை", "வராதீ", "அனுப்பாதீ", "சரியில்லை", "பொருந்தாது", "முடியல") {
@@ -312,4 +313,27 @@ func reportedPayment(t string) bool {
 	}
 	return (paymentIntent(t) || word(t, "payment", "pay", "paise", "paisa", "भुगतान", "पेमेंट", "पैसे", "पैसा", "पेमेन्ट", "பணம்")) &&
 		has(t, "kar diya", "kr diya", "kar chuk", "ho chuk", "ho gaya", "कर दिया", "कर चुका", "कर चुकी", "कर दी है", "செலுத்தி", "கட்டிய", "கட்டிட்ட", "கொடுத்துவிட்ட")
+}
+
+var endContactEN = regexp.MustCompile(`^(?:please )?(?:permanently )?(?:cease|discontinue) (?:sending (?:me )?(?:(?:these|any|further|all) )?(?:messages|texts|updates)|messaging me|texting me)(?: permanently| please)?$`)
+var linkInstead = regexp.MustCompile(`^(?:(?:send|share)(?: me)? (?:an )?online link[, ]+no cash(?: here)?|cash nahi,? online link (?:chahiye|bhejo)|(?:please )?send (?:me )?(?:an )?online payment link)(?: please)?$`)
+var permanentMute = regexp.MustCompile(`^(?:இனி )?(?:மெசேஜ்|செய்தி|குறுஞ்செய்தி)(?:கள்)? (?:இல்லை|வேண்டாம்)[, ]+நிரந்தரமாக$`)
+var cashReplacement = regexp.MustCompile(`^(?:please |कृपया )?(?:(?:कैश|कॅश|नकद) (?:की जगह|के बजाय) (?:पेमेंट|भुगतान|ऑनलाइन) लिंक (?:भेजें|भेजो)|cash (?:nahi|nahin),? (?:online |payment )?link (?:do|bhejo)|(?:காஷ்|கேஷ்|ரொக்கம்) இல்லை,? (?:லிங்க்|லிங்கு|இணைப்பு) (?:அனுப்புங்கள்|அனுப்புங்க))(?: please)?$`)
+var dropDelivery = regexp.MustCompile(`^((?:can you |could you |please )?)drop (?:it|the parcel|my package) (?:off )?((?:tomorrow|tmrw|today) )`)
+
+var endContactHI = regexp.MustCompile(`^(?:कृपया )?(?:बात|बातचीत|संपर्क|मैसेज) बंद (?:करो|करें|कर दीजिए)[, ]+अब (?:और )?नहीं$`)
+var changeHI = regexp.MustCompile(`^(?:कृपया )?(कल )?(सुबह|दोपहर|शाम)(?: के स्लॉट)? (?:को|से) (सुबह|दोपहर|शाम)(?: में)? (?:बदलो|बदलें|बदल दो|कर दो)(?:,? धन्यवाद)?$`)
+
+// Bind both sides to a single pending offer. Never inherit an unrelated
+// date or treat an interval as a correction.
+func directedChange(t string, prior *Decision, now time.Time) string {
+	m := changeHI.FindStringSubmatch(t)
+	if m == nil {
+		return t
+	}
+	days, old := scheduleParts(m[1]+m[2], now)
+	if prior == nil || prior.Action != "reattempt" || prior.Revision == 0 || len(old) != 1 || prior.Fields["slot"] != old[0] || len(days) > 0 && days[0] != prior.Fields["date"] || m[2] == m[3] {
+		return ""
+	}
+	return m[1] + m[3]
 }

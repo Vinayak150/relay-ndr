@@ -89,7 +89,7 @@ var addressStart = regexp.MustCompile(`(?i)^.*?(?:full address:|it is |गलत
 var landmark = regexp.MustCompile(`(?i)^(.+),\s*(?:(?:near|landmark)\s+([^,]+)|([^,]+?)\s+(?:ke paas|के पास|அருகில்))\s*(?:,.*)?$`)
 var ist = time.FixedZone("IST", 19800)
 
-func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
+func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if s.OptedOut {
 		return Reply{}
 	}
@@ -143,11 +143,11 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if nonShipmentObject(text) {
 		return s.Question(TopicScope)
 	}
-	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
+	if has(text, "discount", "refund", "free delivery", "छूट", "डिस्काउंट", "डिस्काउन्ट", "டிஸ்கவுண்ட்", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
 	}
 	// A report of payment is never authorisation to request another payment.
-	if reportedPayment(text) {
+	if reportedPayment(text) || has(text, "paisa chukta", "paise chukta", "भुगतान चुकाया", "पैसा दिया जा चुका") {
 		return Reply{Kind: "clarify", Text: s.choose("I can’t verify payment here. Please check the seller’s order status before paying again.", "Yahan payment verify nahi kar sakte. Dobara pay karne se pehle seller se status check karein.", "यहाँ भुगतान की पुष्टि नहीं हो सकती। दोबारा भुगतान से पहले विक्रेता से स्थिति जाँचें।", "இங்கு பணம் செலுத்தியதை உறுதிப்படுத்த முடியாது. மீண்டும் செலுத்தும் முன் விற்பனையாளரிடம் சரிபார்க்கவும்.")}
 	}
 	switch text {
@@ -177,8 +177,18 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if len([]rune(text)) > 600 {
 		return s.Question(TopicScope)
 	}
+	// Only canonicalise a complete request. Partial matches could hide a
+	// payment denial or a competing action later in the sentence.
+	if cashReplacement.MatchString(text) || linkInstead.MatchString(text) {
+		text = "send payment link"
+	}
+	text = dropDelivery.ReplaceAllString(text, "${1}deliver ${2}")
 	if match := keepAndPay.FindStringSubmatch(text); match != nil && (prior == nil || prior.Action != "address") {
 		text = match[1]
+	}
+	text = directedChange(text, prior, now)
+	if text == "" {
+		return s.Question(TopicSlot)
 	}
 	text = resolveContrast(text, prior, now)
 	text = signedWindows(text, prior, now)
