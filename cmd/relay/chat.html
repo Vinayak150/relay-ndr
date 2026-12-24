@@ -121,5 +121,8 @@ async function sync(){
   else if(!uncertain)notify("Sync interrupted. Checking again shortly.",true);
  }finally{lock(false)}
 }
+// Reconnect by reading the timeline. Never replay a customer POST.
+window.addEventListener('online',sync);
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 setInterval(sync,5000);
 </script></body></html>

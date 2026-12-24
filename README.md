@@ -4,7 +4,7 @@ Relay helps a delivery desk recover failed cash-on-delivery shipments in English
 Customers can change a slot, correct an address, switch to prepaid or request a return, with explicit confirmation.<br>
 The desk can take over, inspect carrier evidence and track verified changes separately from final deliveries.
 
-[Try the reviewer desk](https://relay-ndr.onrender.com/review) · [Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md)
+[Try the reviewer desk](https://relay-ndr.onrender.com/review) · [Live chat](https://relay-ndr.onrender.com/chat) · [Operator desk](https://relay-ndr.onrender.com/) · [Health](https://relay-ndr.onrender.com/health) · [Walkthrough](docs/Relay-walkthrough.mp4) · [Readiness and test evidence](docs/readiness.md) · [Current release checks](docs/release-checks.md)
 
 Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. Startup retries database initialization up to four times. Shutdown stops background work and allows up to 24 seconds for HTTP requests to drain. After a restart reopen the same shipment and verify its state before repeating any request. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
 

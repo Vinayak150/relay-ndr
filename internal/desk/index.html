@@ -192,6 +192,40 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #replyReview footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 20px 18px;border-top:1px dashed #bec7c2;background:white;position:sticky;bottom:0}
 #replyReview footer button{min-height:44px;flex:auto}
 @media(prefers-reduced-motion:no-preference){#replyReview[open]{animation:reviewIn .15s ease-out}@keyframes reviewIn{from{opacity:.4;transform:translateY(6px)}}}
+/* Keep status colours distinct from navigation and neutral surfaces. */
+:root{--paper:#f2f5f8;--ink:#112540;--muted:#51637b;--line:#d6dfe9;--accent:#b53a13}
+body>header{background:linear-gradient(110deg,#0b182c,#162e4d);box-shadow:0 2px 9px #09214217}
+body{background:radial-gradient(ellipse at 80% 0,#e2eafa,transparent 44rem),var(--paper)}
+#route:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:8px;margin:10px 0}
+#route button{display:grid;gap:3px;text-align:left;padding:13px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:650;white-space:normal}
+#route span{font:600 12px var(--mono);color:#3757a8}
+#route small{font-size:13px;color:var(--muted);font-weight:450}
+#route button:is(:hover,[aria-current=true]){border-color:#4267c5;background:#edf3ff;box-shadow:inset 0 -3px #4267c5}
+#metrics{border:none;padding:5px;background:#e2e9f2;border-radius:13px}
+#metrics button{border-radius:9px;min-height:40px;flex:auto}
+#metrics button:not([aria-pressed=true]) strong{background:#ffffffc9;color:#183865}
+#metrics button[aria-pressed=true]{background:#173257;box-shadow:0 2px 5px #10274423}
+.layout{box-shadow:0 8px 32px #102b4d0a;border-radius:16px}
+#inbox .row[aria-pressed=true]{background:linear-gradient(95deg,#e7efff,#f4f8ff);box-shadow:inset 4px 0 #345bc2}
+#workspace .brief{border-radius:4px 12px 12px 4px}
+#workspace #proof>div{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+#workspace #proof dt{color:#485a74}
+#workspace #proof small{color:#526279}
+.manifest{background:radial-gradient(ellipse at 50% 28%,#294d7e,#0d1e39 76%);box-shadow:inset 0 1px 0 #ffffff33,0 12px 27px #0c214320}
+.scene:after{content:'';position:absolute;inset:5% 0;z-index:-1;background:radial-gradient(#d0e3ff42 1px,transparent 1.2px) 0 0/18px 18px;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes revealProof{from{opacity:.35;transform:translateY(4px)}}
+ #route button,.row svg{transition:transform .18s ease,box-shadow .18s ease}
+ #route button:hover{transform:translateY(-2px)}
+ .row:is(:focus-visible,:hover) svg{transform:translateX(2px) scale(1.07)}
+ #workspace[data-enter] #brief{animation:revealProof .2s ease-out}
+ .parcel{transition:transform .42s ease,translate .35s ease}
+ .scene:hover .parcel{translate:0 -5px}
+ .scene{transform-style:preserve-3d}
+ .scene .parcel{rotate:var(--tilt-axis,0 1 0) var(--tilt,0deg);transition:rotate .2s ease-out,transform .42s ease,translate .35s ease}
+}
+@media(max-width:600px){#metrics button{padding:7px 9px;font-size:13px}#route:not([hidden]){grid-template-columns:1fr 1fr}#route button{font-size:14px;padding:10px}}
+@media(forced-colors:active){#route [aria-current=true],#inbox [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}
 </style>
 </head>
 <body>
@@ -223,7 +257,9 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <button class="primary">Connect</button>
 </form></details>
 <div class="heading"><div><div class="eyebrow">Delivery operations</div><h2>Recovery desk</h2></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
-<details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><p>Open “Choose a different slot”. Try Claim case → Request details → Send in demo → Release case. Inspect “Lost carrier response” for duplicate booking risk, then “Contact stopped” for the opt-out block. The demo uses five synthetic cases with no carrier requests or customer messages. Open No response to preview the voice script. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
+<details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><div id="route" hidden aria-label="Open a demonstration case" role="group"></div>
+<p>Claim the Hinglish case, choose Request details, preview the reply and release the case. Compare the missing receipt with the verified address. Check why STOP disables contact and listen to the no-reply voice preview.</p>
+<p>These five cases stay in this tab. For live sandbox changes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The operator queue is private.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
 <p id="connection" class="status" role="status"></p>
 <div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Outcomes <span id="snapshot"></span></summary><p id="outcomes" class="status"></p>
 <section id="economics" hidden aria-labelledby="econTitle">
@@ -396,6 +432,17 @@ choices.forEach((button,index)=>button.onclick=()=>{
   byId('sampleText').textContent=description;
   byId('sampleLink').href='/review#'+id;
 });
+// A small pointer tilt on the entry illustration only. No frame loop.
+const scene=byId('manifest').querySelector('.scene');
+const allowTilt=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+scene.onpointermove=e=>{
+ if(!allowTilt.matches)return;
+ const box=scene.getBoundingClientRect();
+ const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5;
+ scene.style.setProperty('--tilt-axis',(-y)+' '+x+' 0');
+ scene.style.setProperty('--tilt',Math.min(9,Math.hypot(x,y)*15)+'deg');
+};
+scene.onpointerleave=()=>scene.style.removeProperty('--tilt');
 byId('tour').onclick=()=>{byId('guide').open=true};
 const languageName = row => ({hi:'Hindi',ta:'Tamil',hinglish:'Hinglish',en:'English'})[row.language]||row.language;
 function stateOf(row){
@@ -539,6 +586,10 @@ byId('sendApproved').onclick=()=>{
 function renderCase() {
   const row = rows.find(item => item.id === selected);
   if(review.open && !currentDraft(row))review.close();
+  if(reviewing)for(const step of byId('route').children){
+    step.disabled=!queueReady||writing;
+    step.setAttribute('aria-current',String(step.dataset.ref===selected));
+  }
   const queueBehind = row && row.version < revision;
   if (!stale && !loading && !writing && selected && revision !== undefined && row?.version !== revision && !queueBehind) {
     stale = true;
@@ -657,6 +708,7 @@ async function loadCase() {
   if (!selected || loading || writing) return;
   const current = ++request;
   loading = true;
+  byId("workspace").removeAttribute("data-enter");
   status('notice','Loading case…');
   renderQueue();
   renderCase();
@@ -678,6 +730,7 @@ async function loadCase() {
     }));
     filterHistory(false);
     revision = detail.version;
+    byId("workspace").setAttribute("data-enter","");
     stale = false;
     status('notice',detail.events.length ? '' : 'No timeline events.');
     if(!reviewing)poll();
@@ -752,6 +805,33 @@ search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue(true);queue.scro
 renderQueue();
 if(reviewing){
  document.title='Relay · Reviewer demo';
+ const route=byId('route');
+ const steps=[
+  ['SKY-1042','Take over','Hinglish chat'],
+  ['SEA-2187','Check a receipt','Lost response'],
+  ['SUN-3105','Verify an address','Tamil · PIN check'],
+  ['OAK-4820','Inspect STOP','Hindi · locked'],
+  ['BAY-5931','Hear the fallback','Voice preview']
+ ];
+ steps.forEach(([id,title,hint],i)=>{
+   const step=button('',()=>{
+     if(writing||!queueReady)return;
+     search.value='';filter.value='all';pageIndex=0;renderQueue(true);
+     const target=Array.from(queue.children).find(n=>n.dataset.caseId===id);
+     if(!target)return;
+     byId('guide').open=false;
+     target.click();
+     if(!compact.matches){
+       byId('workspace').focus({preventScroll:true});
+       byId('workspace').scrollIntoView({block:'nearest'});
+     }
+   });
+   step.dataset.ref=id;
+   const number=document.createElement('span'),caption=document.createElement('small');
+   number.textContent='0'+(i+1);caption.textContent=hint;
+   step.append(number,title,caption);route.append(step);
+ });
+ route.hidden=false;
  const spend=byId('spend'),rescues=byId('rescues'),unitCost=byId('unitCost');
  function estimateCost(){
    const n=rescues.valueAsNumber,paise=Math.round(spend.valueAsNumber*100);
@@ -772,7 +852,12 @@ if(reviewing){
    if(target)Array.from(queue.children).find(el=>el.dataset.caseId===target.id)?.click();
    else if(rows.length && !compact.matches){selected=rows[0].id;loadCase()}
  });
-}else setInterval(poll,4000);
+}else{
+  // Refresh the queue only. A changed revision still requires case review.
+  window.addEventListener('online',poll);
+  window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
+  setInterval(poll,4000);
+}
 </script>
 </body>
 </html>
