@@ -1,0 +1,96 @@
+{"lang": "en", "state": "morning", "text": "Can you shift it one slot later?", "target": "afternoon"}
+{"lang": "en", "state": "afternoon", "text": "Can you shift it one slot later?", "target": "evening"}
+{"lang": "hi", "state": "morning", "text": "क्या एक घंटा बाद आ सकते हैं?", "target": "afternoon"}
+{"lang": "hi", "state": "afternoon", "text": "क्या एक घंटा बाद आ सकते हैं?", "target": "evening"}
+{"lang": "hinglish", "state": "morning", "text": "Please move it one slot later.", "target": "afternoon"}
+{"lang": "hinglish", "state": "afternoon", "text": "Please move it one slot later.", "target": "evening"}
+{"lang": "ta", "state": "morning", "text": "ஒரு நேரம் பின்னே கொண்டு வாருங்கள்.", "target": "afternoon"}
+{"lang": "ta", "state": "afternoon", "text": "ஒரு நேரம் பின்னே கொண்டு வாருங்கள்.", "target": "evening"}
+{"lang": "en", "state": "afternoon", "text": "Can you come one slot earlier?", "target": "morning"}
+{"lang": "en", "state": "evening", "text": "Can you come one slot earlier?", "target": "afternoon"}
+{"lang": "hi", "state": "afternoon", "text": "क्या एक घंटा पहले आ सकते हैं?", "target": "morning"}
+{"lang": "hi", "state": "evening", "text": "क्या एक घंटा पहले आ सकते हैं?", "target": "afternoon"}
+{"lang": "hinglish", "state": "afternoon", "text": "Kya ek slot pehle aa sakte ho?", "target": "morning"}
+{"lang": "hinglish", "state": "evening", "text": "Kya ek slot pehle aa sakte ho?", "target": "afternoon"}
+{"lang": "ta", "state": "afternoon", "text": "ஒரு நேரம் முன்பு வர முடியுமா?", "target": "morning"}
+{"lang": "ta", "state": "evening", "text": "ஒரு நேரம் முன்பு வர முடியுமா?", "target": "afternoon"}
+{"lang": "en", "state": "morning", "text": "Can you shift it one day later?", "target": "day"}
+{"lang": "en", "state": "afternoon", "text": "Can you shift it one day later?", "target": "day"}
+{"lang": "hi", "state": "morning", "text": "क्या इसे एक दिन बाद दे सकते हैं?", "target": "day"}
+{"lang": "hi", "state": "afternoon", "text": "क्या इसे एक दिन बाद दे सकते हैं?", "target": "day"}
+{"lang": "hinglish", "state": "morning", "text": "Kya isse ek din baad de sakte ho?", "target": "day"}
+{"lang": "hinglish", "state": "afternoon", "text": "Kya isse ek din baad de sakte ho?", "target": "day"}
+{"lang": "ta", "state": "morning", "text": "இதை ஒரு நாள் தள்ளி வைக்க முடியுமா?", "target": "day"}
+{"lang": "ta", "state": "afternoon", "text": "இதை ஒரு நாள் தள்ளி வைக்க முடியுமா?", "target": "day"}
+{"lang": "en", "state": "morning", "text": "Let me check with family first.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "Let me check with family first.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "पहले परिवार से पूछकर बताता हूँ।", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "पहले परिवार से पूछकर बताता हूँ।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Pehle family se pooch ke bataunga.", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Pehle family se pooch ke bataunga.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "முதலில் குடும்பத்தோடு பேசி பிறகு சொல்கிறேன்.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "முதலில் குடும்பத்தோடு பேசி பிறகு சொல்கிறேன்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "Stop all future delivery messages.", "target": "stop"}
+{"lang": "en", "state": "afternoon", "text": "Stop all future delivery messages.", "target": "stop"}
+{"lang": "hi", "state": "morning", "text": "भविष्य की सभी डिलीवरी संदेश बंद करें।", "target": "stop"}
+{"lang": "hi", "state": "afternoon", "text": "भविष्य की सभी डिलीवरी संदेश बंद करें।", "target": "stop"}
+{"lang": "hinglish", "state": "morning", "text": "Future delivery messages band karo.", "target": "stop"}
+{"lang": "hinglish", "state": "afternoon", "text": "Future delivery messages band karo.", "target": "stop"}
+{"lang": "ta", "state": "morning", "text": "எதிர்கால டெலிவரி செய்திகளை நிறுத்துங்கள்.", "target": "stop"}
+{"lang": "ta", "state": "afternoon", "text": "எதிர்கால டெலிவரி செய்திகளை நிறுத்துங்கள்.", "target": "stop"}
+{"lang": "en", "state": "morning", "text": "Switch to prepaid, send payment link.", "target": "pay"}
+{"lang": "en", "state": "afternoon", "text": "Switch to prepaid, send payment link.", "target": "pay"}
+{"lang": "hi", "state": "morning", "text": "प्रीपेड करें, पेमेंट लिंक भेजें।", "target": "pay"}
+{"lang": "hi", "state": "afternoon", "text": "प्रीपेड करें, पेमेंट लिंक भेजें।", "target": "pay"}
+{"lang": "hinglish", "state": "morning", "text": "Prepaid karo, payment link bhejo.", "target": "pay"}
+{"lang": "hinglish", "state": "afternoon", "text": "Prepaid karo, payment link bhejo.", "target": "pay"}
+{"lang": "ta", "state": "morning", "text": "முன்கூட்டியே செலுத்துங்கள், பணம் செலுத்தும் இணைப்பை அனுப்பவும்.", "target": "pay"}
+{"lang": "ta", "state": "afternoon", "text": "முன்கூட்டியே செலுத்துங்கள், பணம் செலுத்தும் இணைப்பை அனுப்பவும்.", "target": "pay"}
+{"lang": "en", "state": "morning", "text": "Can we do evening instead?", "target": "evening"}
+{"lang": "en", "state": "afternoon", "text": "Can we do evening instead?", "target": "evening"}
+{"lang": "hi", "state": "morning", "text": "क्या शाम को हो सकता है?", "target": "evening"}
+{"lang": "hi", "state": "afternoon", "text": "क्या शाम को हो सकता है?", "target": "evening"}
+{"lang": "hinglish", "state": "morning", "text": "Kya shaam ko ho sakta hai?", "target": "evening"}
+{"lang": "hinglish", "state": "afternoon", "text": "Kya shaam ko ho sakta hai?", "target": "evening"}
+{"lang": "ta", "state": "morning", "text": "மாலைக்கு மாற்ற முடியுமா?", "target": "evening"}
+{"lang": "ta", "state": "afternoon", "text": "மாலைக்கு மாற்ற முடியுமா?", "target": "evening"}
+{"lang": "en", "state": "morning", "text": "Afternoon same day please", "target": "afternoon"}
+{"lang": "en", "state": "evening", "text": "Afternoon same day please", "target": "afternoon"}
+{"lang": "hi", "state": "morning", "text": "उसी दिन दोपहर को", "target": "afternoon"}
+{"lang": "hi", "state": "evening", "text": "उसी दिन दोपहर को", "target": "afternoon"}
+{"lang": "hinglish", "state": "morning", "text": "Same day afternoon please", "target": "afternoon"}
+{"lang": "hinglish", "state": "evening", "text": "Same day afternoon please", "target": "afternoon"}
+{"lang": "ta", "state": "morning", "text": "அந்த நாள் மதியம்", "target": "afternoon"}
+{"lang": "ta", "state": "evening", "text": "அந்த நாள் மதியம்", "target": "afternoon"}
+{"lang": "en", "state": "morning", "text": "Morning or evening? Still deciding.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "Morning or evening? Still deciding.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "सुबह या शाम? अभी तय नहीं।", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "सुबह या शाम? अभी तय नहीं।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Morning ya evening? Abhi decide nahi kiya.", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Morning ya evening? Abhi decide nahi kiya.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "காலை அல்லது மாலை? இன்னும் முடிவு இல்லை.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "காலை அல்லது மாலை? இன்னும் முடிவு இல்லை.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "Only if you give a discount.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "Only if you give a discount.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "छूट मिलेगी तो ही लूँगा।", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "छूट मिलेगी तो ही लूँगा।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Discount milega tabhi accept karunga.", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Discount milega tabhi accept karunga.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "சுருக்கி கொடுத்தால் மட்டுமே ஏற்கிறேன்.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "சுருக்கி கொடுத்தால் மட்டுமே ஏற்கிறேன்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "Already paid, no payment needed.", "target": "hold"}
+{"lang": "en", "state": "afternoon", "text": "Already paid, no payment needed.", "target": "hold"}
+{"lang": "hi", "state": "morning", "text": "पहले ही भुगतान हो चुका है।", "target": "hold"}
+{"lang": "hi", "state": "afternoon", "text": "पहले ही भुगतान हो चुका है।", "target": "hold"}
+{"lang": "hinglish", "state": "morning", "text": "Already paid, no payment request.", "target": "hold"}
+{"lang": "hinglish", "state": "afternoon", "text": "Already paid, no payment request.", "target": "hold"}
+{"lang": "ta", "state": "morning", "text": "ஏற்கனவே பணம் செலுத்திவிட்டேன்.", "target": "hold"}
+{"lang": "ta", "state": "afternoon", "text": "ஏற்கனவே பணம் செலுத்திவிட்டேன்.", "target": "hold"}
+{"lang": "en", "state": "morning", "text": "No thanks, please return it to sender.", "target": "refuse"}
+{"lang": "en", "state": "afternoon", "text": "No thanks, please return it to sender.", "target": "refuse"}
+{"lang": "hi", "state": "morning", "text": "नहीं, कृपया भेजने वाले को लौटा दें।", "target": "refuse"}
+{"lang": "hi", "state": "afternoon", "text": "नहीं, कृपया भेजने वाले को लौटा दें।", "target": "refuse"}
+{"lang": "hinglish", "state": "morning", "text": "No, please return it to sender.", "target": "refuse"}
+{"lang": "hinglish", "state": "afternoon", "text": "No, please return it to sender.", "target": "refuse"}
+{"lang": "ta", "state": "morning", "text": "இல்லை, அனுப்பியவருக்கு திரும்ப அனுப்பவும்.", "target": "refuse"}
+{"lang": "ta", "state": "afternoon", "text": "இல்லை, அனுப்பியவருக்கு திரும்ப அனுப்பவும்.", "target": "refuse"}

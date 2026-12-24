@@ -58,7 +58,7 @@ func (s *Session) detect(t string) {
 		s.Language = "ta"
 		return
 	}
-	if word(t, "kal", "parso", "chahiye", "nahi", "nhi", "galat", "hai", "karo", "bhej", "bhejo", "bhejna", "subah", "shaam", "dopahar", "mujhe", "karna", "kardo", "dijiye", "mat", "wapas", "bhi", "abhi", "ke", "kar", "bhejiye") {
+	if word(t, "haan", "kya", "kripya", "kal", "parso", "chahiye", "nahi", "nhi", "galat", "hai", "karo", "bhej", "bhejo", "bhejna", "subah", "shaam", "dopahar", "mujhe", "karna", "kardo", "dijiye", "mat", "wapas", "bhi", "abhi", "ke", "kar", "bhejiye") {
 		s.Language = "hinglish"
 		return
 	}

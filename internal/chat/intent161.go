@@ -77,11 +77,37 @@ func semanticIntent(raw string) (string, float64) {
 // The deterministic engine retains exclusive control over consent and STOP.
 func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	before := s.Revision
+	prior := s.Pending
 	r := s.interpret(raw, now, check)
 	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
 		return r
 	}
 	proposal := r.Kind == "confirm" && s.Pending != nil && s.Revision > before && (s.Pending.Action == "reattempt" || s.Pending.Action == "payment-mode")
+	if prior != nil && prior.Revision == before && before > 0 && (r.Kind == "redirect" || proposal) {
+		state := prior.Action
+		if state == "reattempt" {
+			state = prior.Fields["slot"]
+		}
+		intent := contextual17(state, raw)
+		if proposal && intent == "hold" && unresolved17(raw) {
+			s.Pending = nil
+			s.WindowUntil = 0
+			s.InferredClock, s.DeliveryOnly = false, false
+			return s.Question(TopicScope)
+		}
+		if r.Kind == "redirect" {
+			switch intent {
+			case "pay":
+				return s.Question(TopicPayment)
+			case "day":
+				return s.Question(TopicDay)
+			case "morning", "afternoon", "evening":
+				return s.Question(TopicSlot)
+			case "hold":
+				return s.Question(TopicScope)
+			}
+		}
+	}
 	if !proposal && r.Kind != "redirect" {
 		return r
 	}

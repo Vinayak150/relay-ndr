@@ -102,7 +102,7 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	}
 	s.Language = s.Policy.Language(s.Language)
 	text = strings.ReplaceAll(text, "’", "'")
-	if withdrawsContact(text) {
+	if withdrawsContact(text) || mute17.MatchString(text) {
 		return s.suppressContact()
 	}
 	if s.Closed || s.Taken || text == "" {
@@ -183,6 +183,15 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 		text = "send payment link"
 	}
 	text = dropDelivery.ReplaceAllString(text, "${1}deliver ${2}")
+	if prior != nil && !hasNamedWindow17(text, now) && has(text, "let me check", "need to check", "check with", "ask my family", "pooch ke", "pooch kar", "puch ke", "पूछ कर", "पूछकर", "கேட்டு சொல்", "கேட்டுவிட்டு") {
+		return s.Question(TopicScope)
+	}
+	if rejectAndReturn(text) {
+		text = "return parcel to sender"
+	}
+	if r, ok := s.relative17(text, prior, deadline, now); ok {
+		return r
+	}
 	if match := keepAndPay.FindStringSubmatch(text); match != nil && (prior == nil || prior.Action != "address") {
 		text = match[1]
 	}
