@@ -1,0 +1,17 @@
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;font-display:swap;src:url(data:font/woff2;base64,DISPLAY_FONT) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(data:font/woff2;base64,BODY_FONT) format("woff2")}
+:root{--reading:"DM Sans","Kohinoor Devanagari","Tamil Sangam MN",system-ui,sans-serif;--display:"Bricolage Grotesque",var(--reading)}
+body,#message,#thread p,#metrics button strong,#metrics button:not([aria-pressed=true]) strong,#outcomes b{font-family:var(--reading)}
+body{font-weight:435}
+h1,h2,h3,.wordmark,.receipt strong,#samples h2{font-family:var(--display);font-weight:730;letter-spacing:-.033em}
+.wordmark{font-size:27px;letter-spacing:-.058em;font-weight:800}
+.vista h1,#samples h2{font-weight:770;letter-spacing:-.045em;line-height:1.035}
+.vista h1{font-size:clamp(34px,3.72vw,54px)}
+.heading h1,#caseTitle,#start h2{letter-spacing:-.035em;font-weight:735}
+.eyebrow,.manifest .eyebrow,#start .sandbox,#brief small,.idline,#meta{font-family:var(--reading);font-weight:680;letter-spacing:.045em}
+#meta{font-weight:540;letter-spacing:.01em}
+#metrics,#snapshot,#outcomes,#proof,.idline,#eventAt,#meta{font-variant-numeric:tabular-nums}
+#metrics button,.row,button,.cta,summary{letter-spacing:-.012em}
+#thread p,#quote,#exchange p,#events p,#scriptCopy,#message{letter-spacing:normal}
+@media(max-width:1000px){.vista h1{font-size:clamp(31px,4.1vw,39px)}}
+@media(max-width:740px){.vista h1{font-size:clamp(22px,6.9vw,40px)}}

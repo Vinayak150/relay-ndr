@@ -13,11 +13,14 @@ import (
 	"regexp"
 	"relay/internal/chat"
 	"relay/internal/recovery"
+	"relay/internal/typeface"
 	"relay/internal/voice"
 )
 
 //go:embed index.html
-var source []byte
+var rawSource []byte
+
+var source = typeface.Apply(rawSource)
 
 //go:embed preview/*.mp3
 var clips embed.FS
@@ -155,10 +158,10 @@ func New(run recovery.Runner, access Access) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		if (r.URL.Path == "/" || r.URL.Path == "/review") && r.Method == "GET" {
 			if r.URL.Path == "/review" {
-				w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; media-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+				w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; media-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			if r.URL.Path == "/review" {

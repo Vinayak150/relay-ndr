@@ -13,12 +13,15 @@ import (
 	"relay/internal/desk"
 	"relay/internal/evalapi"
 	"relay/internal/recovery"
+	"relay/internal/typeface"
 	"syscall"
 	"time"
 )
 
 //go:embed chat.html
-var customer []byte
+var chatSource []byte
+
+var customer = typeface.Apply(chatSource)
 
 func main() {
 	shutdown, unsubscribe := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -67,7 +70,7 @@ func main() {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Write(customer)
 	})
