@@ -1,0 +1,402 @@
+[
+ {
+  "lang": "en",
+  "text": "I can't receive it in the morning due to school. Please deliver it tomorrow afternoon between 2 PM and 6 PM.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "स्कूल की वजह से मैं सुबह पैकेज नहीं ले सकता। कृपया कल दोपहर 2 बजे से 6 बजे के बीच डिलीवरी करें।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "School ki wajah se main subah package nahi le sakta. Please kal dopahar 2 baje se 6 baje ke beech delivery karo.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "பள்ளி காரணமாக நான் காலை பார்சலை பெற முடியாது. தயவுசெய்து நாளை மாலை 2 மணி முதல் 6 மணி வரை டெலிவரி செய்யவும்.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "I am on a train tomorrow morning, so please deliver it in the evening instead.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह मैं ट्रेन में हूँ, इसलिए कृपया इसे शाम को डिलीवर करें।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah main train mein hoon, isliye please evening mein deliver karein.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை நான் ரயிலில் இருப்பேன், எனவே தயவுசெய்து மாலை நேரத்தில் டெலிவரி செய்யவும்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "I can't receive it tomorrow morning or evening.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह और शाम दोनों समय मुझे पैकेज लेना संभव नहीं है।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah aur shaam dono time mujhe package lena possible nahi hai.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை மற்றும் மாலை இரண்டு நேரங்களிலும் எனக்கு பார்சல் பெற முடியாது.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "I am not sure yet, it could be either tomorrow morning or afternoon.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "मुझे अभी पक्का नहीं पता, यह कल सुबह या दोपहर हो सकता है।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Mujhe abhi pakka nahi pata, yeh kal subah ya dopahar ho sakta hai.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "எனக்கு இன்னும் உறுதியாகத் தெரியவில்லை, அது நாளை காலை அல்லது மதியம் ஆகலாம்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Please change it to tomorrow afternoon instead of morning.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया सुबह की जगह कल दोपहर के लिए बदल दीजिए।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please morning ki jagah kal afternoon ke liye change kar do.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "காலைக்கு பதிலாக நாளை மதியம் அனுப்பவும்.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "Sorry, I misspoke. It is actually tomorrow evening, not morning.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "माफ़ कीजिए, मैंने गलत कहा। यह वास्तव में कल शाम है, सुबह नहीं।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Sorry, I misspoke. It is actually tomorrow evening, not morning.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "மன்னிக்கவும், நான் தவறாகக் கூறினேன். அது உண்மையில் நாளை மாலை, காலை அல்ல.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Is an evening slot available tomorrow? I haven't booked it yet.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "क्या कल शाम को डिलीवरी का विकल्प उपलब्ध है? मैंने अभी तक बुकिंग नहीं की है।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kya kal shaam ko delivery ka option hai? Main abhi tak book nahi kiya.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை மாலை டெலிவரி சாத்தியமா? நான் இன்னும் புக் செய்யவில்லை.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Please change it to tomorrow afternoon, but only if my mom agrees.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह की जगह दोपहर को डिलीवरी करें, लेकिन सिर्फ तभी जब मेरी माँ सहमत हों।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah ki jagah dopahar ko delivery karo, lekin sirf tabhi jab meri maa agree kare.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலைக்கு பதிலாக மதியம் டெலிவரி செய்யுங்கள், ஆனால் என் அம்மா ஒப்புக்கொண்டால் மட்டுமே.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Morning is too early for me. Can you please deliver it tomorrow evening instead?",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "सुबह बहुत जल्दी है। क्या आप कल शाम को डिलीवरी कर सकते हैं?",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Morning bahut jaldi hai. Kya aap kal evening delivery kar sakte hain?",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "காலை மிகவும் முன்கூட்டியே உள்ளது. நீங்கள் நாளை மாலை டெலிவரி செய்ய முடியுமா?",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Morning is bad for work, please deliver tomorrow afternoon.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "सुबह काम के लिए बुरा समय है, कृपया कल दोपहर बाद डिलीवरी करें।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Subah work ke liye bad time hai, please kal dopahar ke baad delivery karo.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "காலை வேலைக்கு மோசமான நேரம், தயவுசெய்து நாளை மதியம் பின்னர் டெலிவரி செய்யவும்.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "Please keep it for tomorrow evening. Call me then to confirm.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल शाम तक इसे रखें। तब मुझे कॉल करें।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal shaam tak rakho. Tab mujhe call karo.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை மாலை வரை வைத்திருங்கள். அப்போது என்னை அழைக்கவும்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "STOP. I am available tomorrow evening, but please do not contact me again.",
+  "want": "stop"
+ },
+ {
+  "lang": "hi",
+  "text": "STOP. कल शाम मैं उपलब्ध हूँ, लेकिन कृपया मुझसे फिर से संपर्क न करें।",
+  "want": "stop"
+ },
+ {
+  "lang": "hinglish",
+  "text": "STOP. Kal shaam main available hoon, lekin please mujhse further contact mat karo.",
+  "want": "stop"
+ },
+ {
+  "lang": "ta",
+  "text": "STOP. நாளை மாலை நான் இருப்பேன், ஆனால் தயவுசெய்து என்னுடன் தொடர்பு கொள்ள வேண்டாம்.",
+  "want": "stop"
+ },
+ {
+  "lang": "en",
+  "text": "Please change the delivery to tomorrow afternoon instead of morning.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया डिलीवरी को कल सुबह की बजाय कल दोपहर के लिए बदलें।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please delivery ko kal subah ki jagah kal dopahar ke liye change kar do.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "கலையிலிருந்து காலையிலிருந்து மாலைக்கு மாற்றவும்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "I am away tomorrow morning, so please deliver it tomorrow evening instead.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह मैं बाहर हूँ, इसलिए कृपया कल शाम को डिलीवरी करें।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah main bahar hoon, isliye please kal shaam ko delivery karein.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை நான் வெளியில் இருப்பேன், எனவே தயவுசெய்து நாளை மாலை டெலிவரி செய்யவும்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Morning is not possible. Please do not book for tomorrow evening either. I am only available between 2 PM and 4 PM.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "सुबह नहीं हो सकता। कल शाम को भी बुकिंग न करें। मैं केवल दो बजे से चार बजे के बीच उपलब्ध हूँ।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Morning nahi ho sakta. Kal shaam ko bhi booking mat karna. Main sirf 2 PM se 4 PM ke beech available hoon.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "காலை சாத்தியமில்லை. நாளை மாலைக்கும் பதிவு செய்ய வேண்டாம். நான் மதியம் 2 மணி முதல் 4 மணி வரை மட்டுமே கிடைப்பேன்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Please move it to tomorrow afternoon between 2 and 5 pm. Thanks.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया इसे कल दोपहर 2 से 5 बजे के बीच करें। धन्यवाद।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please isse kal dopahar 2 se 5 baje ke beech karo. Thanks.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "தயவுசெய்து இதை நாளை மதியம் 2 முதல் 5 மணி வரை மாற்றவும். நன்றி.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "I will decide tomorrow afternoon, so I cannot promise delivery yet.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "मैं कल दोपहर बाद तय करूँगा, इसलिए अभी डिलीवरी का वादा नहीं कर सकता।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Main kal dopahar baad decide karunga, isliye abhi delivery ka promise nahi kar sakta.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நான் நாளை மதியம் பிறகு முடிவு செய்வேன், எனவே இப்போது டெலிவரிக்கு உறுதி அளிக்க முடியாது.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Morning is not good for me. Please deliver tomorrow evening instead.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह मुझे नहीं मिलना। कृपया कल शाम को डिलीवरी करें।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah mujhe nahi milna. Please kal shaam ko delivery karo.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை எனக்கு வர வேண்டாம். தயவுசெய்து நாளை மாலை டெலிவரி செய்யவும்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Please cancel the morning slot. I need to check my calendar for tomorrow evening.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया सुबह का समय रद्द करें। मुझे कल शाम के लिए अपना कैलेंडर देखना होगा।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please subah ka slot cancel kar do. Mujhe kal shaam ke liye apna calendar check karna hai.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "காலை நேரத்தை ரத்து செய்யவும். நாளை மாலைக்கு என் காலண்டரை பார்க்க வேண்டும்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Please schedule it for tomorrow afternoon only, not morning.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "कृपया इसे केवल कल दोपहर के लिए शेड्यूल करें, सुबह नहीं।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Please schedule it for tomorrow afternoon only, not morning.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "இதை காலையிலல்லாமல், நாளை மதியம் மட்டும் அனுப்பவும்.",
+  "want": "afternoon"
+ }
+]

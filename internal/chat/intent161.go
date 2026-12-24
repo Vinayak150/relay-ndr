@@ -76,10 +76,25 @@ func semanticIntent(raw string) (string, float64) {
 // A model can only withhold a proposal or refine a clarification.
 // The deterministic engine retains exclusive control over consent and STOP.
 func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
+	return s.turn(raw, now, check, true)
+}
+
+func (s *Session) turn(raw string, now time.Time, check PinCheck, useFocus bool) Reply {
 	before := s.Revision
 	prior := s.Pending
 	options := s.Options
-	r := s.review18(raw, prior, before, s.interpret(raw, now, check))
+	until := s.WindowUntil
+	r := s.interpret(raw, now, check)
+	if r.Decision == nil && !s.OptedOut && !s.Taken && !s.Closed && deferred21(raw, now) && (r.Kind == "confirm" || r.Kind == "clarify" || r.Kind == "redirect") {
+		s.Options = nil
+		return s.withhold18()
+	}
+	if useFocus && (r.Kind == "clarify" || r.Kind == "redirect") && r.Decision == nil && !s.Closed && !s.OptedOut && !s.Taken && s.Options == nil && options == nil && s.Pending == nil && s.Revision == before && prior != nil && prior.Revision == before && now.Unix() < until && s.Policy.Allows("reattempt") {
+		if slot := focus21(raw, prior, now); slot != "" {
+			r = s.offerWindow("", prior.Fields["date"], slot, now)
+		}
+	}
+	r = s.review18(raw, prior, before, r)
 	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
 		return r
 	}

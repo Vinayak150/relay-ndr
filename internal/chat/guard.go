@@ -30,6 +30,10 @@ func withdrawsContact(t string) bool {
 	// Restrict continuations to clause starts, not objects like "my order".
 	if strings.HasPrefix(t, "stop ") {
 		rest := strings.TrimSpace(strings.TrimPrefix(t, "stop "))
+		// Read a separate contact prohibition even if the first clause mentions delivery.
+		if word(rest, "call", "calls", "texts", "text", "messages", "sms") && has(rest, "no more calls", "no more texts", "no more messages", "no more sms", "call ya text na", "call ya message mat", "message ya call mat") {
+			return true
+		}
 		for _, prefix := range []string{"i ", "i'm ", "i'll ", "we ", "i’ve ", "मैं ", "हम ", "நான் ", "நாளை ", "எனக்கு ", "main ", "mujhe "} {
 			if strings.HasPrefix(rest, prefix) {
 				return true

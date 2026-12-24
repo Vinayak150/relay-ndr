@@ -22,11 +22,20 @@ func TestCompound20(t *testing.T) {
 	}
 }
 func runCompound20(t *testing.T, name, digest string) {
+	runCompoundBatch(t, "m20", name, digest, 64)
+}
+func TestCompound21(t *testing.T) {
+	t.Run("transfer", func(t *testing.T) {
+		runCompoundBatch(t, "m21", "transfer", "dc7f5d57258db711ab79bd78c108d4c6e07f39faa43b67e4e72aa2972e3894a2", 48)
+	})
+}
+
+func runCompoundBatch(t testing.TB, dir, name, digest string, count int) {
 	t.Setenv("RELAY_LOCAL_ADVISOR", "0")
-	data, err := os.ReadFile("../../evaluation/m20/" + name + ".json")
+	data, err := os.ReadFile("../../evaluation/" + dir + "/" + name + ".json")
 	var rows []struct{ Lang, Text, Want string }
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest || json.Unmarshal(data, &rows) != nil || len(rows) != 64 {
-		t.Fatal("changed M20 benchmark")
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest || json.Unmarshal(data, &rows) != nil || len(rows) != count {
+		t.Fatal("changed compound benchmark")
 	}
 	if os.Getenv("RELAY_DB") == "" {
 		t.Skip("requires test database")

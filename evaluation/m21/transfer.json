@@ -1,0 +1,242 @@
+[
+ {
+  "lang": "en",
+  "text": "Sure, let's do it tomorrow evening.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "ठीक है, कल शाम को कर देते हैं।",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Sure, kal shaam ko kar dete hain.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "சரி, நாளை மாலை செய்யலாம்.",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "No, not tomorrow morning or afternoon. Thanks!",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "नहीं, कल सुबह या दोपहर नहीं। धन्यवाद!",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Nahin, kal subah ya dopahar nahin. Thanks!",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "இல்லை, நாளை காலை அல்லது பிற்பகல் இல்லை. நன்றி!",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Tomorrow afternoon works, morning is too early.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "कल दोपहर ठीक है, सुबह बहुत जल्दी है।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal afternoon kaam karega, morning bahut early hai.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை பிற்பகல் சரி, காலை மிகவும் முன்.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "Only if my family says ok, switch tomorrow morning to evening.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "सिर्फ़ तभी अगर मेरी परिवार सहमति दे, तो कल सुबह से शाम में बदल दो।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Sirf tabhi agar mera parivaar ok kare, tab kal subah ko shaam me badal de.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "பரிவாரத்தின் அனுமதி கிடைத்தால் மட்டுமே, நாளை காலை இருந்து மாலை மாற்றுங்கள்.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Tomorrow evening instead of morning, please.",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "कल शाम को, सुबह नहीं, ठीक है?",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Tomorrow evening instead of morning, please.",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை மாலை, காலை அல்ல, சரி?",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Hey, can you call me first before I confirm for tomorrow afternoon? I’m not sure yet.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "नमस्ते, क्या आप कल दोपहर के लिए पुष्टि करने से पहले मुझे कॉल कर सकते हैं? मैं अभी तय नहीं किया है।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Hi, kya aap kal dopahar ke liye confirm karne se pehle mujhe call kar sakte ho? Main abhi decide nahi kiya.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "வணக்கம், நாளை பிற்பகல் உறுதிப்படுத்துவதற்கு முன் என்னை அழைக்க முடியுமா? நான் இன்னும் முடிவு செய்யவில்லை.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Hey, tomorrow afternoon works best for me, morning is out.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "नमस्ते, कल दोपहर बेहतर है, सुबह बाहर है।",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Hey, kal afternoon best hai, morning outside.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "வணக்கம், நாளை பிற்பகல் சிறந்தது, காலை நீக்கப்பட்டுள்ளது.",
+  "want": "afternoon"
+ },
+ {
+  "lang": "en",
+  "text": "Can we reschedule my dentist visit for tomorrow morning instead of the delivery?",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "क्या हम डिलीवरी के बजाय कल सुबह दंत चिकित्सक की अपॉइंटमेंट बदल सकते हैं?",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Delivery ke bajay kal subah dentist appointment badal sakte hain?",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "காலையிலான விநியோகத்தை விட, நாளை காலை பல் மருத்துவர் சந்திப்பை மாற்றலாமா?",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "STOP delivery is fine, but no more calls or texts please. Thanks.",
+  "want": "stop"
+ },
+ {
+  "lang": "hi",
+  "text": "STOP डिलीवरी ठीक है, लेकिन आगे कोई कॉल या टेक्स्ट न करें। धन्यवाद।",
+  "want": "stop"
+ },
+ {
+  "lang": "hinglish",
+  "text": "STOP delivery thik hai, lekin aage koi call ya text na karein. Thanks.",
+  "want": "stop"
+ },
+ {
+  "lang": "ta",
+  "text": "STOP விநியோகம் சரி, ஆனால் மேலும் அழைப்பு அல்லது செய்தி அனுப்ப வேண்டாம். நன்றி.",
+  "want": "stop"
+ },
+ {
+  "lang": "en",
+  "text": "Sorry, I’m not free tomorrow morning, can you deliver tomorrow evening instead?",
+  "want": "evening"
+ },
+ {
+  "lang": "hi",
+  "text": "माफ़ करना, मैं कल सुबह उपलब्ध नहीं हूँ, क्या आप कल शाम को डिलीवर कर सकते हैं?",
+  "want": "evening"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Sorry, main kal subah available nahi hoon, kya aap kal shaam ko deliver kar sakte ho?",
+  "want": "evening"
+ },
+ {
+  "lang": "ta",
+  "text": "மன்னிக்கவும், நான் நாளை காலை கிடைக்கவில்லை, நீங்கள் நாளை மாலை டெலிவரி செய்ய முடியுமா?",
+  "want": "evening"
+ },
+ {
+  "lang": "en",
+  "text": "Not sure if it's tomorrow morning or afternoon, so don't book it yet. Keep the 9‑12 and 1‑5 windows open.",
+  "want": "hold"
+ },
+ {
+  "lang": "hi",
+  "text": "कल सुबह या दोपहर में से कौन सा है, पता नहीं, अभी बुक मत करो। 9‑12 और 1‑5 के विंडो खुला रखो।",
+  "want": "hold"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal subah ya dopahar me se kaun sa hai, pata nahin, abhi book mat karo. 9-12 aur 1-5 ke window khula rakho.",
+  "want": "hold"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை அல்லது பிற்பகல் எது என்று தெரியவில்லை, இதை இன்னும் முன்பதிவு செய்யாதே. 9‑12 மற்றும் 1‑5 நேர இடைவெளிகளை திறந்தவாறு வைத்திரு.",
+  "want": "hold"
+ },
+ {
+  "lang": "en",
+  "text": "Can we shift it to tomorrow afternoon instead of morning?",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hi",
+  "text": "क्या कल सुबह की बजाय कल दोपहर में डिलीवरी कर सकते हैं?",
+  "want": "afternoon"
+ },
+ {
+  "lang": "hinglish",
+  "text": "Can we shift it to tomorrow afternoon instead of morning?",
+  "want": "afternoon"
+ },
+ {
+  "lang": "ta",
+  "text": "நாளை காலை அல்ல, மாலை நேரத்தில் விநியோகம் மாற்ற முடியுமா?",
+  "want": "afternoon"
+ }
+]

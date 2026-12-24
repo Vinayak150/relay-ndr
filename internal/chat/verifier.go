@@ -105,7 +105,13 @@ func (v *Verifier) candidate(text string) string {
 func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier, infer func() (Frame, bool)) Reply {
 	old := s.Pending
 	before := *s
-	r := s.Turn(raw, now, nil)
+	// Only one inference path may propose a correction. The external
+	// verifier owns routed turns. Use local focus for unrouted turns.
+	route := "hold"
+	if old != nil && old.Action == "reattempt" && v != nil && infer != nil && len([]rune(raw)) <= 500 {
+		route = v.candidate(raw)
+	}
+	r := s.turn(raw, now, nil, route == "hold")
 	if !s.OptedOut && r.Decision == nil && withdrawalRequest(raw) {
 		return s.suppressContact()
 	}
@@ -124,12 +130,12 @@ func (s *Session) SelectiveTurn(previous, raw string, now time.Time, v *Verifier
 	if old == nil || old.Action != "reattempt" || old.Revision == 0 || r.Decision != nil || s.Closed || s.OptedOut || s.Taken || s.Pending != nil || r.Kind == "payment_safety" || r.Kind == "no_promise" || len([]rune(raw)) > 500 || v == nil || infer == nil {
 		return r
 	}
-	label := v.candidate(raw)
+	label := route
 	if label == "hold" {
 		return r
 	}
 	f, ok := infer()
-	if !ok || otherTask(raw) || unresolvedConsent20(raw) || f.Stance != "request" {
+	if !ok || deferred21(raw, now) || otherTask(raw) || unresolvedConsent20(raw) || f.Stance != "request" {
 		return r
 	}
 	if label == "stop" && f.Intent == "unsubscribe" {
