@@ -95,6 +95,9 @@ func (s *Session) turn(raw string, now time.Time, check PinCheck, useFocus bool)
 		}
 	}
 	r = s.review18(raw, prior, before, r)
+	if r.Kind == "confirm" && r.Decision == nil && s.Pending != nil && s.Pending.Revision > before && s.Pending.Action != "address" && competingTask(raw) {
+		return s.withhold18()
+	}
 	if s.Taken || s.Closed || s.OptedOut || r.Decision != nil {
 		return r
 	}
