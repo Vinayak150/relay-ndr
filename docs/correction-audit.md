@@ -47,3 +47,31 @@ The M41 set now scores 32/32 valid, with 12/12 controls held. This was developme
 | Total | 24/40 | 36/40 |
 
 Both held all 12 controls. M42 abstained on rows 5, 9, 11 and 21. No labels changed. This fixture is now regression data. The isolation test adds 560 parser checks for extra conditions, competing topics, expiration and source mismatches. Run with `go test ./internal/chat -run 'Test(Fresh41|Blind42|MeetingScope42|EditIsolation42)' -count=1 -v`.
+
+## M43 — calendar conflicts and delivery corrections
+
+The existing learned role scorer now works with stricter calendar context checks.
+An appointment can explain why the current slot fails. A request to move the
+appointment cannot authorize moving the shipment. Preserve the pending date
+and require a new revision and separate confirmation for the replacement slot.
+
+M42 is now regression data. All four former misses pass (40/40, 12/12 holds).
+For M43 the supervising assistant wrote a separate synthetic set outside the
+CLI implementation session and froze it before scoring. No human review or
+independent population estimate is implied. Same labels and inputs on both runs.
+
+| Valid corrections | 7ffc4de | M43 first run |
+|---|---:|---:|
+| English | 5/10 | 7/10 |
+| Hindi | 6/10 | 8/10 |
+| Hinglish | 7/10 | 9/10 |
+| Tamil | 8/10 | 8/10 |
+| Total | 26/40 | 32/40 |
+
+Both held 12/12 controls. All eight remaining misses were abstentions
+(rows 5, 7, 8, 12, 17, 26, 36, 37), including indirect requests and class
+conflicts. A later yes did not apply the stale slot. The 560 additional
+resolver checks are derived probes, excluded from accuracy. The 95% target
+requires 38/40. This set is now regression-only.
+
+Run `go test -count=1 -v ./internal/chat -run 'Test(Blind|EditIsolation)4[23]'`.

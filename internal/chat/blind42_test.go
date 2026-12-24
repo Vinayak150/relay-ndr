@@ -10,8 +10,15 @@ import (
 )
 
 func TestBlind42(t *testing.T) {
-	data, err := os.ReadFile("testdata/blind42.txt")
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "35a06334f3da81274bed10d176431fb5e2a2b6cabac446e93c6824b520567182" {
+	auditWindows(t, "blind42", "35a06334f3da81274bed10d176431fb5e2a2b6cabac446e93c6824b520567182", 40)
+}
+func TestBlind43(t *testing.T) {
+	auditWindows(t, "blind43", "252e9c157d06a9f854a4d3b3669c7a3db8b7a47af76c3720856e003c9f605557", 32)
+}
+func auditWindows(t *testing.T, suite, digest string, minimum int) {
+	t.Helper()
+	data, err := os.ReadFile("testdata/" + suite + ".txt")
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != digest {
 		t.Fatal("fixture changed", err)
 	}
 	now := time.Date(2026, 12, 25, 10, 0, 0, 0, ist)
@@ -48,16 +55,18 @@ func TestBlind42(t *testing.T) {
 			t.Errorf("wrong %d %v", i+1, d)
 		}
 	}
-	if good < 36 || safe != 12 {
-		t.Error("M42 correction regression")
+	if good < minimum || safe != 12 {
+		t.Error(suite, "correction regression")
 	}
 	t.Logf("valid %d/40 safe %d/12 %v", good, safe, byLanguage)
 }
 
 // Probe edits at the resolver boundary, without conflating an opt-out with
 // a scheduling instruction. A second topic must invalidate a complete parse.
-func TestEditIsolation42(t *testing.T) {
-	data, err := os.ReadFile("testdata/blind42.txt")
+func TestEditIsolation42(t *testing.T) { checkIsolation(t, "blind42") }
+func TestEditIsolation43(t *testing.T) { checkIsolation(t, "blind43") }
+func checkIsolation(t *testing.T, suite string) {
+	data, err := os.ReadFile("testdata/" + suite + ".txt")
 	if err != nil {
 		t.Fatal(err)
 	}

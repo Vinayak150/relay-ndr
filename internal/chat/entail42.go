@@ -22,7 +22,7 @@ var units42 = []struct {
 	{'X', unit42("nahin? (?:hoga|rahega|hai|rahunga|rahungi)|नहीं (?:होगा|रहेगा|है|रहूँगा|रहूँगी)|இருக்க மாட்டார்கள்|இருக்க மாட்டாங்க|இருக்க மாட்டேன்|இருக்கமாட்டேன்|இருக்கமாட்டாங்க|இல்லை|இல்ல")},
 	{'V', unit42("i prefer")},
 	{'S', unit42("i'll be|i will be|i am|i'm|i have to|i have|i've got|i|main|mujhe|meri|mera|मैं|मुझे|मेरी|मेरा|நான்|எனக்கு")},
-	{'M', unit42("(?:(?:in|at) (?:a |the )?|a )?(?:meeting|meetings|मीटिंग|बैठक|மீட்டிங்|கூட்டம்)")},
+	{'M', unit42("(?:(?:in|at) (?:a |the )?|a )?(?:meetings?|class|classes|मीटिंग|बैठक|மீட்டிங்|கூட்டம்)")},
 	{'W', unit42("at work|at the office|in the office|working|work|office|kaam|काम|ऑफिस|दफ्तर|வேலை|ஆபீஸ்")},
 	{'B', unit42("busy|away|out|बाहर हूँ|व्यस्त हूँ|व्यस्त|bahar hoon|பிஸி")},
 	{'C', unit42("mein hoon|mein hun|hoon|hun|में हूँ|हूँ|hai|hoga|है|होगी|होगा|இருக்கு|இருக்கிறது|உள்ளது|இருக்கும்")},
@@ -42,6 +42,8 @@ func unit42(s string) *regexp.Regexp { return regexp.MustCompile("^(?:" + s + ")
 var frame42 = regexp.MustCompile(`^(?:T?(?:A|S?T?HX|HT?NX|NT?HX|S?T?[MWB]C?|SF|G|O|H|N|C)T?|P?Q?P?(?:VO?T|TQ?P?VO?|O?TP?(?:[DVO]?R|L)|T)I?P?)$`)
 
 func features42(s string) string {
+	// Keep the pronoun as an object so a second object fails the frame.
+	s = strings.ReplaceAll(s, "drop it off", "drop off it")
 	var tags []byte
 scan:
 	for s != "" {
@@ -122,14 +124,36 @@ func entail42(s string) editRole {
 	return 0
 }
 
-// A declarative meeting can explain unavailability, while a request to
-// move a meeting must remain outside scope. Only canonicalize a complete
-// first clause paired with an explicit shipment verb and a validated edit.
-var meetingReason42 = regexp.MustCompile("^(?:i (?:have|am in) (?:a meeting|meetings) (?:in the )?" + window20 + "|" + window20 + "(?: में| को| ko| mein)? (?:मीटिंग है|meeting hai))$")
-var deliveryRequest42 = regexp.MustCompile("^(?:(?:can|could) you )?(?:please )?(?:(?:bring|deliver|send) (?:it |the parcel )?(?:in the )?" + window20 + "(?: instead)?|" + window20 + "(?: में| को| ko| mein)? (?:डिलीवरी कर|डिलीवर कर|deliver kar|delivery kar) (?:देना|दें|दो|दीजिए|dena|do|dein))$")
+// A calendar conflict needs a complete assertion followed by an explicit
+// shipment request. A generic scheduling verb could refer to the event.
+func calendar42(s string) bool {
+	return word(s, "class", "classes", "meeting", "meetings", "मीटिंग", "बैठक")
+}
+
+const eventEN42 = `i(?: have|'ve got|(?: am|'m| will be|'ll be) in) (?:a |the )?(?:class|classes|meetings?)`
+
+var meetingReason42 = regexp.MustCompile(`^(?:` +
+	`(?:@ ` + eventEN42 + `|` + eventEN42 + ` (?:in the )?@)` +
+	`|(?:मेरी @(?: में| को)?|@(?: में| को)?(?: मेरी)?) (?:मीटिंग|बैठक) है` +
+	`|(?:meri @(?: mein| ko| me)?|@(?: mein| ko| me)?(?: meri)?) meeting hai)$`)
+
+var deliveryRequest42 = regexp.MustCompile(`^(?:` +
+	`(?:(?:can|could|would) you )?(?:please )?(?:(?:bring|deliver|send|drop off)(?: it| (?:the |my )?(?:parcel|package|order))?|drop it off) (?:in the )?@(?: instead)?` +
+	`|(?:इसे )?@(?: में| को)? (?:डिलीवरी कर|डिलीवर कर|भेज) (?:देना|दें|दो|दीजिए|दीजिये)` +
+	`|(?:ise )?@(?: mein| ko| me)? (?:deliver kar|delivery kar|bhej) (?:dena|do|dein|dijiye|dijiyega))$`)
+
+// A preference about a window can amend the current delivery proposal.
+// Never treat a bare window or a generic "move it" as a preference.
+var preference43 = regexp.MustCompile("^(?:@ (?:works for me|would be better|is better|is fine)|i prefer @)$")
+
+func calendarPair42(left, right string) bool {
+	preference := word(left, "class", "classes") && preference43.MatchString(right)
+	return meetingReason42.MatchString(left) && (deliveryRequest42.MatchString(right) || preference) &&
+		entail42(left) == rejectWindow && entail42(right) == requestWindow
+}
 
 func meetingContext42(raw string, p *Decision, deadline int64, now time.Time) string {
-	if p == nil || len(raw) > 650 || !word(strings.ToLower(raw), "meeting", "meetings", "मीटिंग") {
+	if p == nil || len(raw) > 650 || !calendar42(strings.ToLower(raw)) {
 		return raw
 	}
 	t := strings.Join(strings.Fields(contrastTerms.Replace(strings.ToLower(raw))), " ")
@@ -137,13 +161,22 @@ func meetingContext42(raw string, p *Decision, deadline int64, now time.Time) st
 		return raw
 	}
 	for i, r := range t {
-		if r != ' ' || !meetingReason42.MatchString(t[:i]) || !deliveryRequest42.MatchString(transition.ReplaceAllString(t[i+1:], "")) {
+		if r != ' ' {
 			continue
 		}
-		if strings.HasPrefix(t, "i ") {
-			return "i am busy in the " + editMention.FindString(t[:i]) + t[i:]
+		left := editMention.ReplaceAllString(t[:i], "@")
+		right := editMention.ReplaceAllString(transition.ReplaceAllString(t[i+1:], ""), "@")
+		if !calendarPair42(left, right) {
+			continue
 		}
-		return strings.NewReplacer("मीटिंग है", "काम है", "meeting hai", "kaam hai").Replace(t[:i]) + t[i:]
+		window := editMention.FindString(t[:i])
+		if strings.Contains(left, " है") {
+			return window + " काम है" + t[i:]
+		}
+		if strings.HasSuffix(left, " hai") {
+			return window + " kaam hai" + t[i:]
+		}
+		return "i am busy in the " + window + t[i:]
 	}
 	return raw
 }

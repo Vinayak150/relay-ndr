@@ -85,7 +85,11 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 	}
 	var accepted, learned editRole
 	relation := prefix + "@" + bridge + "@" + suffix
-	if directedEdit.MatchString(relation) {
+	calendar := calendar42(t)
+	if calendar && prefix != t[:a[0]] {
+		return ""
+	}
+	if !calendar && directedEdit.MatchString(relation) {
 		accepted = rejectWindow
 		if reverseEdit.MatchString(relation) {
 			accepted = requestWindow
@@ -97,6 +101,12 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 		}
 		left := prefix + "@" + bridge[:i]
 		right := transition.ReplaceAllString(bridge[i+1:]+"@"+suffix, "")
+		if calendar {
+			if calendarPair42(left, right) {
+				learned |= rejectWindow
+			}
+			continue
+		}
 		if accepted == 0 {
 			l, r := entail42(left), entail42(right)
 			if l|r == rejectWindow|requestWindow {
