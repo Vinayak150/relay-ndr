@@ -8,7 +8,8 @@ with sync_playwright() as pw:
   p.set_default_timeout(4500)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  row=dict(id='synthetic-case',owner='',language='en',action='reattempt',state='uncertain',receipt='unknown',mode='human',version=2,advice='Check carrier')
+  lang='hi' if width==390 else 'ta'
+  row=dict(id='synthetic-case',owner='',language=lang,action='reattempt',state='uncertain',receipt='unknown',mode='human',version=2,advice='Check carrier')
   def desk(route):
    url=route.request.url
    if route.request.method=='POST':
@@ -31,9 +32,15 @@ with sync_playwright() as pw:
   assert '10 s' in p.locator('#snapshot').text_content()
   p.get_by_text('Claim case',exact=True).click()
   p.get_by_text('Release case',exact=True).wait_for()
+  p.get_by_text('Checking shipment',exact=True).click()
+  assert p.is_visible('#reviewGuard') and p.is_visible('#sendApproved')
+  copy=p.locator('#previewCopy')
+  assert copy.get_attribute('lang')==lang
+  assert ('पार्सल' if lang=='hi' else 'பார்சலின்') in copy.inner_text()
   row.update(version=4,mode='suppressed',advice='Contact stopped. No further messages.')
   p.evaluate('poll()')
   p.get_by_text('Case changed. Refresh before taking action.').wait_for()
+  assert not p.is_visible('#replyReview') and not p.is_visible('#sendApproved')
   assert p.locator('#actions button').count()==0
   p.click('#refresh')
   p.get_by_text('Contact stopped. No further messages.',exact=True).wait_for()

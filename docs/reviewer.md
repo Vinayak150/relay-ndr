@@ -3,7 +3,7 @@
 Open the [reviewer desk](https://relay-ndr.onrender.com/review). The five cases are synthetic, stay in the tab and never call the carrier. On a phone, return to the queue to switch cases.
 
 1. **Check the uncertain booking.** Open [SEA-2187](https://relay-ndr.onrender.com/review#SEA-2187). The courier might have accepted the first request. Filter the timeline to carrier events. A missing response is insufficient evidence for a second booking.
-2. **Take over a chat.** Open [SKY-1042](https://relay-ndr.onrender.com/review#SKY-1042). Claim the case, request details and release it. The customer wants evening instead of morning. Check the operator event before handing back.
+2. **Take over a chat.** Open [SKY-1042](https://relay-ndr.onrender.com/review#SKY-1042). Choose **Claim case** and **Request details**. Review the Hinglish message. Cancel to leave the thread unchanged, or choose **Send in demo** and then **Release case**. The customer wants evening instead of morning. Check the operator event before handing back.
 3. **Check contact controls.** The Hindi STOP case blocks further contact. In the no-response case, inspect the single reminder and preview the voice notification. Previews never dial a number.
 4. **Check the business result.** Expand Outcomes. In the separate cost scenario, ₹900 divided by 100 delivered rescues gives ₹9. Change the denominator to zero. Relay withholds the rate because it cannot divide by zero. An accepted reattempt alone does not establish a rescue.
 

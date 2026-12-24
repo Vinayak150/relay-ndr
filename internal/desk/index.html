@@ -175,6 +175,23 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #economics input{width:100%;min-width:0;font-size:16px;font-variant-numeric:tabular-nums}
 #economics output{display:block;padding:12px;background:#edf6f0;color:#104936;border-radius:8px;font-weight:600;overflow-wrap:anywhere}
 #economics output[data-invalid]{background:#fff2d9;color:#703900}
+#assignment{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:13px;color:#38504b;margin:10px 0}
+#assignment b{display:inline-flex;align-items:center;gap:7px;background:#e7efec;color:#20463e;padding:5px 10px;border-radius:20px}
+#assignment b:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#assignment[data-locked=true] b{background:#fbe9e7;color:#94261d}
+#replyReview{padding:0;border:0;color:var(--ink);border-radius:17px;width:min(460px,94vw);max-width:94vw;max-height:92dvh;box-shadow:0 20px 80px #10221b40}
+#replyReview::backdrop{background:rgb(19 31 28 / .54)}
+#replyReview header{display:block;margin:0;padding:20px;background:#19332e;color:white}
+#replyReview h2{margin:6px 0 0;line-height:1.25;font-size:23px}
+#replyReview .eyebrow{color:#d2ebdc}
+#reviewBody{padding:18px 20px 8px}
+#reviewBody p{margin:0 0 14px}
+#previewCopy{padding:14px 16px;background:#e7f2ed;border-radius:15px 15px 3px 15px;line-height:1.65;font-size:17px;color:#153f34}
+#reviewGuard{color:#774407;background:#fff3d8;border-left:3px solid #b67520;padding:10px;font-size:14px}
+#reviewNote{font-size:14px;color:#47574f}
+#replyReview footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 20px 18px;border-top:1px dashed #bec7c2;background:white;position:sticky;bottom:0}
+#replyReview footer button{min-height:44px;flex:auto}
+@media(prefers-reduced-motion:no-preference){#replyReview[open]{animation:reviewIn .15s ease-out}@keyframes reviewIn{from{opacity:.4;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
@@ -206,7 +223,7 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <button class="primary">Connect</button>
 </form></details>
 <div class="heading"><div><div class="eyebrow">Delivery operations</div><h2>Recovery desk</h2></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
-<details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><p>Open “Choose a different slot”. Try Claim case → Request details → Release case. Inspect “Lost carrier response” for duplicate booking risk, then “Contact stopped” for the opt-out block. The demo uses five synthetic cases with no carrier requests or customer messages. Open No response to preview the voice script. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
+<details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><p>Open “Choose a different slot”. Try Claim case → Request details → Send in demo → Release case. Inspect “Lost carrier response” for duplicate booking risk, then “Contact stopped” for the opt-out block. The demo uses five synthetic cases with no carrier requests or customer messages. Open No response to preview the voice script. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
 <p id="connection" class="status" role="status"></p>
 <div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Outcomes <span id="snapshot"></span></summary><p id="outcomes" class="status"></p>
 <section id="economics" hidden aria-labelledby="econTitle">
@@ -227,6 +244,7 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <button class="jump" id="backQueue" type="button">← Back to queue</button><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow"><span id="caseSource">Case workspace</span></div>
 <p id="outside" class="status" role="status"></p><h2 id="caseTitle">Select a case</h2>
 <p id="meta" class="muted meta"></p>
+<div id="assignment" hidden><b></b><span></span></div>
 <div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
 <dl id="proof" hidden></dl>
 <section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
@@ -240,6 +258,15 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 </section>
 </div>
 </main>
+<dialog id="replyReview" aria-labelledby="reviewTitle" aria-describedby="previewCopy reviewGuard reviewNote">
+<header><div class="eyebrow" id="reviewFor"></div><h2 id="reviewTitle">Review reply</h2></header>
+<div id="reviewBody">
+<p id="previewCopy" dir="auto"></p>
+<p id="reviewGuard" hidden>Carrier receipt unverified. Check the original booking before any retry.</p>
+<p id="reviewNote"></p>
+</div>
+<footer><button type="button" id="discard" autofocus>Cancel</button><button type="button" id="sendApproved" class="primary">Send reply</button></footer>
+</dialog>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -248,6 +275,7 @@ const modes = {all:'All',attention:'Attention',review:'Needs review', mine:'Mine
 let token = '', session = 0, polling, rows = [], selected, revision, request = 0;
 let stale = false, writing = false, loading = false, queueReady = false;
 const path = '/desk/cases';
+const approved={/*approved*/};
 const reviewing=location.pathname==='/review';
 const voicePrompts={/*voice*/};
 const speech=byId('speech'), preview=byId('listen');
@@ -293,7 +321,7 @@ function icon(index){
 // Synthetic scenarios live only in this tab. No API credentials or network fallback.
 function createPracticeDesk() {
  const examples=[
-  ['SKY-1042','Choose a different slot','hinglish','auto','reattempt','-','-','Claim this case, send Request details, then release it. A correction needs fresh confirmation.',[
+  ['SKY-1042','Choose a different slot','hinglish','auto','reattempt','-','-','Claim this case, preview and send Request details, then release it. A correction needs fresh confirmation.',[
    ['assistant','Kal subah delivery kar dein?'],
    ['customer','Subah nahi. Shaam ka slot milega?'],
    ['assistant','Kal shaam ke liye confirm karein?']]],
@@ -311,7 +339,6 @@ function createPracticeDesk() {
   const events=history.map(([role,text],version)=>({role,text,version,at:new Date(Date.now()-(history.length-version)*60000).toISOString()}));
   return {id,title,language,mode,action,state,receipt,advice,events,version:events.length-1,mine:false,owner:''};
  });
- const replies={checking:'I’m checking your shipment.',clarify:'Kaunsa din aur slot chahiye?',wait:'Please give me a moment to check.'};
  return async (url,opts={})=>{
   if(url===path)return Response.json(data);
   if(url==='/desk/metrics')return Response.json({contacted:5,responded:4,resolved:1,unresolved:4,
@@ -331,9 +358,9 @@ function createPracticeDesk() {
     row.owner='';row.mine=false;row.mode='auto';
     text='Released · previous approvals cleared';
     row.advice='Control released. The operator’s reply remains in the timeline.';
-  }else if(row.mine&&Object.hasOwn(replies,action)){
+  }else if(row.mine&&Object.hasOwn(approved[row.language],action)){
     role='operator';
-    text=action==='clarify'&&row.language!=='hinglish'?'Which day and slot would you prefer?':replies[action];
+    text=approved[row.language][action];
     row.advice='Your reply appears below. Release the case to finish.';
   }else return conflict();
   row.events.push({version:++row.version,at:new Date().toISOString(),text,role});
@@ -482,8 +509,36 @@ function filterHistory(on){
   byId('events').classList.toggle('carrier',on);
 }
 evidence.onclick=()=>filterHistory(evidence.getAttribute('aria-pressed')!=='true');
+const review=byId('replyReview');
+let draft;
+function currentDraft(row){
+  return draft && row?.id===draft.id && revision===draft.version && row.version===revision &&
+    row.language===draft.lang && row.mine && row.mode==='human' && !stale && !loading && !writing;
+}
+function previewReply(action){
+  const row=rows.find(r=>r.id===selected);
+  if(!row || !approved[row.language]?.[action])return;
+  draft={action,id:selected,version:revision,lang:row.language};
+  if(!currentDraft(row)){draft=undefined;return}
+  byId('reviewFor').textContent=(reviewing?'Demo · ':'')+row.id.slice(0,8)+' · '+languageName(row)+' · You';
+  const copy=byId('previewCopy');
+  copy.lang=row.language==='hinglish'?'hi-Latn':row.language;
+  copy.textContent=approved[row.language][action];
+  byId('reviewGuard').hidden=!(row.receipt==='conflict'||['uncertain','review'].includes(row.state));
+  byId('reviewNote').textContent=reviewing?'Only this demo conversation changes. No customer is contacted.':'This sends one chat message. The shipment stays unchanged.';
+  byId('sendApproved').textContent=reviewing?'Send in demo':'Send reply';
+  review.showModal();
+}
+review.onclose=()=>{if(!review.open)draft=undefined};
+byId('discard').onclick=()=>review.close();
+byId('sendApproved').onclick=()=>{
+  const action=currentDraft(rows.find(r=>r.id===selected)) && draft.action;
+  review.close();draft=undefined;
+  if(action)submit(action);
+};
 function renderCase() {
   const row = rows.find(item => item.id === selected);
+  if(review.open && !currentDraft(row))review.close();
   const queueBehind = row && row.version < revision;
   if (!stale && !loading && !writing && selected && revision !== undefined && row?.version !== revision && !queueBehind) {
     stale = true;
@@ -503,6 +558,14 @@ function renderCase() {
   if(row?.state==='uncertain'&&row.mode!=='suppressed'&&row.receipt!=='conflict')byId('advice').textContent='The request may have succeeded. Check the original booking in the carrier timeline before any retry.';
   if(tone==='done' && ['address','reattempt','payment-mode'].includes(row.action) && !reviewing && !stale && row.version===revision)
     byId('advice').textContent+=' Change verified. Delivery requires separate proof.';
+  const owner=byId('assignment');
+  owner.hidden=!row || loading || stale || writing || revision===undefined || row.version!==revision;
+  if(!owner.hidden){
+    const locked=row.mode==='suppressed';
+    owner.dataset.locked=String(locked);
+    owner.querySelector('b').textContent=locked?'Contact locked':row.mine?'Claimed by you':row.owner?'Owner · '+row.owner:row.mode==='auto'?'Relay bot':row.mode==='closed'?'Closed':'Unassigned';
+    owner.querySelector('span').textContent=locked?'Replies disabled':row.mine?'Bot paused · Preview a reply before sending':row.owner?'Assigned to another operator':row.mode==='auto'?'Claim to pause automatic replies':row.mode==='closed'?'Read-only history':'Claim to take over';
+  }
   const proof=byId('proof');
   proof.replaceChildren();
   proof.hidden=true;
@@ -530,14 +593,16 @@ function renderCase() {
     if (!row.owner && row.mode !== 'suppressed' && !(reviewing && row.mode==='closed')) commands.push(['claim','Claim case']);
     if (row.mine && row.mode!=='suppressed') {
       commands.push(['release','Release case']);
-      if (row.mode === 'human') commands.push(['checking','Checking shipment'],['clarify','Request details'],['wait','Ask to wait']);
+      if (row.mode === 'human' && Object.hasOwn(approved,row.language)) commands.push(['checking','Checking shipment'],['clarify','Request details'],['wait','Ask to wait']);
     }
   }
   const actions=byId('actions');
   if(actions.dataset.commands!==JSON.stringify(commands)){
     actions.dataset.commands=JSON.stringify(commands);
     actions.replaceChildren(...commands.map(([action,label]) => {
-      const b=button(label,()=>submit(action));
+      const reply=action!=='claim' && action!=='release';
+      const b=button(label,()=>reply?previewReply(action):submit(action));
+      if(reply)b.setAttribute('aria-haspopup','dialog');
       if(action==='claim'||action==='clarify')b.className='primary';
       return b;
     }));

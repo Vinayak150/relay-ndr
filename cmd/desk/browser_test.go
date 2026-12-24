@@ -77,8 +77,15 @@ func TestDeskBrowser(t *testing.T) {
  step="claim";await until(()=>find("Claim case"));find("Claim case").click();
  await until(()=>!writing&&!polling&&!loading&&!stale&&find("Checking shipment"));
  byId("refresh").click();
- step="reply";await until(()=>find("Checking shipment"));find("Checking shipment").click();
+ step="preview";await until(()=>find("Checking shipment"));
+ const priorCount=document.querySelectorAll('#events [data-role=operator]').length;
+ find("Checking shipment").click();
+ const copy=byId("previewCopy").textContent;
+ if(!review.open||!copy||writing||document.querySelectorAll('#events [data-role=operator]').length!==priorCount)throw Error(step);
+ step="reply";byId("sendApproved").click();
  await until(()=>!writing&&!polling&&!loading&&!stale&&byId("events").textContent.includes("operator"));
+ const sent=document.querySelectorAll('#events [data-role=operator] p');
+ if(sent.length!==priorCount+1||sent[sent.length-1].textContent!==copy)throw Error(step);
  byId("refresh").click();step="release";await until(()=>find("Release case")&&byId("events").textContent.includes("operator"));
  find("Release case").click();await until(()=>!writing&&!polling&&!loading&&!stale&&find("Claim case")&&!find("Release case"));
  step="ok"

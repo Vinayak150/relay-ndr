@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"relay/internal/chat"
 	"relay/internal/recovery"
 	"relay/internal/voice"
 )
@@ -21,7 +22,22 @@ var source []byte
 //go:embed preview/*.mp3
 var clips embed.FS
 
-var page = source
+// The preview and the transactional send use the same approved copy.
+var page = func() []byte {
+	catalog := map[string]map[string]string{}
+	for _, lang := range []string{"en", "hi", "ta", "hinglish"} {
+		session := chat.Session{Language: lang}
+		catalog[lang] = map[string]string{}
+		for _, action := range []string{"checking", "clarify", "wait"} {
+			catalog[lang][action] = session.OperatorText(action)
+		}
+	}
+	payload, err := json.Marshal(catalog)
+	if err != nil {
+		panic(err)
+	}
+	return bytes.Replace(source, []byte("{/*approved*/}"), payload, 1)
+}()
 var reviewPage = func() []byte {
 	scripts := map[string]map[string]string{}
 	for _, lang := range []string{"en", "hi", "ta"} {
@@ -35,7 +51,7 @@ var reviewPage = func() []byte {
 	if err != nil {
 		panic(err)
 	}
-	return bytes.Replace(source, []byte("{/*voice*/}"), payload, 1)
+	return bytes.Replace(page, []byte("{/*voice*/}"), payload, 1)
 }()
 
 type Access struct{ Tenant, Actor, Token string }

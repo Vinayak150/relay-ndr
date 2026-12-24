@@ -56,7 +56,19 @@ with sync_playwright() as playwright:
   btn('Request details').wait_for()
   assert 'outside' in p.inner_text('#outside')
   assert 'SKY-1042' in p.inner_text('#meta')
+  assert 'Claimed by you' in p.inner_text('#assignment')
   btn('Request details').click()
+  assert 'Hinglish' in p.text_content('#reviewFor')
+  draft=p.inner_text('#previewCopy')
+  assert draft=='Delivery mein kya badalna hai?'
+  assert not p.locator('#events [data-role=operator]').count()
+  assert p.evaluate('document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth')
+  p.keyboard.press('Escape')
+  assert btn('Request details').evaluate('b=>b===document.activeElement')
+  btn('Request details').click()
+  btn('Send in demo').evaluate('b=>{b.click(); b.click()}')
+  assert p.locator('#events [data-role=operator] p').first.inner_text()==draft
+  assert p.locator('#events [data-role=operator]').count()==1
   p.locator('#events li[data-role="operator"]').wait_for()
   btn('Release case').click()
   btn('Claim case').wait_for()
