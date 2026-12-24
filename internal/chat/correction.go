@@ -48,3 +48,35 @@ func scopedReplacement(t string, prior *Decision, now time.Time) string {
 // A change of mind by itself is a withdrawal. Only a first-person,
 // unconditional commitment to keep the order AND pay can replace it.
 var keepAndPay = regexp.MustCompile(`^(?:i(?:'ve| have)? changed my mind[.,;!]+ )?(?:i'll|i will|i want to) keep (?:it|the parcel|the order|my order) and (pay online|pay digitally|pay in advance)(?: please)?(?:, no delivery time (?:needed|required))?$`)
+
+// Remove a closed negative complement only when its positive counterpart
+// is complete and distinct. Keep every other qualifier for normal checks.
+var vetoTail = regexp.MustCompile(`(?:[,;.] *| +)(?:(?:not|i don't want it|excluding) (?:in the |the )?(?:(today|tomorrow) )?(morning|afternoon|evening)|(?:(today|tomorrow) )?(morning|afternoon|evening)[, ]+no)$`)
+var cashTail = regexp.MustCompile(`(?:[,;] *| +)(?:not|instead of|rather than) (?:cash(?: on delivery)?|cod)$`)
+var cashSource = regexp.MustCompile(`^(?:cash|cod|கேஷ்|பணம்) (?:பதிலாக|க்கு பதிலாக) `)
+var directedWindow = regexp.MustCompile(`^(?:okay,? )?(?:new slot:|change (?:it|delivery|my slot) (?:from|to)) (today|tomorrow) (morning|afternoon|evening) to (morning|afternoon|evening)$`)
+
+func resolveContrast(t string, prior *Decision, now time.Time) string {
+	if m := directedWindow.FindStringSubmatch(t); m != nil {
+		days, _ := scheduleParts(m[1], now)
+		if prior == nil || prior.Revision == 0 || prior.Action != "reattempt" || prior.Fields["slot"] != m[2] || len(days) != 1 || days[0] != prior.Fields["date"] || m[2] == m[3] {
+			return ""
+		}
+		return m[1] + " " + m[3]
+	}
+	if m := vetoTail.FindStringSubmatch(t); prior == nil && m != nil {
+		left := strings.TrimRight(strings.TrimSuffix(t, m[0]), ",; .")
+		days, slots := scheduleParts(left, now)
+		date, excluded := m[1]+m[3], m[2]+m[4]
+		if len(days) != 1 || len(slots) != 1 || slots[0] == "" || slots[0] == excluded || date != "" && !word(left, date) || returnIntent(left) || paymentIntent(left) || word(left, "if", "unless", "or", "maybe", "possibly", "only-if") {
+			return ""
+		}
+		return left
+	}
+	if paymentIntent(t) && word(t, "link", "லிங்க்", "இணைப்பு") && !returnIntent(t) {
+		t = cashTail.ReplaceAllString(t, "")
+		t = cashSource.ReplaceAllString(t, "")
+		t = strings.ReplaceAll(t, "ஆன்லைன் கட்டண லிங்க்", "ஆன்லைன் லிங்க்")
+	}
+	return t
+}

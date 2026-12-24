@@ -49,3 +49,31 @@ func TestM16Vetoes(t *testing.T) {
 		}
 	}
 }
+
+func TestVetoScope(t *testing.T) {
+	for _, v := range []struct{ text, want string }{
+		{"காலை மறுப்பு", ""}, {"பழைய நேரத்தை மறுக்கிறேன், மாலை வேண்டாம்", ""},
+		{"tomorrow morning, not tomorrow morning", ""},
+		{"tomorrow evening, not in the morning", "evening"},
+		{"tomorrow afternoon delivery, yes. tomorrow evening, no", "afternoon"},
+		{"tomorrow morning if possible or tomorrow afternoon, not evening", ""},
+		{"do not send an online payment link instead of cash", ""},
+		{"please send an online payment link instead of cash", "payment-mode"},
+	} {
+		s := Session{Language: "en"}
+		if r := s.Turn(v.text, wed, nil); r.Decision != nil {
+			t.Fatal("premature", v.text)
+		}
+		d := s.Turn("yes", wed, nil).Decision
+		got := ""
+		if d != nil {
+			got = d.Action
+			if got == "reattempt" {
+				got = d.Fields["slot"]
+			}
+		}
+		if got != v.want {
+			t.Errorf("%s got %s want %s", v.text, got, v.want)
+		}
+	}
+}

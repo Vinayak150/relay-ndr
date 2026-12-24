@@ -62,7 +62,7 @@ func (s *Session) detect(t string) {
 		s.Language = "hinglish"
 		return
 	}
-	if word(t, "would", "want", "could", "can", "need", "prefer", "send", "deliver", "instead", "reschedule", "cancel", "switch", "don't", "please") &&
+	if word(t, "would", "want", "could", "can", "need", "prefer", "send", "deliver", "instead", "reschedule", "cancel", "switch", "don't") &&
 		word(t, "my", "you", "it", "the", "me", "to", "for", "this", "i", "we", "parcel", "order", "delivery") {
 		s.Language = "en"
 	}

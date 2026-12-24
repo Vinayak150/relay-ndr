@@ -76,14 +76,21 @@ var background = strings.NewReplacer(
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
 func returnIntent(t string) bool {
-	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
+	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return parcel to sender", "return the order", "return to the sender", "send parcel back", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
 	return word(t, "upi", "prepaid") || has(t, "pay online", "pay digitally", "pay in advance", "pay via link", "ऑनलाइन", "इलेक्ट्रॉनिक भुगतान", "இணையத்தில் பணம்", "online pay", "प्रीपेड", "प्रीपैड", "ஆன்லை", "முன்பணமா")
 }
 
+var oldTimeVeto = regexp.MustCompile(`(?:பழைய|முன்|முன்னாள்|முந்தைய) நேரத்தை (?:மறுக்கிறேன்|நிராகரிக்கிறேன்)`)
+
 func requiresClarification(t string) bool {
-	if has(t, "vendam", "venam", "illa ", "mudiya", "mudiyadhu", "maaten", "pannatheenga", "anupatheenga", "vendaam") || word(t, "illai", "illa", "illena", "allathu", "illaya") {
+	// A veto of an earlier offer does not negate the new time. Remove
+	// only the verb bound to that old object for this veto test.
+	if has(oldTimeVeto.ReplaceAllString(t, " "), "மறுக்க", "மறுப்பு", "நிராகரி", "ஒத்துவரா", "விரும்பல", "வேணாம்", "வேண்டியதில்லை", "வராதீ", "அனுப்பாதீ", "சரியில்லை", "பொருந்தாது", "முடியல") {
+		return true
+	}
+	if has(t, "mudiya", "pannatheenga", "anupatheenga") || word(t, "vendam", "venam", "maaten", "vendaam", "illai", "illa", "illena", "allathu", "illaya") {
 		return true
 	}
 	if returnIntent(t) && word(t, "or", "ya", "या", "அல்லது") {
@@ -265,7 +272,7 @@ func needsApproval(t string) bool {
 }
 
 func reportedPayment(t string) bool {
-	if word(t, "paid") || has(t, "payment complete", "payment done", "already transferred", "भुगतान हो गया", "पैसे भेज दिए", "पैसे दे दिए", "पैसा दे दिया", "பணம் செலுத்திவிட்ட", "பணம் கட்டிவிட்ட", "பணம் செலுத்தி விட்ட", "பணம் அனுப்பிவிட்ட") {
+	if word(t, "paid") || has(t, "செலுத்தியுள்ள", "செலுத்தியிருக்க", "செலுத்தினேன்", "கட்டியுள்ள", "கட்டினேன்") || has(t, "payment complete", "payment done", "already transferred", "भुगतान हो गया", "पैसे भेज दिए", "पैसे दे दिए", "पैसा दे दिया", "பணம் செலுத்திவிட்ட", "பணம் கட்டிவிட்ட", "பணம் செலுத்தி விட்ட", "பணம் அனுப்பிவிட்ட") {
 		return true
 	}
 	return (paymentIntent(t) || word(t, "payment", "pay", "paise", "paisa", "भुगतान", "पेमेंट", "पैसे", "पैसा", "पेमेन्ट", "பணம்")) &&

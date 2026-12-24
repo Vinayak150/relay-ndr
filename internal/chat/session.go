@@ -180,6 +180,7 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	if match := keepAndPay.FindStringSubmatch(text); match != nil && (prior == nil || prior.Action != "address") {
 		text = match[1]
 	}
+	text = resolveContrast(text, prior, now)
 	text = signedWindows(text, prior, now)
 	text = scopedReplacement(text, prior, now)
 	if text == "" {
