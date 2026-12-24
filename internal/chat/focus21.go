@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"math"
+	"regexp"
 	"relay/internal/tms"
 	"strings"
 	"time"
@@ -91,8 +92,14 @@ func focus21(raw string, p *Decision, now time.Time) string {
 	if word(t, "or", "either", "neither", "nor", "maybe", "perhaps", "possibly", "might", "wait", "stop", "hold", "check", "decide", "both", "address", "call", "payment", "refund", "discount", "cod", "ya", "या", "शायद", "दोनों", "अगर", "मत", "abhi", "shayad", "dono", "அல்லது", "இரண்டும்", "வேண்டாம்", "முகவரி", "பணம்") || has(t, "not sure", "not yet", "don't book", "do not book", "not confirmed", "पक्का नहीं", "தெரியாது", "உறுதி இல்லை") {
 		return ""
 	}
+	// A trailing rejection can cancel the requested window or the date.
+	// Check it before removing date tokens from the scored sequence.
+	if trailingVeto45.MatchString(t) {
+		return ""
+	}
 	days, slots := scheduleParts(t, now)
-	if len(slots) != 2 || len(days) != 1 || days[0] != p.Fields["date"] {
+	inherit := len(days) == 0
+	if len(slots) != 2 || (!inherit && (len(days) != 1 || days[0] != p.Fields["date"])) {
 		return ""
 	}
 	w := strings.FieldsFunc(t, func(r rune) bool {
@@ -140,7 +147,13 @@ func focus21(raw string, p *Decision, now time.Time) string {
 			w[i] = "x"
 		}
 	}
-	if old != 1 || next == "" || !tms.ValidSlot(now, days[0], next) || !focusWins(w) {
+	// Only the active offer can supply an omitted date. The caller checks
+	// revision, expiry, takeover and policy. Check roles before focusWins
+	// swaps the markers in place. Never silently drop dates or conditions.
+	if inherit && (!explicitContrast45.MatchString(strings.Join(w, " ")) || !contrastChars45.MatchString(t)) {
+		return ""
+	}
+	if old != 1 || next == "" || !tms.ValidSlot(now, p.Fields["date"], next) || !focusWins(w) {
 		return ""
 	}
 	return next
@@ -173,3 +186,13 @@ func deferred21(raw string, now time.Time) bool {
 	}
 	return false
 }
+
+// y denotes the pending slot, x its replacement. Both complete predicates
+// must agree with the learned forward and reverse predictions.
+var contrastChars45 = regexp.MustCompile(`^[\p{L}\p{M} ,।.!]+$`)
+var explicitContrast45 = regexp.MustCompile(`^(?:` +
+	`y(?: में| को)? (?:व्यस्त|बाहर) (?:हूँ|रहूँगा|रहूँगी) x(?: में| को)? (?:बेहतर (?:है|रहेगा|रहेगी)|भेजें|भेज दीजिए|दे दीजिए)` +
+	`|y (?:வெளியே இருப்பேன்|வேலை இருக்கு|வீட்டில் இருக்க மாட்டேன்) x (?:அனுப்பவும்|அனுப்புங்க|கொடுக்கவும்|கொண்டு வரவும்)` +
+	`)$`)
+
+var trailingVeto45 = regexp.MustCompile(`(?:^|[\s,])(?:नहीं(?: चाहिए| करना)?|नही|मत|nahin?|mat|not|no|முடியாது|வேண்டாம்)[\s.,!।?]*$`)

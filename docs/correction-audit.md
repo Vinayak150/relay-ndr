@@ -109,3 +109,37 @@ Run `go test -count=1 -v ./internal/chat -run '44|Blind4[23]'`.
 For archived chat packages, copy the same paired44_test.go and fixture into
 their corresponding paths and select only TestPaired44. Regression assertions
 are expected to fail on older versions. Read the logged counts.
+
+## M45 — independent review of the suggested fixes
+
+Local ablations from e5a9659 on the already inspected M44 fixture:
+
+| Variant | Correct /80 | Holds /24 |
+|---|---:|---:|
+| Baseline | 41 | 24 |
+| Add Tamil case forms to scheduleParts and relax deferred21 for two slots | 41 | 24 |
+| Inherit missing date in focus21 without extra restrictions (discarded) | 43 | 24 |
+| Complete Tamil transfer command alone | 42 | 24 |
+| Integrated restricted fallback | 44 | 24 |
+
+The broad Tamil change still missed row 86. Instead the active proposal
+must agree with the source of a complete transfer, and the existing edit
+resolver checks the replacement. For Hindi and Tamil, the learned scorer
+can now reuse a pending date only on complete, bounded expressions of
+unavailability and preference with both slots. The caller checks the
+active revision and expiry. A trailing veto is checked before removing
+date tokens. The unrestricted trial accepted some negative suffixes at
+the scorer boundary. Tests cover the scorer, proposal and subsequent yes.
+
+Run `go test -count=1 -v ./internal/chat -run 'TamilTransfer|InheritedDate45|Paired44|Blind4[23]'`.
+No labels were changed. This is a targeted regression improvement on
+known cases, with 36 abstentions. It is not a new blind evaluation.
+
+The suggested neural scorer remains unvalidated. Multiplying five
+marginal probabilities does not establish joint calibration. A low
+reverse product can be caused by an unrelated low object probability
+even when both directional predicates are high. Validate each direction
+separately and use independent data for calibration and evaluation.
+Even under independent sampling with a fixed rule, zero errors in 24
+trials gives a one-sided 95% upper error bound of 1 - 0.05^(1/24),
+about 11.7%. These synthetic controls do not establish population risk.

@@ -85,6 +85,7 @@ func (s *Session) turn(raw string, now time.Time, check PinCheck, useFocus bool)
 	options := s.Options
 	until := s.WindowUntil
 	if options == nil && prior != nil && prior.Revision == before {
+		raw = tamilTransferContext(raw, prior, until, now)
 		raw = meetingContext42(raw, prior, until, now)
 	}
 	r := s.interpret(raw, now, check)

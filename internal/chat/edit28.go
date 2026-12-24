@@ -141,3 +141,23 @@ var exclusionForm = strings.NewReplacer("ke bajaye", "ke bajay", "காலை�
 var questionSubject = regexp.MustCompile("^" + ask + "$")
 var editIntro = regexp.MustCompile(intro)
 var editMention = regexp.MustCompile(window20)
+
+// An ablative alone can start a range. Only translate a complete transfer
+// command into the existing directed edit after checking the pending window.
+var tamilTransfer = regexp.MustCompile(`^(காலையிலிருந்து|மதியத்திலிருந்து|மாலையிலிருந்து) (காலைக்கு|மதியத்திற்கு|மதியத்துக்கு|மாலைக்கு) (?:மாற்றுங்க|மாற்றுங்கள்|மாற்றவும்)[.!]?$`)
+
+func tamilTransferContext(raw string, p *Decision, deadline int64, now time.Time) string {
+	if len(raw) > 650 {
+		return raw
+	}
+	m := tamilTransfer.FindStringSubmatch(strings.TrimSpace(raw))
+	if m == nil {
+		return raw
+	}
+	from := map[string]string{"காலையிலிருந்து": "காலை", "மதியத்திலிருந்து": "மதியம்", "மாலையிலிருந்து": "மாலை"}[m[1]]
+	edit := from + " நேரத்தை " + tamilWindow[m[2]] + " மாற்றவும்"
+	if resolveEdit28(edit, p, deadline, now) == "" {
+		return raw
+	}
+	return edit
+}
