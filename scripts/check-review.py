@@ -11,6 +11,13 @@ with sync_playwright() as playwright:
   p.on("pageerror",lambda err:errors.append(str(err)))
   res=p.goto(root+'/review',timeout=90000)
   assert res.status==200 and "connect-src 'none'" in res.headers["content-security-policy"]
+  p.click('#detailStats summary')
+  assert '₹9.00' in p.inner_text('#unitCost')
+  for value,expected in [('90','At or above'),('91','Below'),('0','unavailable'),('184','0–183'),('4.5','0–183')]:
+   p.fill('#rescues',value)
+   assert expected in p.inner_text('#unitCost')
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  p.click('#detailStats summary')
   btn=lambda s:p.get_by_role("button",name=s,exact=True)
   def back():
    if w<=940:

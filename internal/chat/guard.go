@@ -15,6 +15,9 @@ var tamilUnsubscribe = regexp.MustCompile(`^(?:தயவுசெய்து )?
 // An instruction about the parcel is distinct from withdrawing contact.
 // Evaluate before takeover/closure, since contact preferences remain actionable.
 func withdrawsContact(t string) bool {
+	if explicitWithdrawal(t) {
+		return true
+	}
 	t = strings.NewReplacer("—", " ", "–", " ", "…", " ").Replace(t)
 	if has(t, "i said earlier", "they said", "what if i", "not sure", "changed my mind", "कहा था", "சொன்னேன்") && !word(t, "unsubscribe") {
 		return false

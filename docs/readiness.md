@@ -1,6 +1,6 @@
-# Relay | Pilot readiness, 23 December 2026
+# Relay | Pilot readiness, 24 December 2026
 
-This is an engineering checklist. It uses the official v1.1 client brief, kickoff transcript, pilot files and the [requirements captured during discovery](evaluation-contract.md). Reconciled against the signed-in FDE Build problem statement and scoring screenshots on 23 December. The separate submission form was not included. The brief accepts a WhatsApp-style web chat and either polling or webhooks.
+This is an engineering checklist. It uses the official v1.1 client brief, kickoff transcript, pilot files and the [requirements captured during discovery](evaluation-contract.md). Reconciled against the signed-in FDE Build problem statement and scoring screenshots on 23 December. The signed-in form was checked on 24 December. It requires a public repository URL, a live URL and three lines within 600 characters. Links lock at submission. The brief accepts a WhatsApp-style web chat and either polling or webhooks.
 
 ## Mandatory product evidence
 
@@ -43,7 +43,7 @@ After the opening-history change, the hosted scanner picked up a new Tamil case 
 
 ## Entrant checklist
 
-[AccioJob public rules](https://acciojob.com/aiopen/rules) list 26 December at 11:59 PM IST. The signed-in Round 2 portal shows 27 December. Plan to finish by the earlier date. The first project commit is dated 23 December IST. The repository, live chat URL and first three lines of the README form the public submission package. Keep private keys out of the form and public repository.
+[AccioJob public rules](https://acciojob.com/aiopen/rules) list 26 December at 11:59 PM IST. The signed-in Round 2 portal shows 27 December at 11:59 PM IST and gives half the score to the project and half to the walkthrough. Keep the live URL available through 31 January. Plan to finish by the earlier date. The first project commit is dated 23 December IST. The repository, live chat URL and first three lines of the README form the public submission package. Keep private keys out of the form and public repository.
 
 After submission the entrant must personally complete a single 15–20 minute camera and microphone walkthrough. The MP4 is supporting evidence only. Explain the following in your own words.
 

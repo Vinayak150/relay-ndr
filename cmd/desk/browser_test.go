@@ -75,12 +75,12 @@ func TestDeskBrowser(t *testing.T) {
  await until(()=>queue.children.length===2);
  queue.firstChild.click();
  step="claim";await until(()=>find("Claim case"));find("Claim case").click();
- await until(()=>!writing&&!polling&&stale);
+ await until(()=>!writing&&!polling&&!loading&&!stale&&find("Checking shipment"));
  byId("refresh").click();
  step="reply";await until(()=>find("Checking shipment"));find("Checking shipment").click();
- await until(()=>!writing&&!polling&&stale);
+ await until(()=>!writing&&!polling&&!loading&&!stale&&byId("events").textContent.includes("operator"));
  byId("refresh").click();step="release";await until(()=>find("Release case")&&byId("events").textContent.includes("operator"));
- find("Release case").click();await until(()=>!writing&&!polling&&stale);
+ find("Release case").click();await until(()=>!writing&&!polling&&!loading&&!stale&&find("Claim case")&&!find("Release case"));
  step="ok"
  }finally{await fetch("/result?step="+step)}
  })()</script>`

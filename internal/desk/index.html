@@ -166,6 +166,14 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 @media(prefers-reduced-motion:no-preference){
  .row,#metrics button{transition:background-color .14s ease}
 }
+#economics{padding:16px;border:1px solid var(--line);background:white;border-radius:10px;color:var(--ink)}
+#economics h3{font-size:16px;margin:0 0 4px}
+#economics p{margin:0 0 12px;color:var(--muted);line-height:1.5}
+#economics .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;align-items:end}
+#economics label{font-weight:600;display:grid;gap:6px}
+#economics input{width:100%;min-width:0;font-size:16px;font-variant-numeric:tabular-nums}
+#economics output{display:block;padding:12px;background:#edf6f0;color:#104936;border-radius:8px;font-weight:600;overflow-wrap:anywhere}
+#economics output[data-invalid]{background:#fff2d9;color:#703900}
 </style>
 </head>
 <body>
@@ -199,7 +207,15 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <div class="heading"><div><div class="eyebrow">Delivery operations</div><h2>Recovery desk</h2></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
 <details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><p>Open “Choose a different slot”. Try Claim case → Request details → Release case. Inspect “Lost carrier response” for duplicate booking risk, then “Contact stopped” for the opt-out block. The demo uses five synthetic cases with no carrier requests or customer messages. Open No response to preview the voice script. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
 <p id="connection" class="status" role="status"></p>
-<div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Outcomes <span id="snapshot"></span></summary><p id="outcomes" class="status"></p></details><div class="layout">
+<div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Outcomes <span id="snapshot"></span></summary><p id="outcomes" class="status"></p>
+<section id="economics" hidden aria-labelledby="econTitle">
+<h3 id="econTitle">What would a rescue cost?</h3>
+<p>Illustrative scenario for 183 eligible pilot decisions. Enter total spend across the cohort, including unsuccessful attempts. Count only verified changes followed by delivery. These inputs stay in this tab and do not affect desk metrics.</p>
+<div class="inputs">
+<label>Total spend (₹)<input type="number" id="spend" min="0" step="0.01" inputmode="decimal" required value="900"></label>
+<label>Delivered rescues<input type="number" id="rescues" min="0" max="183" step="1" inputmode="numeric" required value="100"></label>
+<output id="unitCost" for="spend rescues" aria-live="polite"></output>
+</div></section></details><div class="layout">
 <section id="inbox" class="card" aria-labelledby="queueTitle">
 <p id="count" class="status"></p><h2 id="queueTitle">Case queue</h2>
 <div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
@@ -537,14 +553,15 @@ async function poll() {
       if(current===session){
         const m=await res.json();
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
-        const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
+        const seconds=m.median_resolution_seconds;
+        const med=seconds==null?'—':seconds<60?(seconds>0 && seconds<1?'<1 s':Math.round(seconds)+' s'):Math.round(seconds/60)+' min';
         const rescued=m.rescued_percent==null?'Awaiting delivery data':m.rescued_percent.toFixed(1)+'%';
         byId('snapshot').textContent=[m.contacted+' contacted',m.resolved==null?null:m.resolved+' resolved','Median '+med,'Rescue rate · '+rescued].filter(Boolean).join('   /   ');
         if(current===session) byId('outcomes').replaceChildren(...[
           m.contacted+' contacted (simulated chats)',m.responded+' responded',
           m.resolved+' resolved (incl. verified returns)',m.unresolved+' without verified resolution',
           'Median time to resolve '+med,'Rescue rate · '+rescued,
-          'Cost per rescue '+(m.cost_per_rescue==null?'—':'₹'+m.cost_per_rescue.toFixed(2)),
+          'Cost per rescue '+(m.cost_per_rescue==null?'· Awaiting cost and delivery data':'₹'+m.cost_per_rescue.toFixed(2)),
           ratio+' verified recovery actions',m.on_time+' opened within 30 min',m.late+' late',m.unknown_time+' timing unknown'
         ].map(label=>{const el=document.createElement('span');el.textContent=label;return el}));
       }
@@ -603,6 +620,7 @@ async function loadCase() {
   }
 }
 async function submit(action) {
+  const target=selected;
   if (writing || loading || stale || revision === undefined) return;
   const current = session;
   writing = true;
@@ -630,7 +648,9 @@ async function submit(action) {
       renderCase();
       status('notice',message,warning);
       await poll();
-      if(reviewing && current===session && !warning && selected) await loadCase();
+      // Re-read only the case we acted on. A conflict or a lost reply
+      // must remain fenced until the operator explicitly refreshes.
+      if(current===session && !warning && selected===target && !loading) await loadCase();
       if(current===session&&document.activeElement===document.body)byId('workspace').focus({preventScroll:true});
     }
   }
@@ -660,6 +680,18 @@ search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue(true);queue.scro
 renderQueue();
 if(reviewing){
  document.title='Relay · Reviewer demo';
+ const spend=byId('spend'),rescues=byId('rescues'),unitCost=byId('unitCost');
+ function estimateCost(){
+   const n=rescues.valueAsNumber,paise=Math.round(spend.valueAsNumber*100);
+   const valid=spend.validity.valid && rescues.validity.valid && Number.isSafeInteger(paise);
+   unitCost.toggleAttribute('data-invalid',!valid);
+   unitCost.value=!valid?'Enter a non-negative spend and 0–183 whole deliveries.':
+     n===0?'Cost unavailable without a delivered rescue.':
+     '₹'+(paise/(100*n)).toFixed(2)+' per delivered rescue · '+(paise<1000*n?'Below ₹10':'At or above ₹10');
+ }
+ byId('economics').hidden=false;
+ spend.oninput=rescues.oninput=estimateCost;
+ estimateCost();
  byId('access').hidden=true;byId('auth').hidden=true;byId('welcome').hidden=true;byId('practice').hidden=false;
  byId('switch').textContent='Operator sign-in';byId('switch').href='/';
  byId('reset').hidden=false;byId('reset').onclick=()=>location.reload();

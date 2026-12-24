@@ -40,3 +40,13 @@ Local GPT-OSS 20B with low reasoning generated two batches of customer follow-up
 ## M12
 
 Direct shell edits and Go tests. GPT-OSS 20B at low reasoning through local Ollama generated synthetic follow-ups (1,852 + 1,475 + 1,474 tokens) and reconstructed meaning and constraints on 16 synthetic examples (2,898 tokens). Total measured local input and output was 7,699 tokens. The parser saw no target column. Its reading of today in Tamil agreed with the literal wording, but it guessed AM in a separate example. The deployed Go planner checks the window and requires confirmation. The generative parser stays offline.
+
+## Deployed decision path, M13–M23
+
+Codex assisted implementation, fault tests and review. GPT-OSS 20B and Qwen 27B generated synthetic follow-ups locally. Offline embedding and language-model experiments do not require an inference server on Render.
+
+The current service uses local classifiers and explicit dialogue state. When two times compete, the [focus model](../internal/chat/focus21.go) compares the pending window with a possible replacement. Its [training script](../evaluation/m21/train.py) fits relative word features on synthetic clauses. The words for the two slots are replaced by symbols. The score must reverse when their symbols swap. A date mismatch, expired proposal or unaccounted-for word prevents that fallback. A proposed change still requires a later confirmation. The model cannot invent a date or authorize a carrier request. STOP requires no confirmation.
+
+The [M20](../evaluation/m20/README.md) and [M21](../evaluation/m21/README.md) records separate first exposure from regression replay. M21 first passed 46/80 and 33/48 on successive builds. Current replay reaches 51/80 and 35/48. The strict Qwen benchmark still flags two delivery requests whose assigned scenario expected an unrelated taxi request. Both remain errors under the original labels. Across these two replays, 24 of 64 requested time changes succeeded. The pilot 300/300 is a tuned regression check. None of these results estimates hidden-test accuracy.
+
+M23 found eight missed contact withdrawals, including coordinated requests to stop calls and messages. Tests exercise each during automation and takeover. Separate controls protect temporary restrictions and quoted instructions. A customer can stop contact while a booking is pending. A repeated yes must not reinstate that proposal.

@@ -11,8 +11,14 @@ with sync_playwright() as pw:
   row=dict(id='synthetic-case',owner='',language='en',action='reattempt',state='uncertain',receipt='unknown',mode='human',version=2,advice='Check carrier')
   def desk(route):
    url=route.request.url
+   if route.request.method=='POST':
+    body=route.request.post_data_json
+    assert body==dict(action='claim',version=2)
+    row.update(mine=True,owner='reviewer',mode='human',version=3)
+    route.fulfill(status=204)
+    return
    assert route.request.method=='GET'
-   if url.endswith('metrics'):route.fulfill(json=dict(contacted=1,recovery_proxy=None,rescued_percent=None,median_resolution_seconds=None))
+   if url.endswith('metrics'):route.fulfill(json=dict(contacted=1,recovery_proxy=None,rescued_percent=None,median_resolution_seconds=9.6))
    elif url.endswith('cases'):route.fulfill(json=[row])
    else:route.fulfill(json=dict(version=row['version'],events=[dict(version=2,at='2026-12-24T00:00:00Z',role='dispatch',text='Unknown')]))
   p.route('**/desk/**',desk)
@@ -22,7 +28,10 @@ with sync_playwright() as pw:
   p.click('#auth button')
   p.click('.row')
   p.get_by_text('Claim case',exact=True).wait_for()
-  row.update(version=3,mode='suppressed',advice='Contact stopped. No further messages.')
+  assert '10 s' in p.locator('#snapshot').text_content()
+  p.get_by_text('Claim case',exact=True).click()
+  p.get_by_text('Release case',exact=True).wait_for()
+  row.update(version=4,mode='suppressed',advice='Contact stopped. No further messages.')
   p.evaluate('poll()')
   p.get_by_text('Case changed. Refresh before taking action.').wait_for()
   assert p.locator('#actions button').count()==0

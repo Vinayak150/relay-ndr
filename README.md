@@ -10,6 +10,8 @@ Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators nee
 
 ## Review without a login
 
+[90-second walkthrough and live checks](docs/reviewer.md) · [Discovery](docs/discovery.md) · [Architecture](ARCHITECTURE.md) · [AI choices and failure cases](docs/ai-usage.md)
+
 Open [the interactive demo](https://relay-ndr.onrender.com/review). Start with **Carrier events only** on the lost response. Check the missing receipt. Select **Choose a different slot**, then **Claim case**, **Request details** and **Release case**. Select **Suppressed** to verify that STOP removes the reply controls. Open **No response** to play the English, Hindi or Tamil voice preview. These eSpeak NG recordings use the provider scripts. No numbers are dialed. Reset returns the five synthetic cases to their starting state. Browser-only changes do not reach the private queue or TMS. Use the separate live chat and evaluator endpoints to verify sandbox writes.
 
 ## Try the local desk
@@ -28,6 +30,8 @@ RELAY_ENABLE_POLL=1 enables the configured tenant’s continuous feed scan and r
 RELAY_LOCAL_ADVISOR=1 optionally enables local Ollama question ranking. It requires the installed Qwen model and loopback Ollama. The default path uses an in-process character n-gram classifier with deterministic checks and no hosted model calls. Only a coarse reason and approved topics leave the policy module. No model can authorize a shipment write. Configure brand defaults with RELAY_BRAND_POLICIES, for example `{"Example":{"tone":"courteous","languages":["hi","en"],"actions":["reattempt","address"]}}`. A prohibited action triggers handoff. STOP always takes priority.
 
 ## Verify
+
+The [M21 benchmark report](evaluation/m21/README.md) includes a separate strict benchmark with two unresolved label conflicts. The standard test suite does not run benchmarks.
 
 - `./scripts/monitor verify` runs three race-checked passes using PostgreSQL, followed by go vet. Set RELAY_TEST_CHROME to the Chrome executable to include desktop and narrow browser checks.
 - `go run ./cmd/eval` requires the organizer-supplied pilot ZIP at .local/pilot.zip. For an explicit cost scenario run `go run ./cmd/eval -cohort-paise 90000 -delivered 100`. The tuned offline replay uses a fixed clock and simulated PIN acceptance.
