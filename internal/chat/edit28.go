@@ -83,7 +83,7 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 	if len(strings.Fields(bridge)) > 16 {
 		return ""
 	}
-	var accepted editRole
+	var accepted, learned editRole
 	relation := prefix + "@" + bridge + "@" + suffix
 	if directedEdit.MatchString(relation) {
 		accepted = rejectWindow
@@ -97,12 +97,21 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 		}
 		left := prefix + "@" + bridge[:i]
 		right := transition.ReplaceAllString(bridge[i+1:]+"@"+suffix, "")
+		if accepted == 0 {
+			l, r := entail42(left), entail42(right)
+			if l|r == rejectWindow|requestWindow {
+				learned |= l
+			}
+		}
 		if signedEdit(right, left) {
 			accepted |= requestWindow
 		}
 		if signedEdit(left, right) {
 			accepted |= rejectWindow
 		}
+	}
+	if accepted == 0 {
+		accepted = learned
 	}
 	if accepted != requestWindow && accepted != rejectWindow {
 		return ""

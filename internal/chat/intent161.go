@@ -84,6 +84,9 @@ func (s *Session) turn(raw string, now time.Time, check PinCheck, useFocus bool)
 	prior := s.Pending
 	options := s.Options
 	until := s.WindowUntil
+	if options == nil && prior != nil && prior.Revision == before {
+		raw = meetingContext42(raw, prior, until, now)
+	}
 	r := s.interpret(raw, now, check)
 	if r.Decision == nil && !s.OptedOut && !s.Taken && !s.Closed && deferred21(raw, now) && (r.Kind == "confirm" || r.Kind == "clarify" || r.Kind == "redirect") {
 		s.Options = nil

@@ -29,3 +29,21 @@ A separate synthetic set was written outside the implementation session and froz
 Run `go test ./internal/chat -run 'Test(Fresh41|Availability41|CorrectionAudit)' -count=1 -v`. The frozen fresh41.txt SHA-256 is 8397471a3828fe565a4c61846524a74f303e859686f55b22375cf29496604bbb.
 
 The pinned scope155 selective replay now resolves row 84 locally with the correct afternoon window. Its test checks that specific bypass and rejects routing drift on other rows. The scoped replay uses archived assessments, so its 135/140 is separate from fresh performance.
+
+## M42 two-window inference
+
+The learned fallback scores the role of each masked clause as unavailable, requested or neutral. A closed multilingual lexicon and whole-clause grammar restrict admissible input. The multinomial Naive Bayes model pools correlated argument features, uses equal priors and additive smoothing of 0.2. It requires a log likelihood lead greater than 1 over both alternatives. This is a decision margin, not a calibrated probability. Training uses small hand-authored clause examples. This is a narrow role classifier, not a general language inference model.
+
+Only complementary roles can supply a direction when the original resolver abstains. Existing slot, date, expiration and confirmation checks remain. A narrowly parsed declarative meeting followed by a delivery request can explain unavailability. An instruction to reschedule a meeting is out of scope.
+
+The M41 set now scores 32/32 valid, with 12/12 controls held. This was development data. For M42 a separate synthetic set was generated outside the implementation CLI, frozen before scoring, and checked against baseline 5f76387. Each case opens in English and confirms with a language-specific affirmative. Session outcomes only. No independent human review or carrier writes.
+
+| Language | Baseline | First M42 run |
+| --- | ---: | ---: |
+| English | 4/10 | 8/10 |
+| Hindi | 7/10 | 9/10 |
+| Hinglish | 7/10 | 9/10 |
+| Tamil | 6/10 | 10/10 |
+| Total | 24/40 | 36/40 |
+
+Both held all 12 controls. M42 abstained on rows 5, 9, 11 and 21. No labels changed. This fixture is now regression data. The isolation test adds 560 parser checks for extra conditions, competing topics, expiration and source mismatches. Run with `go test ./internal/chat -run 'Test(Fresh41|Blind42|MeetingScope42|EditIsolation42)' -count=1 -v`.

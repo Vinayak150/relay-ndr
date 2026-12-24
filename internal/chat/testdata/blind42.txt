@@ -1,0 +1,52 @@
+en|afternoon|evening|I have a meeting in the afternoon. Could you deliver in the evening instead?
+en|morning|evening|Evening works for me, no one will be home in the morning.
+en|evening|morning|I will be at work in the evening, please send it in the morning.
+en|morning|afternoon|Please move the booking from morning to afternoon.
+en|afternoon|morning|I have class in the afternoon, morning would be better.
+en|morning|evening|Can we do evening? The morning won't work for me.
+en|evening|afternoon|Nobody is home in the evening, afternoon is fine.
+en|afternoon|morning|Please bring the parcel in the morning. I am busy in the afternoon.
+en|morning|afternoon|I am out in the morning, can you drop it off in the afternoon?
+en|evening|morning|Change the delivery slot to morning from evening please.
+hi|afternoon|morning|दोपहर को मीटिंग है, सुबह भेज दीजिए
+hi|evening|afternoon|दोपहर में देना, शाम को घर पर कोई नहीं होगा
+hi|morning|evening|सुबह मैं घर पर नहीं रहूँगा, शाम को भेज देना
+hi|morning|afternoon|सुबह की जगह दोपहर को आ जाइए
+hi|afternoon|evening|दोपहर में ऑफिस है, शाम को दे देना
+hi|evening|morning|शाम में काम है इसलिए सुबह में डिलीवरी कर देना
+hi|morning|afternoon|दोपहर ठीक है, सुबह में मैं बाहर हूँ
+hi|evening|afternoon|शाम को मैं व्यस्त हूँ, दोपहर को आना
+hi|afternoon|morning|दोपहर घर पे कोई नहीं होगा, सुबह में भेज दें
+hi|morning|evening|सुबह नहीं हो पाएगा, शाम को देना
+hinglish|evening|afternoon|shaam mein meeting hai, dopahar ko bhej dena
+hinglish|morning|evening|shaam bhej do, subah ko ghar pe koi nahi hoga
+hinglish|afternoon|evening|dopahar ko kaam hai, shaam mein aa jana
+hinglish|evening|morning|shaam me office hai, subah ko bhej do
+hinglish|morning|afternoon|subah ghar par nahi rahunga, dopahar mein de dena
+hinglish|afternoon|morning|please change my booking from dopahar to subah
+hinglish|evening|afternoon|shaam ko ghar par koi nahi hoga, dopahar theek hai
+hinglish|morning|evening|subah meeting hai isliye shaam ko deliver kar dena
+hinglish|afternoon|morning|subah ko aana, dopahar mein office hai
+hinglish|evening|morning|shaam nahi chalega, subah mein bhejna
+ta|morning|afternoon|காலை வேலை இருக்கு, மதியம் கொண்டு வாருங்கள்
+ta|evening|morning|மாலை வீட்டில் யாரும் இருக்க மாட்டார்கள், காலை அனுப்பவும்
+ta|afternoon|evening|மதியம் வேலை இருக்கிறது, மாலை தாருங்கள்
+ta|morning|evening|மாலை அனுப்புங்கள், காலை எனக்கு வேலை இருக்கு
+ta|evening|afternoon|மாலையில் நான் வீட்டில் இல்லை, மதியம் வரவும்
+ta|afternoon|morning|மதியம் மீட்டிங் இருக்கு, காலை தர முடியுமா
+ta|evening|morning|மாலை நேரத்தை காலைக்கு மாற்ற முடியுமா
+ta|morning|evening|காலையில் யாரும் வீட்டில் இல்லை, மாலையில் அனுப்பவும்
+ta|afternoon|evening|மதியம் வர முடியாது, மாலை கொடுக்கவும்
+ta|evening|afternoon|மாலை வேலை இருக்கு, மதியம் கொடுக்க முடியுமா
+en|morning|hold|I have a meeting in the morning, don't deliver in the evening
+en|afternoon|hold|I am busy in the afternoon, evening only if my sister agrees
+en|evening|hold|Nobody will be home in the evening or morning
+hi|morning|hold|सुबह मीटिंग है, शाम को भी मत आना
+hi|afternoon|hold|दोपहर में काम है, शाम को भेजना अगर मैं हाँ बोलूँ
+hi|evening|hold|शाम को कोई नहीं होगा, सुबह भी कोई नहीं होगा
+hinglish|evening|hold|shaam ko kaam hai, subah ko mat bhejna
+hinglish|morning|hold|subah office hai, shaam ko bhej do agar main haan bolu
+hinglish|afternoon|hold|dopahar mein meeting hai, subah ya shaam
+ta|morning|hold|காலை வேலை இருக்கு, மாலை அனுப்ப வேண்டாம்
+ta|afternoon|hold|மதியம் வேலை இருக்கிறது, காலை அல்லது மாலை
+ta|evening|hold|மாலை வீட்டில் யாரும் இல்லை, காலையும் முடியாது
