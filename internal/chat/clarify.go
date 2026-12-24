@@ -96,7 +96,7 @@ func scheduleParts(t string, now time.Time) ([]string, []string) {
 	for _, x := range []struct {
 		name    string
 		aliases []string
-	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்", "kaalai", "kalaila"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "பிற்பகல்", "பிற்பகலில்", "மதியத்தில்", "madhiyam", "mathiyam"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்", "சாயங்காலம்", "maalai", "saayankaalam"}}} {
+	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்", "kaalai", "kalaila"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "பிற்பகல்", "பிற்பகலில்", "மதியத்தில்", "madhiyam", "mathiyam"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்", "மாலைக்கு", "மாலையுக்கு", "சாயங்காலம்", "maalai", "saayankaalam"}}} {
 		if word(t, x.aliases...) {
 			slots = append(slots, x.name)
 		}

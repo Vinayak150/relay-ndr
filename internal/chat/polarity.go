@@ -47,7 +47,7 @@ func signedWindows(t string, prior *Decision, now time.Time) string {
 			slot = "morning"
 		case "afternoon", "dopahar", "दोपहर", "மதியம்", "பிற்பகல்":
 			slot = "afternoon"
-		case "evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்":
+		case "evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்", "மாலையுக்கு", "மாலைக்கு":
 			slot = "evening"
 		default:
 			continue
@@ -88,7 +88,7 @@ func signedWindows(t string, prior *Decision, now time.Time) string {
 			m.end += 3
 		}
 		switch at(m.end) {
-		case "முடியாது", "नहीं", "नही", "nahi", "nahin", "nhi", "வேண்டாம்", "வேண்டா", "மறுக்கிறேன்", "நிராகரிக்கிறேன்", "अस्वीकार", "reject":
+		case "இல்லை", "முடியாது", "नहीं", "नही", "nahi", "nahin", "nhi", "வேண்டாம்", "வேண்டா", "மறுக்கிறேன்", "நிராகரிக்கிறேன்", "अस्वीकार", "reject":
 			if m.negative {
 				return ""
 			}
@@ -124,7 +124,7 @@ func signedWindows(t string, prior *Decision, now time.Time) string {
 			",", "please", "pls", "instead", "but", "for", "the", "in", "on", "at", "to", "deliver", "delivery", "send", "it", "schedule", "move", "change", "make", "book", "bring", "tomorrow", "today", "morning", "afternoon", "evening", "slot",
 			"kal", "aaj", "subah", "subha", "dopahar", "shaam", "sham", "ko", "mein", "bhej", "bhejna", "laana", "lana", "karo", "kar", "do", "dena", "de", "hi",
 			"कृपया", "कल", "आज", "सुबह", "दोपहर", "शाम", "को", "में", "ही", "भेजें", "दो", "भेजना", "लाना", "डिलीवरी", "करें", "कर", "दें",
-			"நாளை", "இன்று", "காலை", "காலையில்", "மதியம்", "பிற்பகல்", "மாலை", "மாலையில்", "செய்ய", "நான்", "வரும்படி", "கேட்டுக்கொள்கிறேன்", "வர", "வேண்டும்", "ஆனால்", "கொண்டு", "வாருங்கள்", "வரவும்", "மாற்றவும்", "மாற்ற", "முடியுமா", "தயவுசெய்து", "டெலிவரி", "செய்யவும்":
+			"நாளை", "இன்று", "காலை", "காலையில்", "மதியம்", "பிற்பகல்", "மாலை", "மாலையில்", "செய்ய", "நான்", "வரும்படி", "கேட்டுக்கொள்கிறேன்", "வர", "வேண்டும்", "ஆனால்", "கொண்டு", "வாருங்கள்", "வரவும்", "மாற்றவும்", "மாற்று", "மாலையுக்கு", "மாலைக்கு", "மாற்ற", "முடியுமா", "தயவுசெய்து", "டெலிவரி", "செய்யவும்":
 		default:
 			return ""
 		}

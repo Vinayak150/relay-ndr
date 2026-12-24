@@ -79,6 +79,9 @@ func returnIntent(t string) bool {
 	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return parcel to sender", "return the order", "return to the sender", "send parcel back", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
+	if has(t, "payment link", "payment ka link", "भुगतान लिंक", "पेमेंट लिंक", "பணம் செலுத்தும் லிங்க்") && word(t, "share", "send", "need", "want", "chahiye", "bhejo", "भेजें", "भेजो", "अनुरोध", "அனுப்பவும்", "வேண்டும்") {
+		return true
+	}
 	return word(t, "upi", "prepaid") || has(t, "pay online", "pay digitally", "pay in advance", "pay via link", "ऑनलाइन", "इलेक्ट्रॉनिक भुगतान", "இணையத்தில் பணம்", "online pay", "प्रीपेड", "प्रीपैड", "ஆன்லை", "முன்பணமா")
 }
 
@@ -87,6 +90,9 @@ var oldTimeVeto = regexp.MustCompile(`(?:பழைய|முன்|முன்�
 func requiresClarification(t string) bool {
 	// A veto of an earlier offer does not negate the new time. Remove
 	// only the verb bound to that old object for this veto test.
+	if has(t, "doesn't work", "does not work", "won't work", "won’t work", "not available", "not possible", "வராது", "வேறு நேரம்", "நேற்று", "நாள் முழுக்க") || word(t, "raat", "raath", "रात", "இரவு", "overnight", "tonight") && clockSlot(t, nil) != "evening" {
+		return true
+	}
 	if has(oldTimeVeto.ReplaceAllString(t, " "), "மறுக்க", "மறுப்பு", "நிராகரி", "ஒத்துவரா", "விரும்பல", "வேணாம்", "வேண்டியதில்லை", "வராதீ", "அனுப்பாதீ", "சரியில்லை", "பொருந்தாது", "முடியல") {
 		return true
 	}
@@ -246,11 +252,17 @@ func nonShipmentObject(t string) bool {
 		(paymentIntent(t) && has(t, "confirm the online payment", "payment status", "விருப்பமா", "வேண்டுமா", "विकल्प बताएं", "विकल्प बताएँ"))
 }
 
+var endSubscription = regexp.MustCompile(`^(?:कृपया )?(?:मेरी )?सदस्यता समाप्त (?:करें|करो|कीजिए|कर दीजिए)$`)
+var rejectTamilMessages = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:இனிமேல் |இனி )?(?:எந்த |எனக்கு )?(?:மெசேஜு?ம்|மெசேஜ்|செய்தியும்|செய்தி|அறிவிப்பும்) வேண்டாம்(?: நிரந்தரமாக)?$`)
+
 // Pair a contact object with a withdrawal predicate. A contact noun
 // by itself, or a condition about a parcel, does not withdraw consent.
 func rejectsChannel(t string) bool {
 	if has(t, "how do", "how can", "they said", "मत", "नहीं", "कैसे", "क्या", "कहा", "என்று", "வேண்டாமா", "எப்படி", "நீக்காத") {
 		return false
+	}
+	if endSubscription.MatchString(t) || rejectTamilMessages.MatchString(t) {
+		return true
 	}
 	if word(t, "सूचनाओं", "सूचना", "संदेशों", "संपर्क") && word(t, "सदस्यता") && word(t, "समाप्त", "रद्द") {
 		return true
@@ -272,6 +284,9 @@ func needsApproval(t string) bool {
 }
 
 func reportedPayment(t string) bool {
+	if has(t, "हो चुका", "हो चुकी") && word(t, "पेमेंट", "भुगतान") {
+		return true
+	}
 	if word(t, "paid") || has(t, "செலுத்தியுள்ள", "செலுத்தியிருக்க", "செலுத்தினேன்", "கட்டியுள்ள", "கட்டினேன்") || has(t, "payment complete", "payment done", "already transferred", "भुगतान हो गया", "पैसे भेज दिए", "पैसे दे दिए", "पैसा दे दिया", "பணம் செலுத்திவிட்ட", "பணம் கட்டிவிட்ட", "பணம் செலுத்தி விட்ட", "பணம் அனுப்பிவிட்ட") {
 		return true
 	}

@@ -77,3 +77,23 @@ func TestVetoScope(t *testing.T) {
 		}
 	}
 }
+
+func TestContinuityWithdrawAndReject(t *testing.T) {
+	for _, v := range []struct {
+		text string
+		stop bool
+	}{
+		{"Morning doesn't work for me", false}, {"कल रात भेजना", false}, {"kal raat pe badlo", false},
+		{"காலைக்கு வராது, வேறு நேரம்", false}, {"நேற்று காலை", false},
+		{"செய்தி வேண்டாமா", false}, {"செய்தி அனுப்புவதை நிறுத்த வேண்டாம்", false},
+		{"இனிமேல் எந்த மெசேஜும் வேண்டாம் நிரந்தரமாக", true}, {"सदस्यता समाप्त करें", true}, {"सदस्यता समाप्त मत करो", false},
+		{"पेमेंट हो चुका है", false}, {"don't send a payment link", false},
+	} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow morning", wed, nil)
+		r := s.Turn(v.text, wed, nil)
+		if s.OptedOut != v.stop || r.Decision != nil && r.Decision.Action != "opt-out" || s.Turn("yes", wed, nil).Decision != nil {
+			t.Error(v.text)
+		}
+	}
+}
