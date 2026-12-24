@@ -64,13 +64,19 @@ func bindShift20(t string, p *Decision, now time.Time) string {
 		if !rule.reverse {
 			old, next = next, old
 		}
-		days, _ := scheduleParts(t, now)
-		_, removed := scheduleParts(old, now)
-		_, chosen := scheduleParts(next, now)
-		if len(days) > 1 || len(days) == 1 && days[0] != p.Fields["date"] || old != "" && (len(removed) != 1 || removed[0] != p.Fields["slot"]) || len(chosen) != 1 || chosen[0] == p.Fields["slot"] {
-			return ""
-		}
-		return next
+		return validateReplacement(t, old, next, p, now)
 	}
 	return t
+}
+
+// Bind both arguments to the outstanding proposal. Never infer a new
+// day or silently accept a rejected slot that was not offered.
+func validateReplacement(t, old, next string, p *Decision, now time.Time) string {
+	days, _ := scheduleParts(t, now)
+	_, removed := scheduleParts(old, now)
+	_, chosen := scheduleParts(next, now)
+	if len(days) > 1 || len(days) == 1 && days[0] != p.Fields["date"] || old != "" && (len(removed) != 1 || removed[0] != p.Fields["slot"]) || len(chosen) != 1 || chosen[0] == p.Fields["slot"] {
+		return ""
+	}
+	return next
 }

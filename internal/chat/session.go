@@ -159,6 +159,9 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if reportedPayment(text) || has(text, "paisa chukta", "paise chukta", "भुगतान चुकाया", "पैसा दिया जा चुका") {
 		return Reply{Kind: "clarify", Text: s.choose("I can’t verify payment here. Please check the seller’s order status before paying again.", "Yahan payment verify nahi kar sakte. Dobara pay karne se pehle seller se status check karein.", "यहाँ भुगतान की पुष्टि नहीं हो सकती। दोबारा भुगतान से पहले विक्रेता से स्थिति जाँचें।", "இங்கு பணம் செலுத்தியதை உறுதிப்படுத்த முடியாது. மீண்டும் செலுத்தும் முன் விற்பனையாளரிடம் சரிபார்க்கவும்.")}
 	}
+	if repeatsWithoutContext(text, prior, now) {
+		return s.Question(TopicScope)
+	}
 	if r, ok := s.composeWindows(text, prior, oldOptions, now); ok {
 		return r
 	}
@@ -199,7 +202,7 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 		return s.Question(TopicScope)
 	}
 	// Remove a closing courtesy only for whole-turn productions.
-	core := thanks20.ReplaceAllString(text, "")
+	core := contrastWindow(thanks20.ReplaceAllString(text, ""), prior, now)
 	text = bindShift20(correction20(core), prior, now)
 	if text == "" {
 		return s.Question(TopicSlot)

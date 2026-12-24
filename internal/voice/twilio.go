@@ -86,3 +86,39 @@ func (c *Client) PlaceTest(ctx context.Context, lang string) (string, error) {
 	}
 	return out.SID, nil
 }
+
+// CallStatus reads one receipt. Never follow a redirect, retry a write or
+// mistake call completion for proof that a particular person heard it.
+func (c *Client) CallStatus(ctx context.Context, id string) (string, error) {
+	unknown := errors.New("voice status unavailable")
+	if !c.Configured() || !callID.MatchString(id) {
+		return "", unknown
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint+"/2010-04-01/Accounts/"+c.Account+"/Calls/"+id+".json", nil)
+	if err != nil {
+		return "", unknown
+	}
+	req.SetBasicAuth(c.Account, c.Token)
+	res, err := c.http.Do(req)
+	if err != nil {
+		return "", unknown
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return "", unknown
+	}
+	var receipt struct {
+		SID              string
+		Account          string `json:"account_sid"`
+		Status, From, To string
+	}
+	b, err := io.ReadAll(io.LimitReader(res.Body, 65537))
+	if err != nil || len(b) > 65536 || json.Unmarshal(b, &receipt) != nil || receipt.SID != id || receipt.Account != c.Account || receipt.To != c.VerifiedTestNumber || receipt.From != c.From {
+		return "", unknown
+	}
+	switch receipt.Status {
+	case "queued", "ringing", "in-progress", "completed", "busy", "failed", "no-answer", "canceled":
+		return receipt.Status, nil
+	}
+	return "", unknown
+}

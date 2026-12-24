@@ -11,6 +11,18 @@ import (
 	"time"
 )
 
+type observedCall struct {
+	*voice.Client
+	sid string
+}
+
+func (o *observedCall) PlaceTest(ctx context.Context, language string) (string, error) {
+	id, err := o.Client.PlaceTest(ctx, language)
+	if err == nil {
+		o.sid = id
+	}
+	return id, err
+}
 func main() {
 	key := os.Getenv("TMS_API_KEY")
 	if len(os.Args) != 2 || os.Getenv("RELAY_APPROVE_TEST_CALL") != "yes" || key == "" || os.Getenv("RELAY_DB") == "" {
@@ -31,8 +43,31 @@ func main() {
 	if !client.Configured() {
 		log.Fatal("voice configuration incomplete")
 	}
-	if (recovery.Runner{DB: db}).CallTest(ctx, c, client) != nil {
+	attempt := &observedCall{Client: client}
+	if (recovery.Runner{DB: db}).CallTest(ctx, c, attempt) != nil {
 		log.Fatal("ineligible or uncertain. Review before further action")
 	}
-	log.Print("Provider accepted the test request. Connection unverified.")
+	log.Print("Provider accepted the test request. Checking receipt without redialing.")
+	poll, stop := context.WithTimeout(context.Background(), 75*time.Second)
+	defer stop()
+	for {
+		select {
+		case <-poll.Done():
+			log.Print("Final status unavailable. Do not redial.")
+			return
+		case <-time.After(5 * time.Second):
+			state, err := client.CallStatus(poll, attempt.sid)
+			if err != nil {
+				log.Print("Receipt unavailable. Do not redial.")
+				return
+			}
+			switch state {
+			case "queued", "ringing", "in-progress":
+				continue
+			default:
+				log.Printf("Provider status %s. Human receipt unverified.", state)
+				return
+			}
+		}
+	}
 }
