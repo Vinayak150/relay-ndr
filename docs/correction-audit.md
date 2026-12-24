@@ -75,3 +75,37 @@ resolver checks are derived probes, excluded from accuracy. The 95% target
 requires 38/40. This set is now regression-only.
 
 Run `go test -count=1 -v ./internal/chat -run 'Test(Blind|EditIsolation)4[23]'`.
+
+## M44 — same-input comparison
+
+Frozen fixture `internal/chat/testdata/blind44.txt` (SHA-256 pinned in
+TestPaired44). The supervising assistant wrote 20 valid changes and six
+holds per language outside the implementation session. No normalized exact
+matches in the five previous chat fixtures. Some scenarios are translations
+or near variants. This is a synthetic challenge set, not independent human
+validation. Each case starts with an English tomorrow-slot offer in a
+language-configured session, then a correction and a localized yes. A hit
+requires no immediate action, the requested slot on the same date, a newer
+revision and the matching decision on confirmation. Holds require no pending
+offer and no decision even after yes. No external carrier calls are involved.
+
+| Engine | EN | HI | Hinglish | TA | Valid /80 | Abstained | Held /24 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M42 7ffc4de | 9 | 5 | 8 | 8 | 30 | 50 | 23 |
+| M43 4b90a24 | 9 | 5 | 8 | 8 | 30 | 50 | 23 |
+| M44 initial development snapshot | 9 | 9 | 10 | 12 | 40 | 40 | 23 |
+| M44 integrated retest | 9 | 10 | 10 | 12 | 41 | 39 | 24 |
+
+The first snapshot was taken while CLI work was still in progress. Report
+40/80 as the conservative first-look result. All three initial runs allowed a
+class reschedule in Tamil to become a shipment change after yes (row 100).
+The final version guards inflected Tamil calendar objects and includes the
+completed clause-pair checks. It keeps every prior hit. No labels changed.
+The retest cannot serve as another blind run. 95% needs 76/80.
+
+M44 extends the existing learned role scorer with compositional checks for
+time rejection, preferences and delivery verbs. No model retraining.
+Run `go test -count=1 -v ./internal/chat -run '44|Blind4[23]'`.
+For archived chat packages, copy the same paired44_test.go and fixture into
+their corresponding paths and select only TestPaired44. Regression assertions
+are expected to fail on older versions. Read the logged counts.

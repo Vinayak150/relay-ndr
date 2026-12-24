@@ -108,10 +108,7 @@ func resolveEdit28(text string, p *Decision, deadline int64, now time.Time) stri
 			continue
 		}
 		if accepted == 0 {
-			l, r := entail42(left), entail42(right)
-			if l|r == rejectWindow|requestWindow {
-				learned |= l
-			}
+			learned |= learnedPair42(left, right)
 		}
 		if signedEdit(right, left) {
 			accepted |= requestWindow

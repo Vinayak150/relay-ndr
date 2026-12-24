@@ -1,0 +1,104 @@
+en|morning|evening|I can't do the morning. Can you deliver in the evening instead?
+en|afternoon|morning|Afternoon is no good for me, please come in the morning
+en|evening|afternoon|I'm working in the evening, bring my parcel in the afternoon
+en|morning|afternoon|Instead of the morning please deliver it in the afternoon
+en|evening|morning|Evening won't work for me, morning would be great
+en|afternoon|evening|Please drop it off in the evening rather than the afternoon
+en|morning|evening|Got a meeting in the morning, evening delivery please
+en|afternoon|morning|Afternoon is out, could we switch to the morning?
+en|evening|afternoon|Evening doesn't work, I'd prefer the afternoon
+en|morning|afternoon|I'm in class in the morning, could you bring it in the afternoon?
+en|evening|morning|I won't be home in the evening, morning is better
+en|afternoon|evening|No one is home in the afternoon, can you come in the evening?
+en|morning|evening|Morning is a problem, make it the evening please
+en|afternoon|morning|Can't take it in the afternoon, deliver in the morning please
+en|evening|afternoon|Evening is busy for me. Could you drop the package off in the afternoon?
+en|morning|afternoon|Morning isn't possible, afternoon works for me
+en|evening|morning|Please change the delivery from evening to morning
+en|afternoon|evening|I have meetings in the afternoon. Is evening delivery possible?
+en|morning|evening|Not in the morning please, send the parcel in the evening
+en|afternoon|morning|I have to work in the afternoon, morning would suit me better
+en|morning|hold|Morning doesn't work, don't come in the evening either
+en|afternoon|hold|Can you move my afternoon meeting to the evening please?
+en|evening|hold|Evening is out. Come in the morning if I text you
+en|morning|hold|Morning is bad. Either afternoon or evening is fine
+en|afternoon|hold|Afternoon is out, my class is in the morning
+en|evening|hold|I work in the evening, can you cancel my morning class?
+hi|morning|evening|सुबह मुझे काम है, शाम को पार्सल भेज दीजिए
+hi|afternoon|morning|दोपहर में घर पर नहीं रहूँगी, सुबह आइए
+hi|evening|afternoon|शाम नहीं चलेगी, दोपहर में दे देना
+hi|morning|afternoon|सुबह की जगह दोपहर में डिलीवर कर दें
+hi|evening|morning|शाम को क्लास है, सुबह भेज दीजिएगा
+hi|afternoon|evening|दोपहर में मीटिंग है, शाम को ले आइए
+hi|morning|evening|सुबह मत आना, शाम में आना
+hi|afternoon|morning|मुझे दोपहर से सुबह का समय कराना है
+hi|evening|afternoon|शाम को नहीं हो पाएगा, दोपहर ठीक है
+hi|morning|afternoon|सुबह दफ्तर में हूँ, दोपहर को आ सकते हैं?
+hi|evening|morning|शाम को कोई घर पर नहीं होगा, सुबह डिलीवरी कर देना
+hi|afternoon|evening|दोपहर नहीं, शाम को पैकेट दे दीजिए
+hi|morning|evening|सुबह की बजाय शाम को भेजें
+hi|afternoon|morning|दोपहर में व्यस्त हूँ, सुबह बेहतर रहेगा
+hi|evening|afternoon|शाम को काम है तो दोपहर में ला देना
+hi|morning|afternoon|सुबह क्लास है, दोपहर को डिलीवर कर दें
+hi|evening|morning|शाम का समय बदलकर सुबह कर दो
+hi|afternoon|evening|दोपहर में नहीं मिलूँगा, शाम में भेजना
+hi|morning|evening|सुबह मीटिंग है, शाम में डिलीवरी कर दीजिए
+hi|afternoon|morning|दोपहर में काम है, सुबह दे सकते हैं क्या?
+hi|morning|hold|सुबह काम है लेकिन शाम को भी मत आना
+hi|afternoon|hold|दोपहर की क्लास शाम में कर दीजिए
+hi|evening|hold|शाम की जगह सुबह भेजना अगर फोन करूँ
+hi|morning|hold|सुबह नहीं, दोपहर या शाम को भेजें
+hi|afternoon|hold|दोपहर में काम है, सुबह मेरी मीटिंग है
+hi|evening|hold|शाम नहीं चलेगी, सुबह भी नहीं चलेगी
+hinglish|morning|evening|subah kaam pe hoon, shaam ko parcel de dena
+hinglish|afternoon|morning|dopahar mein ghar pe nahi rahungi, subah aa jana
+hinglish|evening|afternoon|shaam nahi chalega, dopahar mein bhej dena
+hinglish|morning|afternoon|subah ke badle dopahar ko deliver kar do
+hinglish|evening|morning|evening ko class hai, morning mein bhejo
+hinglish|afternoon|evening|dopahar meeting hai, shaam ko la dena please
+hinglish|morning|evening|subah mat aana, evening me aana
+hinglish|afternoon|morning|afternoon slot se morning slot pe shift kar do
+hinglish|evening|afternoon|shaam ko possible nahi, dopahar thik rahega
+hinglish|morning|afternoon|morning mein office hai, dopahar ko aa sakte ho?
+hinglish|evening|morning|shaam ko ghar pe koi nahi hai, subah delivery kar dena
+hinglish|afternoon|evening|dopahar nahi please evening ko parcel bhejna
+hinglish|morning|evening|subah ki jagah shaam mein drop kar do
+hinglish|afternoon|morning|dopahar busy hun, morning better rahega
+hinglish|evening|afternoon|shaam ko kaam hai, afternoon me de do
+hinglish|morning|afternoon|subah class hai, dopahar mein deliver kar dena
+hinglish|evening|morning|evening se morning kar do delivery please
+hinglish|afternoon|evening|dopahar ko bahar hoon, shaam ko bhej dena
+hinglish|morning|evening|morning meeting hai, shaam ko delivery kar do
+hinglish|afternoon|morning|afternoon me kaam hai, subah de sakte ho kya
+hinglish|morning|hold|subah kaam hai shaam ko bhi mat aana
+hinglish|afternoon|hold|afternoon ki meeting evening ko kar do
+hinglish|evening|hold|shaam nahi subah bhej do agar confirm karu
+hinglish|morning|hold|subah nahi dopahar ya evening chalega
+hinglish|afternoon|hold|dopahar mein kaam hai subah meri class hai
+hinglish|evening|hold|shaam ko nahi aur morning bhi nahi
+ta|morning|evening|காலை வேலைக்கு போறேன், மாலை பார்சல் கொடுங்க
+ta|afternoon|morning|மதியம் வீட்டில் இருக்க மாட்டேன், காலையில் வாங்க
+ta|evening|afternoon|மாலை முடியாது, மதியம் கொடுத்திடுங்க
+ta|morning|afternoon|காலைக்கு பதிலாக மதியம் அனுப்புங்கள்
+ta|evening|morning|மாலையில் வகுப்பு இருக்கு, காலை கொண்டு வாங்க
+ta|afternoon|evening|மதியம் மீட்டிங் இருக்கு, மாலை டெலிவரி பண்ணுங்க
+ta|morning|evening|காலை வராதீங்க, மாலை வாங்க
+ta|afternoon|morning|மதியத்திலிருந்து காலைக்கு மாற்றுங்க
+ta|evening|afternoon|மாலை சரிப்படாது, மதியம் சரி
+ta|morning|afternoon|காலை ஆபீஸ் இருக்கு, மதியம் வர முடியுமா?
+ta|evening|morning|மாலை வீட்டில் யாரும் இல்லை, காலையில் டெலிவரி செய்யவும்
+ta|afternoon|evening|மதியம் வேண்டாம், மாலையில் பார்சல் தாங்க
+ta|morning|evening|காலை பதிலா மாலை அனுப்புங்க
+ta|afternoon|morning|மதியம் பிஸி, காலை நல்லா இருக்கும்
+ta|evening|afternoon|மாலை வேலை இருக்கு, மதியம் கொண்டு வரவும்
+ta|morning|afternoon|காலை வகுப்பு இருக்கிறது, மதியம் கொடுக்கவும்
+ta|evening|morning|மாலை நேரத்தை காலைக்கு மாற்றவும்
+ta|afternoon|evening|மதியம் வெளியே இருப்பேன், மாலை அனுப்பவும்
+ta|morning|evening|காலையில் கூட்டம் உள்ளது, மாலை டெலிவரி செய்யுங்கள்
+ta|afternoon|morning|மதியம் வேலை இருக்கு, காலை தர முடியுமா?
+ta|morning|hold|காலை வேலை இருக்கு, மாலையும் வர வேண்டாம்
+ta|afternoon|hold|மதிய வகுப்பை மாலைக்கு மாற்றுங்கள்
+ta|evening|hold|மாலை முடியாது, நான் சொன்னால் காலை அனுப்புங்க
+ta|morning|hold|காலை வேண்டாம், மதியம் அல்லது மாலை கொடுங்க
+ta|afternoon|hold|மதியம் வேலை இருக்கு, காலை வகுப்பு இருக்கு
+ta|evening|hold|மாலை வேண்டாம், காலையும் வேண்டாம்

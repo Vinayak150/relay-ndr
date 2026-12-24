@@ -65,6 +65,11 @@ func outside19(t string) bool {
 // Avoid interpreting a calendar event, alarm or train as a delivery.
 func differentObject19(t string) bool {
 	t = strings.ToLower(t)
+	// Accusative and plural Tamil event nouns can be the object of a
+	// scheduling verb even when their dictionary form is not a whole word.
+	if has(t, "வகுப்பை", "வகுப்புகளை", "மீட்டிங்கை", "மீட்டிங்குகளை", "கூட்டங்களை", "சந்திப்புகளை") {
+		return true
+	}
 	return otherTask(t) || word(t, "alarm", "alarms", "calendar", "meeting", "meetings", "appointment", "appointments", "reminders", "weather", "forecast", "flight", "train", "playlist", "song", "timer", "अलार्म", "मीटिंग", "बैठक", "कैलेंडर", "कैलेंडर्", "मौसम", "ट्रेन", "गाना", "फ्लाइट", "கூட்டம்", "சந்திப்பு", "அலாரம்", "வானிலை") ||
 		has(t, "calendar event", "अलार्म", "अपॉइंटमेंट", "अपॉइंटमेन्ट", "रिमाइंडर", "வானிலை", "அலார", "காலண்ட", "நாட்காட்டி", "சந்திப்பை", "கூட்டத்தை", "ரயில்", "பாடலை")
 }
