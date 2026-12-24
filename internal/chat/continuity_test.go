@@ -114,3 +114,20 @@ func TestM16ResidualRejection(t *testing.T) {
 		}
 	}
 }
+
+func TestRemovalIsNeverConsent(t *testing.T) {
+	for _, text := range []string{"कृपया सुबह का स्लॉट हटा दीजिए", "Remove the morning slot", "இதையெல்லாம் அனுப்பாதீர்கள்"} {
+		s := Session{Language: "hi"}
+		s.Turn("tomorrow morning", wed, nil)
+		if s.Turn(text, wed, nil).Decision != nil || s.Turn("yes", wed, nil).Decision != nil || s.Silence().Text != "" {
+			t.Error(text)
+		}
+	}
+	for _, text := range []string{"என்னிடம் மெசேஜ் செய்யாதீர்கள்", "Aage mat bhejo, permanent band karo."} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow morning", wed, nil)
+		if r := s.Turn(text, wed, nil); !s.OptedOut || r.Decision == nil || r.Decision.Action != "opt-out" || s.Turn("yes", wed, nil).Decision != nil {
+			t.Error(text)
+		}
+	}
+}

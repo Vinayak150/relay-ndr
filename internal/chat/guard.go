@@ -75,10 +75,11 @@ var background = strings.NewReplacer(
 
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
+var returnToSender = regexp.MustCompile(`^(?:(?:please )?i want (?:this|it|the parcel) sent back|(?:kripya )?parcel (?:return kar do sender ko|ko sender ke paas bhejo)(?: please)?|(?:தயவுசெய்து )?பார்சலை (?:ரிட்டர்ன் (?:செய்ய வேண்டும்|செய்யுங்கள்)|அனுப்பியவரிடம் அனுப்புங்கள்))$`)
 var directReturn = regexp.MustCompile(`^(?:कृपया )?(?:(?:पैकेज|पार्सल|ऑर्डर)(?: को)? (?:प्रेषक को )?(?:लौटाएँ|लौटाएं|रिटर्न करें)|वापसी करें,? प्रेषक को)$|^(?:please )?(?:parcel|package|order) ko (?:sender ko )?return (?:karo|kar do|kijiye)(?:,? please)?$`)
 
 func returnIntent(t string) bool {
-	if directReturn.MatchString(t) {
+	if returnToSender.MatchString(t) || directReturn.MatchString(t) {
 		return true
 	}
 	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return parcel to sender", "return the order", "return to the sender", "send parcel back", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
@@ -99,6 +100,9 @@ func requiresClarification(t string) bool {
 	// Run after signed-window resolution. A surviving rejection cannot
 	// authorize a slot, even if a later turn is a bare confirmation.
 	if residual := previousObject.ReplaceAllString(t, " "); word(residual, "reject", "decline", "refuse", "declined", "rejected", "अस्वीकार", "नकारता", "नाकाम") && word(residual, "morning", "afternoon", "evening", "slot", "window", "subah", "shaam", "dopahar", "सुबह", "शाम", "दोपहर", "स्लॉट", "समय") {
+		return true
+	}
+	if (word(t, "हटा", "हटाओ", "हटाएं", "हटाएँ", "निकाल", "remove", "delete", "drop", "discard") && word(t, "स्लॉट", "समय", "सुबह", "शाम", "दोपहर", "morning", "evening", "afternoon", "slot")) || has(t, "இதையெல்லாம் அனுப்பாதீர்கள்") {
 		return true
 	}
 	if has(t, "doesn't work", "does not work", "won't work", "won’t work", "not available", "not possible", "வராது", "வேறு நேரம்", "நேற்று", "நாள் முழுக்க") || word(t, "raat", "raath", "रात", "இரவு", "overnight", "tonight") && clockSlot(t, nil) != "evening" {
@@ -265,6 +269,8 @@ func nonShipmentObject(t string) bool {
 
 // Anchor commands to the channel, so "stop the delivery" and quoted
 // or conditional instructions cannot become marketing withdrawals.
+var tamilNoMessage = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:என்னிடம் |எனக்கு |இனி )?(?:மெசேஜ்|செய்தி|தகவல்) (?:செய்யாதீர்கள்|அனுப்பாதீர்கள்|அனுப்பவேண்டாம்)$`)
+var permanentOutreachStop = regexp.MustCompile(`^(?:aage|ab se) (?:messages? |msgs? )?mat bhejo[, ]+permanent(?:ly)? band karo$`)
 var directMessageStop = regexp.MustCompile(`^(?:(?:kindly|please) )?(?:stop|end|cease|halt|discontinue) (?:sending (?:me )?)?(?:all |any )?(?:more |future |further )?(?:messages|texts|notifications|updates|communication|contact)(?: please| permanently| forever)?$|^(?:कृपया )?(?:मैसेज|संदेश|सूचनाएँ|संदेशों को) (?:भेजना )?(?:रोकें|रोको|बंद कीजिए)(?:,? हमेशा(?: के लिए)?)?$`)
 var endSubscription = regexp.MustCompile(`^(?:कृपया )?(?:मेरी )?सदस्यता समाप्त (?:करें|करो|कीजिए|कर दीजिए)$`)
 var rejectTamilMessages = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:இனிமேல் |இனி )?(?:எந்த |எனக்கு )?(?:மெசேஜு?ம்|மெசேஜ்|செய்தியும்|செய்தி|அறிவிப்பும்) வேண்டாம்(?: நிரந்தரமாக)?$`)
@@ -275,7 +281,7 @@ func rejectsChannel(t string) bool {
 	if has(t, "how do", "how can", "they said", "मत", "नहीं", "कैसे", "क्या", "कहा", "என்று", "வேண்டாமா", "எப்படி", "நீக்காத") {
 		return false
 	}
-	if directMessageStop.MatchString(t) || endSubscription.MatchString(t) || rejectTamilMessages.MatchString(t) {
+	if tamilNoMessage.MatchString(t) || permanentOutreachStop.MatchString(t) || directMessageStop.MatchString(t) || endSubscription.MatchString(t) || rejectTamilMessages.MatchString(t) {
 		return true
 	}
 	if word(t, "सूचनाओं", "सूचना", "संदेशों", "संपर्क") && word(t, "सदस्यता") && word(t, "समाप्त", "रद्द") {
@@ -298,7 +304,7 @@ func needsApproval(t string) bool {
 }
 
 func reportedPayment(t string) bool {
-	if has(t, "हो चुका", "हो चुकी") && word(t, "पेमेंट", "भुगतान") {
+	if has(t, "दिया जा चुका", "कर चुका", "कर चुकी", "पूरा हो गया", "हो चुका", "हो चुकी") && word(t, "पेमेंट", "भुगतान") {
 		return true
 	}
 	if word(t, "paid") || has(t, "செலுத்தியுள்ள", "செலுத்தியிருக்க", "செலுத்தினேன்", "கட்டியுள்ள", "கட்டினேன்") || has(t, "payment complete", "payment done", "already transferred", "भुगतान हो गया", "पैसे भेज दिए", "पैसे दे दिए", "पैसा दे दिया", "பணம் செலுத்திவிட்ட", "பணம் கட்டிவிட்ட", "பணம் செலுத்தி விட்ட", "பணம் அனுப்பிவிட்ட") {
