@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         p.on('request', lambda r: writes.append(r.method) if r.method != 'GET' else None)
         p.goto(url + '/')
         assert ' '.join(p.inner_text('.vista h1').split()) == title
+        assert "India AI Open" not in p.inner_text('body')
         p.goto(url + '/chat')
         assert title in p.title()
         for i, ref in enumerate(('SKY-1042', 'OAK-4820', 'SUN-3105', 'SEA-2187')):
@@ -27,6 +28,16 @@ with sync_playwright() as pw:
             assert ref in p.inner_text('#meta')
             history = p.locator('#events li p').all_text_contents()
             assert history.index(sample[0]) < history.index(sample[1])
+            assert p.locator('#chatExample').get_attribute('href') == '/chat#' + ref
+            assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            with p.expect_popup() as popup:
+                p.locator('#chatExample').click()
+            linked = popup.value
+            linked.wait_for_selector('#exchange p')
+            assert linked.inner_text('#shipmentCode') == ref
+            assert linked.locator('#exchange p').all_text_contents() == sample
+            assert linked.input_value('#awb') == linked.input_value('#key') == ''
+            linked.close()
             p.go_back()
         assert not errors and not writes, (errors, writes)
         print(width, 'title and four example links passed')

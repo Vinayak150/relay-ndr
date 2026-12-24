@@ -1,0 +1,15 @@
+/* Shared parcel and Mumbai panorama. Only the small object moves. */
+:root{--coast:url(data:image/webp;base64,COAST_WEBP)}
+.freight{position:relative;width:66px;height:66px;display:grid;place-items:center;flex:none;perspective:310px}
+.freight:before{content:"";position:absolute;bottom:4px;width:50px;height:13px;background:#2f1d1366;border-radius:50%;filter:blur(5px)}
+.cube{position:relative;width:36px;height:36px;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-36deg)}
+.cube i{position:absolute;inset:0;transform:translateZ(18px);background:linear-gradient(100deg,#ffbd65,#f59032);border-radius:1px;box-shadow:inset 0 0 0 1px #7d400c25}
+.cube i:nth-child(2){transform:rotateY(90deg) translateZ(18px);background:linear-gradient(#d96c23,#a83d12)}
+.cube i:last-child{transform:rotateX(90deg) translateZ(18px);background:#ffcf88}
+.cube i:first-child:before,.cube i:last-child:before{content:"";position:absolute;left:13px;top:0;width:10px;height:100%;background:#ffedc6bb}
+.cube i:first-child:before{height:30%}
+.cube i:first-child:after{content:"";position:absolute;bottom:5px;left:4px;width:15px;height:7px;background:repeating-linear-gradient(90deg,#233441 0 1px,white 1px 3px);border:2px solid white}
+@media(prefers-reduced-motion:no-preference){
+.cube{transition:transform .45s cubic-bezier(.2,.85,.3,1.22)}
+:is(.ticket,.chatLabel):is(:hover,:focus-within) .cube{transform:translateY(-4px) rotateX(-32deg) rotateY(-61deg)}
+}

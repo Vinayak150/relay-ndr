@@ -334,7 +334,7 @@ main:has(#welcome:not([hidden])) #guide a{color:#ffbc7c}
 /* Desk masthead and area filters */
 .heading{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(104deg,#072b36,#135361);border-radius:17px;color:white;padding:18px 24px;min-height:109px}
 .heading .eyebrow{color:#ffc585}
-.crossing{position:absolute;z-index:-1;bottom:0;right:32%;width:37%;max-height:112px}
+
 #practice{display:grid;justify-items:end;color:#c4dfe2}
 #practice strong{background:transparent;border:1px solid #84b0b7;color:#eafffa;margin:0;padding:6px 10px}
 #metrics{background:none;padding:0;gap:9px}
@@ -366,20 +366,24 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
 #voice :is(#audioNote,h3){color:#e1f5f6}
 #listen,#speech{color:#0c3440}
 #listen{background:#ffc47d;border-color:#ffc47d}
-#elapsed{width:100%;height:9px;accent-color:#ffb060;margin:10px 0 3px}
+.listening{display:flex;align-items:center;gap:10px;min-height:28px}
+#elapsed{flex:1;min-width:0;height:9px;accent-color:#ffb060}
+#duration{font:600 12px var(--mono);white-space:nowrap;color:#ffe0bd}
+#voice .voicebar{display:flex;flex-wrap:wrap;gap:8px}
+#voice .voicebar>*{flex:auto;min-height:44px}
+#voice #listen{box-shadow:inset 0 -3px 0 #d09b5c}
+#voice #scriptCopy:lang(hi),#voice #scriptCopy:lang(ta){line-height:1.9}
 #route svg{width:22px;height:22px;color:#0f646a}
 #route button{align-content:start;gap:6px}
-@media(max-width:1100px){.crossing{width:30%;right:36%}#metrics button{padding:8px;font-size:13px}}
-@media(max-width:940px){.crossing{right:1%;width:49%}#practice{justify-items:start}.heading{display:grid;gap:8px}#practice strong{padding:0;border:0}#metrics svg{display:none}}
-@media(max-width:720px){.heading{padding:15px 16px}.crossing{width:41%;bottom:auto;top:0}#metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#metrics button{grid-column:span 2;min-width:0;white-space:normal;gap:3px;font-size:12px;text-align:left;padding:6px;min-height:46px}#metrics button:nth-child(-n+2){grid-column:span 3}#metrics strong,#metrics button:not([aria-pressed=true]) strong{font-size:16px;padding:0}}
-@media(max-width:460px){.crossing{width:35%;top:8px}.heading h2{font-size:23px}#practice{font-size:12px}.heading .eyebrow{display:none}}
+@media(max-width:1100px){#metrics button{padding:8px;font-size:13px}}
+@media(max-width:940px){#practice{justify-items:start}.heading{display:grid;gap:8px}#practice strong{padding:0;border:0}#metrics svg{display:none}}
+@media(max-width:720px){.heading{padding:15px 16px}#metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#metrics button{grid-column:span 2;min-width:0;white-space:normal;gap:3px;font-size:12px;text-align:left;padding:6px;min-height:46px}#metrics button:nth-child(-n+2){grid-column:span 3}#metrics strong,#metrics button:not([aria-pressed=true]) strong{font-size:16px;padding:0}}
+@media(max-width:460px){.heading h2{font-size:23px}#practice{font-size:12px}.heading .eyebrow{display:none}}
 @media(prefers-reduced-motion:no-preference){
- @keyframes crossBay{to{stroke-dashoffset:-176}}
- .headlights{animation:crossBay 3s ease-out both}
  #metrics button:hover{transform:translateY(-2px)}
  #guide[open] #route,#economics,#workspace[data-enter] #proof{animation:reveal .22s ease-out}
 }
-@media(forced-colors:active){.crossing{display:none}}
+
 
 .wordmark{font-size:24px;letter-spacing:-.04em}
 .heading h1{font-size:clamp(22px,2.5vw,32px)}
@@ -388,7 +392,7 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
 #route button span{display:flex;align-items:center;justify-content:space-between}
 @media(max-width:1000px){.vista h1{max-width:59%}}
 @media(max-width:740px){.vista h1{max-width:none;font-size:clamp(24px,6.9vw,40px);margin:13px 0}}
-@media(max-width:390px){.crossing{width:32%;top:11px}}
+
 @media(min-width:850px){#route:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:849px){#route:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#route button:last-child{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center}#route button:last-child span{grid-row:1/3;gap:8px;margin-right:10px}}
 @media(max-width:500px){
@@ -398,17 +402,127 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
  #switch{justify-self:end}
  nav a{display:inline-flex;min-height:38px;align-items:center}
 }
+/* Shipment desk */
+main:has(#welcome[hidden]){width:min(96%,1550px);margin:14px auto 36px}
+.heading{min-height:0;padding:10px 19px;border-radius:14px;margin-bottom:6px}
+.heading h1{font-size:26px;letter-spacing:-.04em;line-height:1.1;margin:0}
+.heading .eyebrow{display:none}
+
+#practice{display:flex;gap:7px;font-size:13px;align-items:center;flex-wrap:wrap}
+#practice strong{border:0;padding:0}
+#metrics button{min-height:44px;padding:8px 12px;border-radius:12px}
+#metrics strong{font-variant-numeric:tabular-nums}
+#detailStats,#guide:not([open]){margin-block:6px}
+.layout{border:0;gap:16px;background:transparent;box-shadow:none;overflow:visible}
+#inbox,#workspace{border:1px solid #cddcda;border-radius:18px;box-shadow:0 2px 3px #10343e08,0 12px 30px #10343e08}
+#inbox{background:#0c323e;color:white;overflow:hidden;padding-top:16px}
+#inbox :is(h2,#count){color:white}
+#inbox #count{color:#bed8dc}
+#inbox .bar{gap:6px}
+#inbox .bar :is(input,select){min-width:0;border:1px solid #52717b;color:#f9fffd;background-color:#184653;border-radius:10px;color-scheme:dark}
+#search::placeholder{color:#c3dadd}
+#inbox .row{color:#fcfffe;background:#0c323e;border-top:1px solid #315460;gap:4px 10px;padding:14px 15px}
+#inbox .row small,#inbox .idline{color:#bcd6da}
+#inbox .idline b{color:var(--fg);background:var(--bg);border-radius:6px;font:670 12px/1.4 var(--reading);padding:3px 7px}
+#inbox .idline{font:600 12px var(--mono);letter-spacing:.01em}
+#inbox #filter{flex:1.2 1 120px;width:0}
+#inbox #search{flex:1 1 92px;width:0;padding-inline:10px}
+#inbox #queue:empty{color:white}
+#inbox .row:hover{background:#174752}
+#inbox .row[aria-pressed=true]{background:#daf5eb;color:#082e36;box-shadow:inset 5px 0 #19af86}
+#inbox .row[aria-pressed=true] :is(small,.idline){color:#285c5c}
+#inbox .row:focus-visible{outline:3px solid #ffab53}
+#workspace{padding:0;background:white;min-width:0}
+.ticket{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #dae5e3;flex-wrap:wrap}
+.ticket>div:nth-child(2){min-width:0;flex:1 1 170px;overflow-wrap:anywhere}
+.ticket #caseTitle{margin:3px 0;font-size:clamp(21px,2vw,29px);line-height:1.1;letter-spacing:-.04em}
+.ticket #meta{margin:0;font:12px/1.55 var(--mono)}
+.ticket .eyebrow{color:#44636a;font-size:11px}
+#workspace #refresh{float:none;margin:0}
+#chatExample{display:inline-flex;align-items:center;min-height:44px;color:#07625c;font-weight:700;font-size:14px}
+.workGrid>*{min-width:0;padding:18px}
+.workGrid>aside{background:#f5f8f7;border-radius:0 0 17px 17px}
+#workspace #assignment{margin-top:0}
+#workspace #proof{display:grid;grid-template-columns:1fr;gap:7px}
+#workspace #proof>div{padding:10px 12px 10px 31px;background:white;box-shadow:0 2px 0 #112d380a}
+#workspace .brief{clear:both;padding:12px;grid-template-columns:1fr}
+#workspace .brief svg{display:none}
+#workspace .brief p{grid-column:1;line-height:1.5}
+#workspace #history{margin:0;border-top:0;overflow-wrap:anywhere}
+#history h2{letter-spacing:-.025em}
+#history #replay{margin:10px 0}
+#events li{line-height:1.48;border-radius:13px}
+#events li[data-role=customer]{border-radius:14px 14px 14px 3px;background:#f1f5f6;border:1px solid #dce7e9}
+#events li[data-role=assistant]{border-radius:14px 14px 3px 14px;background:#d7f5ea}
+#events li:is([data-role=dispatch],[data-role=verification],[data-role=control]){padding:9px 10px 9px 19px;background:transparent;border:none;border-left:1px dashed #aabfbe;border-radius:0;font-size:14px}
+#timelineJump{display:none}
+@media(max-width:1139px){
+ #timelineJump:not([hidden]){display:inline-flex;float:right;background:none;border:0;padding:0 3px;margin:-7px 0 6px 6px;align-items:center;justify-content:center;min-height:44px;color:#07625c;font-weight:700;font-size:14px}
+ .ticket{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px}
+ .ticket>div:nth-child(2){grid-column:2/-1}
+ .ticket #refresh{grid-column:3;grid-row:2}
+ .ticket #chatExample{grid-column:1/3;grid-row:2}
+}
+#workspace>.jump{margin:10px 0 0 14px}
+@media(min-width:941px){.layout{grid-template-columns:minmax(285px,25%) minmax(0,1fr)}}
+@media(min-width:1140px){
+.workGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,39%)}
+.workGrid>aside{grid-column:2;grid-row:1;border-left:1px solid #dae5e3;border-radius:0 0 17px 0}
+.workGrid>#history{grid-row:1;grid-column:1}
+}
+@media(max-width:940px){.heading{padding:14px}.layout{grid-template-columns:minmax(0,1fr)}#practice{display:grid;gap:1px}.workGrid>*{padding:14px}.ticket{gap:8px;padding:12px}.ticket #chatExample{margin-right:auto}}
+@media(max-width:580px){#metrics button{padding:6px}.ticket .freight{width:54px}.ticket #caseTitle{font-size:21px}}
+
+.heading{display:grid;justify-content:start;align-content:center;gap:4px;min-height:78px;background:#021e2a}
+.heading:before{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:min(65%,770px);background:linear-gradient(90deg,#021e2a,transparent 38%),var(--coast) center 52%/cover no-repeat}
+#practice{justify-items:start}
+@media(max-width:820px){
+ .heading:before{width:58%}
+ #practice{display:grid;gap:1px}
+}
+@media(max-width:550px){
+ .heading:before{width:55%;background-position:center,right 51%;background-size:cover,auto 100%}
+ .heading:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#021e2a 46%,transparent 85%)}
+ #practice{font-size:12px}
+}
+/* Playback and reply confirmation */
+#proof dt button{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:0;border:0;background:none;min-height:36px;margin:-6px 0;color:#09625e;text-align:left;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#proof dt button:after{content:"▶";font-size:11px;background:#e2f2ef;padding:5px 7px;border-radius:50%}
+#proof dt button:hover:after{color:white;background:#0d5261}
+#history:has(#replay[open]) #events [data-current]{box-shadow:0 0 0 2px #208579}
+#history #chapters{gap:6px}
+#chapters button{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #547780;border-radius:9px;padding:7px;min-height:44px}
+#chapters svg{width:17px;height:17px}
+#chapters button[aria-current=step]{background:#ffe1b5;color:#422e0c;border-color:#ffc070;box-shadow:inset 0 -3px 0 #e4ad63}
+#frame{min-height:100px;position:relative}
+#frame[data-role=verification]{background:#ffbf7d1a}
+#frame[data-role=verification] #speaker{color:#ffd19f}
+#replay summary{min-height:44px}
+#history .tools button{min-height:44px}
+#events li:has(p:lang(hi),p:lang(ta)){line-height:1.7}
+#replyReview::backdrop{background:#00192095;backdrop-filter:blur(4px)}
+#replyReview header{background:linear-gradient(90deg,#032633 20%,#032633ed 54%,transparent 93%),var(--coast) center/cover}
+#replyReview #previewCopy{background:#ddf6ed;border-radius:17px 17px 4px 17px;line-height:1.65;border:1px solid #b6ded1}
+#replyReview #reviewNote{font-size:14px;line-height:1.55}
+#queue:not(:has(.row)){padding:14px 20px;color:#e8f4f6}
+#workspace:focus:not(:focus-visible){outline:none}
+@media(max-width:420px){#replyReview header{background:#0d4253}#chapters button{font-size:12px}.player{padding:12px}}
+@media(prefers-reduced-motion:no-preference){
+ #workspace[data-enter] .cube{animation:unpack .36s ease-out}
+ @keyframes unpack{from{transform:translateY(-5px) rotateX(-31deg) rotateY(-65deg)}}
+ #events li{transition:box-shadow .2s}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="brand"><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><strong class="wordmark">Relay</strong><span>Operator desk</span></div>
+<div class="brand"><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><strong class="wordmark">Relay</strong><span id="deskMode">Operator desk</span></div>
 <nav><a href="/chat">Customer chat</a><a id="switch" href="/review">Reviewer demo</a><button id="reset" hidden>Reset demo</button><button type="button" id="logout">Disconnect</button></nav>
 
 </header>
 <main>
 <section id="welcome" class="welcome">
-<div class="vista"><!--route--><div id="intro"><div class="eyebrow">India AI Open &nbsp; / &nbsp; FDE Build</div>
+<div class="vista"><!--route--><div id="intro">
 <h1>Dellivery NDR Rescue: <em>save failed deliveries on WhatsApp</em></h1>
 <p>A customer said yes. The carrier went silent. Replay the conversation and decide whether it’s safe to book again.</p>
 <div class="ctas"><a class="cta primary" href="/review#SEA-2187">Open reviewer demo <span aria-hidden="true">→</span></a><button hidden id="playRoute" class="cta" type="button">▶ Play the route</button></div>
@@ -428,20 +542,7 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
 <input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
 <button class="primary">Connect</button>
 </form></details>
-<div class="heading"><svg class="crossing" viewBox="0 0 510 116" fill="none" aria-hidden="true">
-<defs>
- <pattern id="windows" width="13" height="12" patternUnits="userSpaceOnUse"><path stroke="#6bb9b3" d="M1 4h5"/><path stroke="#ffcc85" d="M7 10h4"/></pattern>
- <g id="pylon"><path d="M-55 80 0 20 55 80M-43 80 0 27 43 80M-30 80 0 33 30 80M-18 80 0 40 18 80" stroke="#76b9bb"/><path d="M-9 94 0 14 9 94" stroke="#e0f5ed" stroke-width="3"/></g>
-</defs>
-<circle cx="355" cy="53" r="38" fill="#ffb369"/>
-<path fill="#1b5865" d="M20 80V55h18V37h24v19h9V24h17v41h23V53h28v27h130V65h45V47h23V33h15v25h14V39h25V23h26v38h23V47h26V31h16v49Z"/>
-<path fill="url(#windows)" d="M36 80V42h24v19h13V26h13v54h230V50h21V35h14v45h18V42h19v38h7V26h20v54h30V50h18v30Z"/>
-<use href="#pylon" x="135"/><use href="#pylon" x="250"/>
-<path stroke="#82b8bf" stroke-width="2" d="M6 84H500M83 95h205m-171 7h58m38 5h82m-56-6h123m-21-7h83" opacity=".6"/>
-<path stroke="#ffbb6a" stroke-width="2" d="M0 80H485"/>
-<path class="headlights" stroke="white" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 60 2 110" d="M0 78H485"/>
-<path fill="#ff9a52" stroke="#073442" stroke-width="2" d="M444 76q-22-26-22-38a22 22 0 0 1 44 0q0 12-22 38Z"/><circle cx="444" cy="38" r="8" fill="#103743"/>
-</svg><div><div class="eyebrow">Dellivery NDR Rescue</div><h1>Recovery desk</h1></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
+<div class="heading"><div><div class="eyebrow">Dellivery NDR Rescue</div><h1>Recovery desk</h1></div><section id="practice" hidden><strong>Synthetic cases</strong> Changes stay in this tab.</section></div>
 <details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><div id="route" hidden aria-label="Open a demonstration case" role="group"></div>
 <p>Claim the Hinglish case, choose Request details, preview the reply and release the case. Compare the missing receipt with the verified address. Check why STOP disables contact and listen to the no-reply voice preview.</p>
 <p>These five cases stay in this tab. For live sandbox changes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The operator queue is private.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
@@ -457,17 +558,28 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
 </div></section></details><div class="layout">
 <section id="inbox" class="card" aria-labelledby="queueTitle">
 <p id="count" class="status"></p><h2 id="queueTitle">Case queue</h2>
-<div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
+<div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search"><select id="filter" aria-label="Filter cases"></select></div>
 
 <div id="pages" class="bar" hidden></div><div id="queue" class="queue"></div>
 </section>
 <section id="workspace" class="card" tabindex="-1" aria-labelledby="caseTitle">
-<button class="jump" id="backQueue" type="button">← Back to queue</button><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow"><span id="caseSource">Case workspace</span></div>
+<button class="jump" id="backQueue" type="button">← Back to queue</button><div class="ticket"><div class="freight" aria-hidden="true"><div class="cube"><i></i><i></i><i></i></div></div><div><div class="eyebrow"><span id="caseSource">Case workspace</span></div>
 <p id="outside" class="status" role="status"></p><h2 id="caseTitle">Select a case</h2>
 <p id="meta" class="muted meta"></p>
+</div><a hidden id="chatExample" target="_blank" rel="noopener" aria-label="Chat example (opens in a new tab)">Chat example ↗</a><button id="refresh" type="button" hidden>Refresh case</button></div>
+<div class="workGrid"><aside aria-label="Case actions"><button id="timelineJump" type="button" hidden>View timeline ↓</button>
 <div id="assignment" hidden><b></b><span></span></div>
 <div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
-<details id="replay" hidden>
+<dl id="proof" hidden></dl>
+<section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><div class="listening"><progress id="elapsed" max="1" value="0" aria-label="Voice preview playback"></progress><span id="duration" aria-hidden="true"></span></div><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
+<div class="actions">
+
+<div id="actions" class="actions"></div>
+</div>
+<p id="notice" class="status" role="status"></p>
+</aside>
+<section id="history" tabindex="-1" hidden><div class="tools"><h2>Case timeline</h2>
+<button type="button" id="evidence" aria-pressed="false" aria-controls="events" hidden>Carrier events only</button></div><details id="replay" hidden>
 <summary>Replay <span id="frameCount"></span></summary>
 <div class="player">
 <div class="tools"><span class="eyebrow" id="record"></span><span id="position"></span></div>
@@ -480,15 +592,8 @@ main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#4
 <button type="button" id="next" aria-label="Next event">→</button></div>
 <small id="eventAt"></small></div>
 </div></details>
-<dl id="proof" hidden></dl>
-<section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><progress id="elapsed" max="1" value="0" aria-label="Voice preview playback"></progress><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
-<div class="actions">
-
-<div id="actions" class="actions"></div>
+<ol id="events"></ol></section>
 </div>
-<p id="notice" class="status" role="status"></p>
-<section id="history" hidden><div class="tools"><h2>Conversation and carrier history</h2>
-<button type="button" id="evidence" aria-pressed="false" aria-controls="events" hidden>Carrier events only</button></div><ol id="events"></ol></section>
 </section>
 </div>
 </main>
@@ -516,22 +621,26 @@ const speech=byId('speech'), preview=byId('listen');
 let speaking;
 function stopPreview(){
  byId('elapsed').value=0;
- if(speaking){speaking.ontimeupdate=null;speaking.onended=speaking.onerror=null;speaking.pause();speaking=null}
+ byId('duration').textContent='';
+ byId('audioNote').textContent='Recorded synthetic preview. No call is placed.';
+ if(speaking){speaking.onloadedmetadata=speaking.ontimeupdate=null;speaking.onended=speaking.onerror=null;speaking.pause();speaking=null}
  preview.textContent='Play preview';
 }
 function showScript(){
  stopPreview();
  byId('scriptCopy').textContent=voicePrompts[speech.value].copy;
  byId('scriptCopy').lang=speech.value;
- byId('audioNote').textContent='Recorded synthetic preview. No call is placed.';
 }
 speech.onchange=showScript;
 preview.onclick=()=>{
  if(speaking){stopPreview();return}
  const audio=new Audio('data:audio/mpeg;base64,'+voicePrompts[speech.value].audio);
  speaking=audio;
- audio.ontimeupdate=()=>{
-   if(speaking===audio && audio.duration>0)byId('elapsed').value=audio.currentTime/audio.duration;
+ const time=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+ audio.onloadedmetadata=audio.ontimeupdate=()=>{
+   if(speaking!==audio || !Number.isFinite(audio.duration) || audio.duration<=0)return;
+   byId('elapsed').value=audio.currentTime/audio.duration;
+   byId('duration').textContent=time(audio.currentTime)+' / '+time(audio.duration);
  };
  preview.textContent='Stop preview';
  byId('audioNote').textContent='Playing a simulated call. No call is placed.';
@@ -550,7 +659,8 @@ function icon(index){
  'm8 12 3 3 6-7M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
  'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 7v5l3 2',
  'M5 5l14 14M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
- 'M3 6q0-3 3-3h12q3 0 3 3v8q0 3-3 3H9l-6 4zM7 8h10M7 12h6'
+ 'M3 6q0-3 3-3h12q3 0 3 3v8q0 3-3 3H9l-6 4zM7 8h10M7 12h6',
+ 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
  ];
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  for(const [k,v] of Object.entries({width:42,height:42,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
@@ -800,6 +910,10 @@ function renderCase() {
     status('notice','Case changed. Refresh before taking action.',true);
   }
   if(!selected && document.body.classList.contains('caseOpen'))showQueue();
+  const sampleLink=byId('chatExample');
+  sampleLink.hidden=!reviewing || !['SKY-1042','OAK-4820','SUN-3105','SEA-2187'].includes(selected);
+  if(!sampleLink.hidden) sampleLink.href='/chat#'+selected;
+  else sampleLink.removeAttribute('href');
   byId('caseSource').textContent=reviewing?'Reviewer demo · Simulated case':'Operator desk';
   byId('caseTitle').textContent = selected ? (row?.title || 'Case details') : 'Select a case';
   byId('meta').textContent = [selected,row?.action==='-'?null:row?.action,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
@@ -834,7 +948,20 @@ function renderCase() {
       const event=Array.from(byId('events').children).reverse().find(item=>item.dataset.role===role);
       if(!event)continue;
       const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=title;
+      if(reviewing && !replay.hidden){
+        const inspect=button(title,()=>{
+          const index=Array.from(byId('events').children).indexOf(event);
+          if(index<0 || replay.hidden)return;
+          replay.open=true;
+          stepTo(index+1);
+          seek.focus({preventScroll:true});
+          replay.scrollIntoView({block:'center'});
+        });
+        inspect.dataset.inspect=role;
+        inspect.setAttribute('aria-label','Replay '+title.toLowerCase());
+        inspect.setAttribute('aria-controls','replay');
+        dt.append(inspect);
+      }else dt.textContent=title;
       dd.textContent=event.querySelector('p').textContent;
       const stamp=document.createElement('small');
       stamp.textContent=(reviewing?'Simulated':'Relay log')+' · '+event.dataset.at+' IST';
@@ -845,6 +972,7 @@ function renderCase() {
   byId('voice').hidden=!(reviewing&&selected==='BAY-5931'&&!row?.mine&&row?.mode==='human');
   if(byId('voice').hidden)stopPreview();else showScript();
   byId('history').hidden = revision === undefined || stale;
+  byId('timelineJump').hidden=byId('history').hidden;
   if(loading || writing || byId('history').hidden){
     pauseReplay();
     replay.open=false;
@@ -936,6 +1064,8 @@ function pauseReplay(){
 function showFrame(index){
   const entry=byId('events').children[index-1];
   if(!entry)return pauseReplay();
+  byId('events').querySelector('[data-current]')?.removeAttribute('data-current');
+  entry.setAttribute('data-current','');
   seek.value=index;
   let active;
   for(const chip of byId('chapters').children){
@@ -972,6 +1102,7 @@ function bindReplay(){
     previous=label;
     const jump=button(label,()=>stepTo(i+1));
     jump.dataset.start=i+1;
+    jump.prepend(icon(({Chat:6,Dispatch:0,Check:7,Operator:1,Control:4})[label] ?? 6));
     jump.setAttribute('aria-label',label+' · event '+(i+1));
     chapters.append(jump);
   });
@@ -1095,6 +1226,11 @@ byId('logout').onclick = () => location.reload();
 byId('refresh').onclick = async () => {await poll(); await loadCase()};
 search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue(true);queue.scrollTop=0};
 renderQueue();
+byId('timelineJump').onclick=()=>{
+  const history=byId('history');
+  history.focus({preventScroll:true});
+  history.scrollIntoView({block:'start'});
+};
 if(reviewing){
  document.title='Recovery desk | Dellivery NDR Rescue: save failed deliveries on WhatsApp';
  const route=byId('route');
@@ -1137,6 +1273,7 @@ if(reviewing){
  spend.oninput=rescues.oninput=estimateCost;
  estimateCost();
  byId('access').hidden=true;byId('auth').hidden=true;byId('welcome').hidden=true;byId('practice').hidden=false;
+ byId('deskMode').textContent='Reviewer demo';
  byId('switch').textContent='Operator sign-in';byId('switch').href='/';
  byId('reset').hidden=false;byId('reset').onclick=()=>location.reload();
  poll().then(()=>{

@@ -1,5 +1,7 @@
 """Reviewer replay must follow the visible case without any writes."""
 import sys
+import base64
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root = sys.argv[1].rstrip('/')
@@ -14,7 +16,13 @@ with sync_playwright() as pw:
         page.goto(root + '/review#SEA-2187')
         page.locator('#replay summary').press('Enter')
         assert not page.is_visible('#play')
-        assert 'data:image/webp' not in page.content()
+        # Only the compact header may be embedded. No landing game art or remote loads.
+        banner = (Path(__file__).resolve().parents[1] / 'internal/typeface/coastline.webp').read_bytes()
+        assert len(banner) <= 20 * 1024
+        html = page.content()
+        assert html.count('data:image/webp') == 1
+        assert '--coast:url(data:image/webp;base64,' + base64.b64encode(banner).decode() + ')' in html
+        assert '--city:url(' not in html
         assert page.is_disabled('#prev')
         assert page.inner_text('#quote') == page.inner_text('#events li:first-child p')
         page.locator('#chapters button').nth(1).press('Space')
@@ -25,6 +33,16 @@ with sync_playwright() as pw:
         assert page.is_disabled('#next')
         assert 'No matching receipt' in page.inner_text('#quote')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.click('#replay summary')
+        page.locator('[data-inspect="dispatch"]').press('Enter')
+        assert page.locator('#seek').evaluate('(el) => document.activeElement === el')
+        assert 'Response lost' in page.inner_text('#quote')
+        page.locator('[data-inspect="verification"]').press('Enter')
+        assert 'No matching receipt' in page.inner_text('#quote')
+        assert page.locator('#events [data-current]').count() == 1
+        if width < 940:
+            page.click('#timelineJump')
+            assert page.locator('#history').evaluate('(el) => document.activeElement === el')
         page.emulate_media(reduced_motion='no-preference')
         page.click('#play')
         assert page.inner_text('#play') == 'Pause'

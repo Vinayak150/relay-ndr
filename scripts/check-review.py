@@ -94,7 +94,10 @@ with sync_playwright() as playwright:
     if p.evaluate("Boolean(speaking && speaking.currentTime>0 && !speaking.paused)"):break
     p.wait_for_timeout(100)
    else:raise AssertionError((lang,p.inner_text('#audioNote')))
+   p.wait_for_function("document.getElementById('duration').textContent.includes(' / ')")
    btn('Stop preview').click()
+   assert not p.inner_text('#duration') and 'Playing' not in p.inner_text('#audioNote')
+   assert p.evaluate("!speaking && document.getElementById('elapsed').value===0")
   back()
   case('SUN-3105').click()
   assert not p.is_visible('#voice')
