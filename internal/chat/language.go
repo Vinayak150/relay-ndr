@@ -6,20 +6,67 @@ import (
 	"unicode"
 )
 
-func (s *Session) detect(t string) {
-	for _, c := range t {
-		if unicode.Is(unicode.Devanagari, c) {
-			s.Language = "hi"
-			return
-		}
-		if unicode.Is(unicode.Tamil, c) {
-			s.Language = "ta"
-			return
+// Reply language and shipment intent are independent. A standalone language
+// request can restate an offer but cannot approve or extend it.
+func requestedLanguage(t string) string {
+	t = strings.Trim(t, " .,!?।")
+	t = strings.TrimPrefix(t, "please ")
+	t = strings.TrimSuffix(t, " please")
+	for _, prefix := range []string{"reply in ", "respond in ", "speak in ", "switch to ", "continue in ", "use ", "in "} {
+		if rest, ok := strings.CutPrefix(t, prefix); ok {
+			t = rest
+			break
 		}
 	}
-	if word(t, "kal", "parso", "chahiye", "haan", "nahi", "galat", "hai", "karo", "bhej", "subah", "shaam") {
+	switch t {
+	case "english", "अंग्रेजी में", "अंग्रेज़ी में", "ஆங்கிலத்தில்":
+		return "en"
+	case "hindi", "hindi mein", "hindi me", "हिंदी", "हिन्दी", "हिंदी में", "हिन्दी में", "हिंदी में बताइए":
+		return "hi"
+	case "tamil", "தமிழ்", "தமிழில்", "தமிழில் சொல்லுங்கள்":
+		return "ta"
+	case "hinglish", "hinglish mein", "roman hindi":
+		return "hinglish"
+	}
+	return ""
+}
+func (s *Session) detect(t string) {
+	// Count letters only. A native numeral or punctuation is not language evidence.
+	hi, ta := 0, 0
+	for _, r := range t {
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		if unicode.Is(unicode.Devanagari, r) {
+			hi++
+		}
+		if unicode.Is(unicode.Tamil, r) {
+			ta++
+		}
+	}
+	if hi+ta > 0 {
+		if hi > ta {
+			s.Language = "hi"
+		} else if ta > hi {
+			s.Language = "ta"
+		}
+		return
+	}
+	// Short English politeness, slot names, digits and shared confirmations
+	// occur in every language. Require independent evidence to switch.
+	if word(t, "naalai", "naalaiku", "naalaikku", "naliku", "naaliku", "kaalai", "maalai", "madhiyam", "anupunga", "anuppunga", "venam", "vendam", "pannunga", "inniku") {
+		s.Language = "ta"
+		return
+	}
+	if word(t, "kal", "parso", "chahiye", "nahi", "nhi", "galat", "hai", "karo", "bhej", "bhejo", "bhejna", "subah", "shaam", "dopahar", "mujhe", "karna", "kardo", "dijiye", "mat", "wapas", "bhi", "abhi", "ke", "kar", "bhejiye") {
 		s.Language = "hinglish"
-	} else if word(t, "tomorrow", "please", "want", "would", "correct", "instead", "deliver", "evening", "morning") {
+		return
+	}
+	if word(t, "would", "want", "could", "can", "need", "prefer", "send", "deliver", "instead", "reschedule", "cancel", "switch", "don't", "please") &&
+		word(t, "my", "you", "it", "the", "me", "to", "for", "this", "i", "we", "parcel", "order", "delivery") {
+		s.Language = "en"
+	}
+	if s.Language == "" {
 		s.Language = "en"
 	}
 }

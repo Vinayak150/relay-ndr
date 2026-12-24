@@ -88,7 +88,7 @@ func (s Session) Topics(text string, now time.Time) []Topic {
 func scheduleParts(t string, now time.Time) ([]string, []string) {
 	var dates, slots []string
 	t = strings.NewReplacer("day after tomorrow", "parso", "நாளை மறுநாள்", "மறுநாள்", "following day", "tomorrow", "the next day", "tomorrow").Replace(t)
-	for off, aliases := range [][]string{{"today", "aaj", "आज", "இன்று"}, {"tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku"}, {"parso", "parson", "परसों", "மறுநாள்"}} {
+	for off, aliases := range [][]string{{"today", "aaj", "आज", "இன்று"}, {"tomorrow", "kal", "कल", "நாளை", "நாளைக்கு", "naalaiku", "naalaikku", "naalai", "naliku", "naaliku"}, {"parso", "parson", "परसों", "மறுநாள்"}} {
 		if word(t, aliases...) {
 			dates = append(dates, now.In(ist).AddDate(0, 0, off).Format(time.DateOnly))
 		}
@@ -96,7 +96,7 @@ func scheduleParts(t string, now time.Time) ([]string, []string) {
 	for _, x := range []struct {
 		name    string
 		aliases []string
-	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "பிற்பகல்", "பிற்பகலில்", "மதியத்தில்"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்"}}} {
+	}{{"morning", []string{"morning", "subah", "subha", "savere", "savera", "सुबह", "सवेरे", "காலை", "காலையில்", "kaalai", "kalaila"}}, {"afternoon", []string{"afternoon", "dopahar", "dopher", "dopaher", "दोपहर", "மதியம்", "பிற்பகல்", "பிற்பகலில்", "மதியத்தில்", "madhiyam", "mathiyam"}}, {"evening", []string{"evening", "shaam", "sham", "शाम", "மாலை", "மாலையில்", "சாயங்காலம்", "maalai", "saayankaalam"}}} {
 		if word(t, x.aliases...) {
 			slots = append(slots, x.name)
 		}

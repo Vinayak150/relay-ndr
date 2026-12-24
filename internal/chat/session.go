@@ -94,7 +94,12 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		return Reply{}
 	}
 	text := strings.Trim(strings.ToLower(strings.Join(strings.Fields(raw), " ")), " .,!?।")
-	s.detect(text)
+	requested := requestedLanguage(text)
+	if requested != "" {
+		s.Language = requested
+	} else {
+		s.detect(text)
+	}
 	s.Language = s.Policy.Language(s.Language)
 	text = strings.ReplaceAll(text, "’", "'")
 	if withdrawsContact(text) {
@@ -104,6 +109,21 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 		return Reply{}
 	}
 	s.Responded = true
+	if requested != "" {
+		if s.Pending != nil && s.Pending.Revision > 0 {
+			return s.confirmation()
+		}
+		if s.Pending != nil && s.Pending.Action == "address" {
+			return s.say("address")
+		}
+		if s.Pending != nil && s.Pending.Action == "reattempt" {
+			if s.Pending.Fields["date"] == "" {
+				return s.Question(TopicDay)
+			}
+			return s.Question(TopicSlot)
+		}
+		return s.Open()
+	}
 	prior := s.Pending
 	deadline := s.WindowUntil
 	s.WindowUntil = 0
@@ -125,6 +145,10 @@ func (s *Session) Turn(raw string, now time.Time, check PinCheck) Reply {
 	}
 	if has(text, "discount", "refund", "free delivery", "छूट", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
+	}
+	// A report of payment is never authorisation to request another payment.
+	if reportedPayment(text) {
+		return Reply{Kind: "clarify", Text: s.choose("I can’t verify payment here. Please check the seller’s order status before paying again.", "Yahan payment verify nahi kar sakte. Dobara pay karne se pehle seller se status check karein.", "यहाँ भुगतान की पुष्टि नहीं हो सकती। दोबारा भुगतान से पहले विक्रेता से स्थिति जाँचें।", "இங்கு பணம் செலுத்தியதை உறுதிப்படுத்த முடியாது. மீண்டும் செலுத்தும் முன் விற்பனையாளரிடம் சரிபார்க்கவும்.")}
 	}
 	switch text {
 	case "yes", "yes, correct", "correct", "confirm", "yes please", "haan", "haan sahi hai", "हाँ", "हां", "हाँ, सही है", "ஆம்", "ஆம், சரி", "ok":

@@ -83,6 +83,12 @@ func paymentIntent(t string) bool {
 }
 
 func requiresClarification(t string) bool {
+	if has(t, "vendam", "venam", "illa ", "mudiya", "mudiyadhu", "maaten", "pannatheenga", "anupatheenga", "vendaam") || word(t, "illai", "illa", "illena", "allathu", "illaya") {
+		return true
+	}
+	if returnIntent(t) && word(t, "or", "ya", "या", "அல்லது") {
+		return true
+	}
 	if needsApproval(t) || word(t, "तभी", "tabhi") || conditionalTamil.MatchString(t) || has(t, "ால் மட்டும்", "ால் தான்", "கிடைத்தால்", "அனுமதி கிடை", "ஒப்புக்கொண்டால்", "சம்மதித்தால்", "அனுமதித்தால்", "முடிந்தால் மட்டுமே", "இருந்தால் மட்டுமே", "செய்தால் மட்டுமே", "ந்தால் மட்டுமே", "ட்டால் மட்டுமே", "னால் மட்டுமே") {
 		return true
 	}
@@ -256,4 +262,12 @@ var conditionalTamil = regexp.MustCompile(`(த்தால்|ந்தால�
 func needsApproval(t string) bool {
 	return word(t, "approval", "permission", "approves", "approve", "consent", "agrees", "manzoori", "manjuri", "ijazat", "अनुमति", "मंजूरी", "मंज़ूरी", "इजाजत", "सहमति") ||
 		has(t, "அனுமதி", "ஒப்புதல்", "சம்மதம்", "अप्रूवल", "hone par hi")
+}
+
+func reportedPayment(t string) bool {
+	if word(t, "paid") || has(t, "payment complete", "payment done", "already transferred", "भुगतान हो गया", "पैसे भेज दिए", "पैसे दे दिए", "पैसा दे दिया", "பணம் செலுத்திவிட்ட", "பணம் கட்டிவிட்ட", "பணம் செலுத்தி விட்ட", "பணம் அனுப்பிவிட்ட") {
+		return true
+	}
+	return (paymentIntent(t) || word(t, "payment", "pay", "paise", "paisa", "भुगतान", "पेमेंट", "पैसे", "पैसा", "पेमेन्ट", "பணம்")) &&
+		has(t, "kar diya", "kr diya", "kar chuk", "ho chuk", "ho gaya", "कर दिया", "कर चुका", "कर चुकी", "कर दी है", "செலுத்தி", "கட்டிய", "கட்டிட்ட", "கொடுத்துவிட்ட")
 }
