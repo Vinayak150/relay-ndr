@@ -10,6 +10,8 @@ The desk can take over, inspect carrier evidence and track verified changes sepa
 
 Use a fresh open sandbox AWB and the matching sandbox key in chat. Operators need a separate private credential for the configured tenant. Free hosting may take time to wake up. Startup retries database initialization up to four times. Shutdown stops background work and allows up to 24 seconds for HTTP requests to drain. After a restart reopen the same shipment and verify its state before repeating any request. The walkthrough uses synthetic speech and screenshots. Download the MP4 if GitHub does not play it inline.
 
+[Evaluator audit and known limitations](docs/evaluator-audit.md)
+
 ## Review without a login
 
 [90-second walkthrough and live checks](docs/reviewer.md) · [Discovery](docs/discovery.md) · [Architecture](ARCHITECTURE.md) · [AI choices and failure cases](docs/ai-usage.md)

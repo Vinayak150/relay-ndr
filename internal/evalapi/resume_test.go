@@ -82,7 +82,7 @@ func TestReattach(t *testing.T) {
 			ID       string `json:"conversation_id"`
 			Messages []struct{ Text string }
 		}
-		if json.Unmarshal(w.Body.Bytes(), &out) != nil || out.ID == "" || len(out.Messages) != 1 {
+		if json.Unmarshal(w.Body.Bytes(), &out) != nil || out.ID == "" || len(out.Messages) != 1 || w.Header().Get(versionHeader) == "" {
 			t.Fatal("invalid opening")
 		}
 		return base + "/" + out.ID + "/messages", out.Messages[0].Text
@@ -91,8 +91,15 @@ func TestReattach(t *testing.T) {
 	old := start()
 	path, greeting := open(old, first, "A", 200)
 	proposal := post(old, path, `{"text":"pay online"}`)
-	if proposal.Code != 200 || !strings.Contains(proposal.Body.String(), "prepaid") {
+	if proposal.Code != 200 || proposal.Header().Get(versionHeader) != "1" || !strings.Contains(proposal.Body.String(), "prepaid") {
 		t.Fatal("proposal missing")
+	}
+	if webTurn(old, path, "0", "late", `{"text":"yes"}`).Code != 409 || writes != 0 {
+		t.Fatal("delayed confirmation used a newer proposal")
+	}
+	poll := post(old, strings.TrimSuffix(path, "/messages")+"/sync", `{"after":0}`)
+	if poll.Code != 200 || poll.Header().Get(versionHeader) != "" {
+		t.Fatal("poll advertised an unseen proposal")
 	}
 	fresh := start()
 	status = "closed"
@@ -114,8 +121,12 @@ func TestReattach(t *testing.T) {
 	if post(old, path, `{"text":"yes"}`).Code != 409 || writes != 0 {
 		t.Fatal("old process confirmed a rotated proposal")
 	}
-	if post(fresh, rotated, `{"text":"yes"}`).Code != 200 || writes != 1 {
+	if webTurn(fresh, rotated, "3", "confirm", `{"text":"yes"}`).Code != 200 || writes != 1 {
 		t.Fatal("confirmation failed")
+	}
+	retry := webTurn(fresh, rotated, "3", "confirm", `{"text":"yes"}`)
+	if retry.Code != 200 || strings.TrimSpace(retry.Body.String()) != `{"messages":[]}` || retry.Header().Get(versionHeader) != "" || writes != 1 {
+		t.Fatal("retry replayed a response or advanced the handle")
 	}
 	var revision int
 	if db.QueryRow(ctx, "SELECT revision FROM relay_operations WHERE tenant=$1 AND ndr='N' AND awb='A'", recovery.TenantID(first)).Scan(&revision) != nil || revision != 1 {

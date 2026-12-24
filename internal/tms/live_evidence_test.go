@@ -58,3 +58,21 @@ func TestSupersededReceipt(t *testing.T) {
 		}
 	}
 }
+
+func TestPaymentLinkSuppressedAfterStop(t *testing.T) {
+	const link = "https://pay.dellivery.example/SYN"
+	for _, tc := range []struct {
+		stopped     bool
+		event, want string
+	}{
+		{false, "", link},
+		{true, "", ""},
+		{false, `,{"event":"CUSTOMER_OPTED_OUT"}`, ""},
+	} {
+		data := fmt.Sprintf(`{"awb":"SYN","status":"NDR","opted_out":%t,"payment_mode":"PREPAID_PENDING","timeline":[{"event":"PAYMENT_LINK_SENT","detail":%q}%s]}`, tc.stopped, link, tc.event)
+		state, got := StateEvidence([]byte(data), "SYN", "N", "payment-mode", "op", []byte(`{"mode":"prepaid"}`))
+		if state != Applied || got != tc.want {
+			t.Error("incorrect payment evidence or link disclosure")
+		}
+	}
+}

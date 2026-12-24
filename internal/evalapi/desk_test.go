@@ -113,6 +113,11 @@ func TestOperatorRoundTrip(t *testing.T) {
 	if _, e = run.Apply(ctx, c, "stop", 6, "STOP", time.Now(), nil); e != nil {
 		t.Fatal(e)
 	}
+	// Simulate a separate poller that read the operator reply before STOP.
+	if guard, err := s.guardReply(ctx, c, 8, true); err == nil {
+		guard.Rollback(ctx)
+		t.Fatal("stale poll could still deliver after STOP")
+	}
 	if strings.Contains(sync(0), "moment") {
 		t.Fatal("message after STOP")
 	}

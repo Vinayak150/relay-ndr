@@ -10,11 +10,12 @@ import (
 // Gate is shared by all reads and writes for a single TMS key in one process.
 // Each new dispatch is spaced 2.01 seconds after the previous dispatch.
 type Gate struct {
-	Base   http.RoundTripper
-	mu     sync.Mutex
-	next   time.Time
-	queues [2][]chan struct{}
-	burst  int
+	Base     http.RoundTripper
+	mu       sync.Mutex
+	next     time.Time
+	cooldown time.Time
+	queues   [2][]chan struct{}
+	burst    int
 }
 
 func (g *Gate) reserve(now time.Time) time.Duration {
@@ -32,9 +33,24 @@ func (g *Gate) reserveLocked(now time.Time) time.Duration {
 func (g *Gate) deferUntil(t time.Time) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	if t.After(g.cooldown) {
+		g.cooldown = t
+	}
 	if t.After(g.next) {
 		g.next = t
 	}
+}
+
+// CooldownUntil excludes ordinary dispatch spacing.
+func (c *Client) CooldownUntil() time.Time {
+	if c.HTTP != nil {
+		if g, ok := c.HTTP.Transport.(*Gate); ok {
+			g.mu.Lock()
+			defer g.mu.Unlock()
+			return g.cooldown
+		}
+	}
+	return time.Time{}
 }
 
 type feedRead struct{}

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 const base = "/api/eval/conversations"
@@ -41,7 +42,7 @@ func TestCarrierEvidence(t *testing.T) {
 	if _, err = db.Exec(t.Context(), recovery.Schema); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"applied", "unknown", "conflict", "lost"} {
+	for _, mode := range []string{"applied", "unknown", "conflict", "lost", "stopped"} {
 		t.Run(mode, func(t *testing.T) {
 			t.Parallel()
 			token := rand.Text()
@@ -71,6 +72,17 @@ func TestCarrierEvidence(t *testing.T) {
 					}
 					w.WriteHeader(204)
 				case "GET /v1/shipments/TEST":
+					if mode == "stopped" || mode == "applied" {
+						if mode == "stopped" {
+							// Another process commits STOP while the receipt is in flight.
+							c := recovery.Case{Tenant: recovery.TenantID(token), NDR: "n1", AWB: "TEST"}
+							if _, e := (recovery.Runner{DB: db}).Apply(r.Context(), c, "stop", 0, "STOP", time.Now(), nil); e != nil {
+								t.Error("STOP failed")
+							}
+						}
+						fmt.Fprintf(w, `{"awb":"TEST","status":"NDR","opted_out":false,"payment_mode":"PREPAID_PENDING","timeline":[{"event":"PAYMENT_LINK_SENT","detail":"https://pay.dellivery.example/TEST","idempotency_key":%q,"ndr_id":"n1","action":"payment-mode","status":"applied","payload":{"mode":"prepaid"}}]}`, id)
+						return
+					}
 					if mode == "unknown" {
 						fmt.Fprint(w, `{"awb":"TEST","timeline":[]}`)
 						return
@@ -105,12 +117,25 @@ func TestCarrierEvidence(t *testing.T) {
 				t.Fatal("premature write")
 			}
 			result := post(h, path, `{"text":"yes"}`)
-			want := mode == "applied" || mode == "lost"
-			if result.Code != 200 || strings.Contains(result.Body.String(), "recorded") != want || strings.Contains(result.Body.String(), "support") == want {
+			want := mode == "applied" || mode == "lost" || mode == "stopped"
+			if result.Code != 200 || strings.Contains(result.Body.String(), "https://pay.") != (mode == "applied") {
+				t.Fatal("incorrect payment link disclosure")
+			}
+			if mode == "stopped" {
+				if strings.TrimSpace(result.Body.String()) != `{"messages":[]}` {
+					t.Fatal("response after STOP")
+				}
+			} else if strings.Contains(result.Body.String(), "recorded") != want || strings.Contains(result.Body.String(), "support") == want {
 				t.Fatal("incorrect outcome", result.Code)
 			}
-			if !strings.Contains(post(h, path, `{"text":"yes"}`).Body.String(), `"messages":[]`) {
-				t.Fatal("repeat response")
+			repeat := post(h, path, `{"text":"yes"}`)
+			if mode == "stopped" {
+				// STOP was committed by another process. This handle is stale.
+				if repeat.Code != http.StatusConflict || repeat.Body.Len() != 0 {
+					t.Fatal("expected empty stale rejection after STOP", repeat.Code)
+				}
+			} else if repeat.Code != http.StatusOK || strings.TrimSpace(repeat.Body.String()) != `{"messages":[]}` {
+				t.Fatal("repeat response", repeat.Code)
 			}
 			mu.Lock()
 			defer mu.Unlock()

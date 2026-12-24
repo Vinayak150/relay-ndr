@@ -4,11 +4,15 @@ package evalapi
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"regexp"
 	"relay/internal/advisor"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -20,9 +24,11 @@ import (
 )
 
 const (
-	idleTTL     = 30 * time.Minute
-	maxClients  = 128
-	maxSessions = 1024
+	idleTTL       = 30 * time.Minute
+	maxClients    = 128
+	maxSessions   = 1024
+	versionHeader = "X-Relay-Version"
+	requestHeader = "X-Request-ID"
 )
 
 type credential struct {
@@ -133,7 +139,27 @@ func (s *server) release(tenant string, key *credential) {
 	defer s.mu.Unlock()
 	key.active--
 	if key.active == 0 && key.token == "" {
-		delete(s.clients, tenant)
+		// Keep only the unverified gate, never the failed credential.
+		now := time.Now()
+		until := key.client.CooldownUntil()
+		if !until.After(now) {
+			delete(s.clients, tenant)
+			return
+		}
+		// A request queued across expiry may itself receive another 429.
+		if !key.until.After(now) {
+			key.until = now.Add(idleTTL)
+		}
+		if until.Before(key.until) {
+			key.until = until
+		}
+		s.startSweep()
+	}
+}
+
+func (s *server) startSweep() {
+	if s.timer == nil && s.lifetime.Err() == nil {
+		s.timer = time.AfterFunc(time.Minute, s.sweep)
 	}
 }
 
@@ -149,9 +175,7 @@ func (s *server) reserve(c recovery.Case, key *credential, token string) (*conve
 			key.cancel = cancel
 			runner := recovery.Runner{DB: s.db, TMS: key.client}
 			go s.recoverTenant(runner, ctx, token)
-			if s.timer == nil && s.lifetime.Err() == nil {
-				s.timer = time.AfterFunc(time.Minute, s.sweep)
-			}
+			s.startSweep()
 		}
 	}
 	conv := s.cases[c]
@@ -270,7 +294,34 @@ func (s *server) open(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(409)
 		return
 	}
+	w.Header().Set(versionHeader, strconv.FormatInt(out.Version, 10))
 	reply(w, id, out.Reply.Text)
+}
+
+var requestID = regexp.MustCompile(`^[A-Za-z0-9._~-]{1,128}$`)
+
+// Without a sender version we can only fence changes since request arrival.
+// relay_turns scopes event IDs to the authenticated tenant and NDR. A retry
+// must keep its identity even if the handle, text or version changes.
+func turnHeaders(h http.Header, current int64) (int64, string, int) {
+	seen := current
+	if vals := h.Values(versionHeader); len(vals) != 0 {
+		n, err := strconv.ParseUint(vals[0], 10, 63)
+		if len(vals) != 1 || err != nil {
+			return 0, "", http.StatusBadRequest
+		}
+		seen = int64(n)
+		if seen > current {
+			return 0, "", http.StatusConflict
+		}
+	}
+	if ids := h.Values(requestHeader); len(ids) != 0 {
+		if len(ids) != 1 || !requestID.MatchString(ids[0]) {
+			return 0, "", http.StatusBadRequest
+		}
+		return seen, fmt.Sprintf("web:%x", sha256.Sum256([]byte(ids[0]))), 0
+	}
+	return seen, rand.Text(), 0
 }
 
 func (s *server) turn(w http.ResponseWriter, r *http.Request) {
@@ -286,6 +337,11 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 	v := conv.version
 	s.mu.Unlock()
 
+	v, event, status := turnHeaders(r.Header, v)
+	if status != 0 {
+		w.WriteHeader(status)
+		return
+	}
 	var in struct{ Text string }
 	if !decode(w, r, &in) || strings.TrimSpace(in.Text) == "" {
 		w.WriteHeader(400)
@@ -315,7 +371,7 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 		}
 		return err == nil && json.Unmarshal(raw, &p) == nil && p.Serviceable && p.Pincode == pin && (p.Valid != nil && *p.Valid && p.City == "" || strings.EqualFold(city, p.City) && (p.Valid == nil || *p.Valid))
 	}
-	event, now := rand.Text(), s.turnTime()
+	now := s.turnTime()
 	var ranker recovery.QuestionAdvisor
 	if os.Getenv("RELAY_LOCAL_ADVISOR") == "1" {
 		ranker = advisor.New()
@@ -325,27 +381,38 @@ func (s *server) turn(w http.ResponseWriter, r *http.Request) {
 		out, err = runner.OperatorInboxTurn(ctx, conv.c, event, in.Text, now)
 	}
 	msg := out.Reply.Text
-	if err == nil && out.Operation != "" {
+	var payment bool
+	if err == nil && !out.Duplicate && out.Operation != "" {
 		applied, link, _ := runner.DispatchLink(ctx, conv.c, out.Operation, key.token)
 		if out.Reply.Kind != "opt_out" {
 			msg = (chat.Session{Language: out.Language}).CarrierReply(applied)
 			if applied && link != "" {
+				payment = true
 				msg += "\n" + link
 			}
 		}
 	}
-	if err == nil && msg != "" && out.Reply.Kind != "opt_out" && !runner.CanReply(ctx, conv.c, out.Version) {
+	if payment {
+		guard, e := s.guardReply(ctx, conv.c, out.Version, false)
+		if e != nil {
+			msg = ""
+		} else {
+			defer guard.Rollback(ctx)
+		}
+	} else if err == nil && msg != "" && out.Reply.Kind != "opt_out" && !runner.CanReply(ctx, conv.c, out.Version) {
 		msg = ""
 	}
 	s.mu.Lock()
 	conv.active--
 	key.active--
-	if err == nil {
+	if err == nil && !out.Duplicate {
 		conv.version = max(conv.version, out.Version)
 		conv.until = time.Now().Add(idleTTL)
 		key.until = conv.until
 		if conv.version > out.Version {
 			msg = ""
+		} else if msg != "" || out.Reply.Text == "" {
+			w.Header().Set(versionHeader, strconv.FormatInt(out.Version, 10))
 		}
 	}
 	s.mu.Unlock()

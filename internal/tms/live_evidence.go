@@ -46,8 +46,12 @@ func StateEvidence(data []byte, awb, ndr, action, key string, payload []byte) (E
 		return Unknown, ""
 	}
 	found, foreign := false, false
+	stopped := *s.OptedOut
 	// Never attribute an older action across a subsequent delivery failure.
 	for _, x := range s.Timeline {
+		if x.Event == "CUSTOMER_OPTED_OUT" {
+			stopped = true
+		}
 		if x.Event == "DELIVERY_FAILED" {
 			found = false
 			detail = ""
@@ -85,6 +89,9 @@ func StateEvidence(data []byte, awb, ndr, action, key string, payload []byte) (E
 	case "payment-mode":
 		if f["mode"] == "prepaid" && (s.Mode == "PREPAID_PENDING" || s.Mode == "PREPAID") {
 			if link := PaymentLink(detail); link != "" {
+				if stopped {
+					return Applied, ""
+				}
 				return Applied, link
 			}
 		}

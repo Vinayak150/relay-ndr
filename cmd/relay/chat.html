@@ -193,13 +193,22 @@ function showLinkedExample(){
 showLinkedExample();
 window.addEventListener('hashchange',showLinkedExample);
 function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;p.dataset.who=me?"You":"Relay";p.dir="auto";if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);$("thread").scrollTop=$("thread").scrollHeight}
-async function api(path,data){const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});return await r.json()}
+// The sync cursor can include an unseen proposal. Only adopt a reply version
+// supplied by the server, and only after reading the complete response.
+let seen=null,retry=null;
+async function api(path,data,headers={}){
+ const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});
+ if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});
+ const d=await r.json(),version=r.headers.get("X-Relay-Version");
+ if(version!==null)seen=version;
+ return d;
+}
 function messages(d){for(const m of d.messages||[])add(m.text)}
 function lock(x){busy=x;for(const b of document.querySelectorAll("main button"))b.disabled=x}
 let syncFailures=0, uncertain=false;
 function notify(text,warn=false){$("status").textContent=text;$("status").classList.toggle("warn",warn)}
 function reopen(){
- handle="";cursor=0;syncFailures=0;$("message").value="";
+ handle="";cursor=0;seen=null;retry=null;syncFailures=0;$("message").value="";
  $("start").hidden=false;$("send").hidden=true;
  $("thread").replaceChildren();
  notify("Session unavailable. Reopen the same shipment and check its status before repeating any change.",true);
@@ -227,7 +236,12 @@ $("send").onsubmit=async e=>{
  const text=$("message").value.trim();if(!text)return;
  lock(true);$("message").value="";add(text,true);notify("Checking shipment…");
  try{
-  messages(await api("/"+encodeURIComponent(handle)+"/messages",{text}));uncertain=false;notify("");
+  if(retry?.text!==text){
+   const headers={"X-Request-ID":crypto.getRandomValues(new Uint32Array(4)).join("-")};
+   if(seen!==null)headers["X-Relay-Version"]=seen;
+   retry={text,headers};
+  }
+  messages(await api("/"+encodeURIComponent(handle)+"/messages",{text},retry.headers));retry=null;uncertain=false;notify("");
  }catch(err){
   uncertain=true;
   if(err.status===404||err.status===409)reopen();
