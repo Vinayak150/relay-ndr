@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#1b211f;--muted:#56605c;--line:#dcded8;--accent:#b9380b;--paper:#f5f5f0;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+:root{--ink:#202522;--muted:#5f6862;--line:#dcded8;--accent:#b84b2b;--paper:#f4f3ef;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 button,input,select,a{font:inherit;color:inherit}
 button,input,select,.cta{border:1px solid #a7ada8;background:white;border-radius:8px;padding:9px 14px;min-height:42px;min-width:0;max-width:100%}
@@ -59,36 +59,38 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #guide{margin:12px 0}summary{font-weight:600;min-height:28px;padding:4px 0}details p{margin:6px 0 12px;max-width:100ch}
 #connection:not(:empty),#notice:not(:empty){padding:9px 0}
 .status.warning{color:#9e260c;font-weight:600}
-#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-#metrics>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px 18px;background:white;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;gap:2px}
-#metrics strong{font-size:29px;line-height:1.2;grid-row:2;font-variant-numeric:tabular-nums}
-#metrics svg,.row svg{padding:8px;border-radius:10px;width:36px;height:36px;color:var(--fg);background:var(--bg)}
-#metrics svg{grid-column:2;grid-row:1/3}
-[data-tone=check]{--fg:#884407;--bg:#fff3d7;--rim:#e9bb65}
-[data-tone=active]{--fg:#244fa4;--bg:#edf3ff;--rim:#b2c9ed}
-[data-tone=blocked]{--fg:#a2212a;--bg:#fff0f1;--rim:#e9a4aa}
-[data-tone=done]{--fg:#096550;--bg:#e1f7ed;--rim:#8acdb4}
+#metrics{display:flex;flex-wrap:wrap;gap:6px;border-block:1px solid var(--line);padding:8px 0}
+#metrics button{display:flex;align-items:center;justify-content:space-between;gap:9px;background:transparent;border:1px solid transparent;font-size:14px;padding:6px 12px;min-height:38px}
+#metrics strong{background:#e7e6df;font:600 13px var(--mono);padding:2px 6px;border-radius:5px}
+#metrics button:hover{background:white}
+#metrics button[aria-pressed=true]{color:white;background:var(--ink)}
+#metrics button[aria-pressed=true] strong{background:#ffffff28}
+.row svg{padding:6px;border-radius:8px;width:30px;height:30px;color:var(--fg);background:var(--bg)}
+[data-tone=check]{--fg:#8a5200;--bg:#fff3d7;--rim:#e9bb65}
+[data-tone=active]{--fg:#245a85;--bg:#edf3ff;--rim:#b2c9ed}
+[data-tone=blocked]{--fg:#b42318;--bg:#fff0f1;--rim:#e9a4aa}
+[data-tone=done]{--fg:#256b50;--bg:#e1f7ed;--rim:#8acdb4}
 [data-tone=neutral]{--fg:#48505c;--bg:#eff0f3;--rim:#c5cbd1}
 #detailStats{margin:8px 0 16px}#outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));max-width:none;gap:1px;background:var(--line);border:1px solid var(--line)}
 #outcomes span{background:white;padding:9px 12px}
-.layout{display:grid;grid-template-columns:minmax(310px,31%) minmax(0,1fr);align-items:start;gap:18px}
-.card{min-width:0;border-radius:14px;border:1px solid var(--line);background:white;box-shadow:0 2px 4px #10201104;padding:22px}
+.layout{display:grid;grid-template-columns:minmax(310px,31%) minmax(0,1fr);align-items:start;gap:0;border:1px solid var(--line);border-radius:12px;background:white}
+.card{min-width:0;padding:20px}
 .jump{display:none}
 #count{float:right;margin-top:3px}
 .bar{margin-top:16px;gap:7px}#search{flex:1 1 100px}#filter{max-width:100%;padding-inline:8px}
 #pages{font-size:13px;justify-content:space-between}
-.queue{max-height:max(480px,64vh);overflow:auto;margin:16px -22px -22px;border-radius:0 0 14px 14px}
+.queue{max-height:max(480px,64vh);overflow:auto;margin:14px -20px -20px;border-radius:0 0 0 12px}
 .row{width:100%;padding:15px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;gap:4px 12px;border:none;border-top:1px solid var(--line);border-radius:0;font-size:15px;align-items:center}
 .row[aria-pressed=true]{background:#fbf5ed;box-shadow:inset 4px 0 var(--accent)}
 .row:focus-visible{outline-offset:-4px}
 .row svg{grid-row:1/4}.row small{font-weight:400;color:var(--muted);font-size:13px;grid-column:2}
 .row .idline{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font:600 12px var(--mono);grid-column:2;grid-row:1}
 .idline b{color:var(--fg);font:600 12px -apple-system,BlinkMacSystemFont,sans-serif}
-#workspace{padding:24px 26px;scroll-margin-top:12px}
+#workspace{padding:20px 24px;scroll-margin-top:12px;border-left:1px solid var(--line);min-height:100%}
 #workspace>.eyebrow{color:var(--muted)}#caseTitle{font-size:25px;margin:6px 0}
 #meta{font:13px/1.6 var(--mono)}
 #refresh{float:right;margin-left:12px}
-.brief,#voice{margin:18px 0 14px;padding:15px 18px;background:var(--bg);color:var(--fg);border:1px solid var(--rim);border-radius:10px}
+.brief,#voice{margin:14px 0;padding:12px 16px;background:var(--bg);color:var(--fg);border-left:3px solid var(--fg);border-radius:3px 8px 8px 3px}
 .brief small{display:block;margin-bottom:4px}
 #voice{background:#fafaf7;color:var(--ink);border-color:var(--line)}.voicebar{margin:12px 0 6px}#scriptCopy{margin-top:8px;line-height:1.75}
 #actions{gap:8px}#history{margin-top:22px;padding-top:19px;border-top:1px solid var(--line)}
@@ -103,9 +105,13 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #events :is([data-role=assistant],[data-role=operator]){align-self:flex-end;background:#f0f5fb;border-color:#dbe6f2;border-bottom-right-radius:2px}
 #events [data-role=operator]{background:#fdf3e9;border-color:#eedac2}
 #events li[data-role=verification]{border-left:3px solid var(--fg)}
-@media(max-width:940px){.welcome{grid-template-columns:1fr;gap:30px}.diagram svg{max-width:460px}.layout{grid-template-columns:1fr}.jump{display:block;float:right;font-size:14px;font-weight:600;padding:4px}#count{float:none;margin:2px 0}#queueTitle{clear:left}.queue{max-height:385px}#workspace>.jump{float:none;margin-bottom:12px}.brand span{display:none}}
+@media(max-width:940px){.welcome{grid-template-columns:1fr;gap:30px}.diagram svg{max-width:460px}.layout{grid-template-columns:1fr}.jump{display:block;float:right;font-size:14px;font-weight:600;padding:4px}#count{float:right;margin:2px 0}#queueTitle{clear:left}.queue{max-height:none}#workspace>.jump{float:none;margin-bottom:12px}.brand span{display:none}}
 @media(max-width:720px){main{width:94%;margin-top:16px}header{padding:12px 4%;gap:8px}nav{gap:12px}nav a,nav button{font-size:13px}
-#metrics{grid-template-columns:1fr 1fr;gap:7px}#metrics>div{padding:10px 12px;font-size:13px}#metrics svg{width:29px;height:29px;padding:6px}
+#metrics{flex-wrap:nowrap;overflow-x:auto;gap:5px;scroll-padding:6px}
+#metrics button{flex:none;font-size:13px;padding:6px 9px;min-height:44px;gap:6px}
+#metrics button:focus-visible{outline-offset:-3px}
+#guide{margin:6px 0}#detailStats{margin:4px 0 8px}#snapshot{font-size:12px}
+#metrics strong{font-size:12px}
 .card,#workspace{padding:16px}.queue{margin:14px -16px -16px}.row{padding:12px 14px}.heading h2{font-size:27px}.welcome{padding:22px}.diagram{padding:10px}.welcome p{font-size:16px}
 #caseTitle{font-size:22px}#refresh{padding:7px 10px}.brief,#voice{padding:12px}
 #events :is([data-role=assistant],[data-role=operator],[data-role=customer]){max-width:96%}}
@@ -117,6 +123,24 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 #practice{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 #guide summary,#detailStats summary{display:list-item;width:fit-content}
 @media(max-width:500px){#practice{font-size:12px}.heading{gap:6px}.heading .eyebrow{display:none}.queue{max-height:none}.welcome h2{font-size:clamp(32px,9.5vw,40px)}}
+#proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
+#proof div{border-top:1px solid var(--line);padding-top:9px}
+#proof dt{color:var(--muted);font-size:12px;font-weight:600}
+#proof dd{font-size:14px;margin:4px 0 0}
+#proof div:last-child dd{color:var(--fg);font-weight:600}
+#detailStats summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#detailStats summary::before{content:'＋';color:var(--ink)}
+#detailStats[open] summary::before{content:'−'}
+#snapshot{font-weight:400}
+@media(max-width:940px){
+ #workspace{border:0}
+ body:not(.caseOpen) #workspace,body.caseOpen :is(#inbox,#metrics,#guide,#detailStats,.heading){display:none}
+ #workspace>.jump{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px}
+ .queue{border-radius:0 0 12px 12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .row,#metrics button{transition:background-color .14s ease}
+}
 </style>
 </head>
 <body>
@@ -136,10 +160,10 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <svg aria-hidden="true" viewBox="0 0 430 244" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <g stroke="#242e2a" stroke-width="3"><path class="trace" d="M53 114H203Q216 114 226 104L277 53Q287 43 300 43H386"/><path stroke-dasharray="5 7" stroke="#ac3421" d="M210 114L278 182Q288 192 301 192H383"/></g>
 <g transform="translate(14 74)" stroke="#482b1a" stroke-width="2"><path d="M0 19 35 0 70 19 35 38Z" fill="#ffbc76"/><path d="M0 19V60L35 79V38Z" fill="#fa8138"/><path d="M35 38V79L70 60V19Z" fill="#ce4814"/><path d="M14 12 50 31V47L58 43V26L23 7Z" fill="#fff3cc"/><path d="M7 45 21 53M7 51 15 56"/></g>
-<g stroke-width="3"><circle cx="154" cy="114" r="16" fill="#fff" stroke="#1b211f"/><path d="M147 115l5 5 9-12" stroke="#17211f"/><rect x="209" y="97" width="34" height="34" rx="8" fill="#fff3d7" stroke="#945000"/><path d="M226 106v9m0 6v1" stroke="#945000"/>
-<circle cx="380" cy="43" r="17" fill="#096550"/><path d="M372 43l6 6 10-13" stroke="white"/>
+<g stroke-width="3"><circle cx="154" cy="114" r="16" fill="#fff" stroke="#202522"/><path d="M147 115l5 5 9-12" stroke="#17211f"/><rect x="209" y="97" width="34" height="34" rx="8" fill="#fff3d7" stroke="#945000"/><path d="M226 106v9m0 6v1" stroke="#945000"/>
+<circle cx="380" cy="43" r="17" fill="#256b50"/><path d="M372 43l6 6 10-13" stroke="white"/>
 <path fill="#ae2531" d="M373 175h14l10 10v14l-10 10h-14l-10-10v-14z"/><path stroke="white" d="M373 192h14"/></g>
-<g fill="#222925" font-size="15" font-weight="600" text-anchor="middle"><text x="51" y="178">Failed drop</text><text x="154" y="89">Chat</text><text x="215" y="158">Check</text><text x="354" y="84" fill="#096550">Verified change</text><text x="347" y="232" fill="#a2212a">Stop contact</text></g></svg>
+<g fill="#222925" font-size="15" font-weight="600" text-anchor="middle"><text x="51" y="178">Failed drop</text><text x="154" y="89">Chat</text><text x="215" y="158">Check</text><text x="354" y="84" fill="#256b50">Verified change</text><text x="347" y="232" fill="#b42318">Stop contact</text></g></svg>
 <small>Customer consent and carrier evidence guide each step.</small></div></section>
 <details id="access"><summary>Operator sign-in</summary><form id="auth" autocomplete="off">
 <input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
@@ -148,18 +172,19 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 <div class="heading"><div><div class="eyebrow">Delivery operations</div><h2>Recovery desk</h2></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
 <details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><p>Open “Choose a different slot”. Try Claim case → Request details → Release case. Inspect “Lost carrier response” for duplicate booking risk, then “Contact stopped” for the opt-out block. The demo uses five synthetic cases with no carrier requests or customer messages. Open No response to preview the voice script. For live sandbox writes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The private queue belongs to the configured operator tenant.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
 <p id="connection" class="status" role="status"></p>
-<div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Contact, resolution and rescue metrics</summary><p id="outcomes" class="status"></p></details><div class="layout">
-<section class="card" aria-labelledby="queueTitle">
-<p id="count" class="status"></p><a class="jump" href="#workspace">View case ↓</a><h2 id="queueTitle">Case queue</h2>
+<div id="metrics" aria-label="Queue overview"></div><details id="detailStats"><summary>Outcomes <span id="snapshot"></span></summary><p id="outcomes" class="status"></p></details><div class="layout">
+<section id="inbox" class="card" aria-labelledby="queueTitle">
+<p id="count" class="status"></p><h2 id="queueTitle">Case queue</h2>
 <div class="bar"><input id="search" type="search" aria-label="Search cases" placeholder="Search cases"><select id="filter" aria-label="Filter cases"></select></div>
 
 <div id="pages" class="bar" hidden></div><div id="queue" class="queue"></div>
 </section>
 <section id="workspace" class="card" tabindex="-1" aria-labelledby="caseTitle">
-<a class="jump" href="#queueTitle">Queue ↑</a><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow">Case workspace</div>
-<h2 id="caseTitle">Select a case</h2>
+<button class="jump" id="backQueue" type="button">← Back to queue</button><button id="refresh" type="button" hidden>Refresh case</button><div class="eyebrow">Case workspace</div>
+<p id="outside" class="status" role="status"></p><h2 id="caseTitle">Select a case</h2>
 <p id="meta" class="muted meta"></p>
 <div id="brief" class="brief" hidden><small class="eyebrow">Next step</small><p id="advice"></p></div>
+<dl id="proof" hidden></dl>
 <section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
 <div class="actions">
 
@@ -175,7 +200,7 @@ main:has(#welcome:not([hidden])) :is(.heading,.layout,#metrics,#detailStats){dis
 'use strict';
 const byId = id => document.getElementById(id);
 const filter = byId('filter'), search = byId('search'), queue = byId('queue');
-const modes = {all:'All',attention:'Attention',review:'Needs review', mine:'Mine', auto:'Auto', human:'Human', closed:'Closed', suppressed:'Suppressed'};
+const modes = {all:'All',attention:'Attention',review:'Needs review', mine:'Mine', auto:'Auto',verified:'Verified actions', human:'Human', closed:'Closed', suppressed:'Suppressed'};
 let token = '', session = 0, polling, rows = [], selected, revision, request = 0;
 let stale = false, writing = false, loading = false, queueReady = false;
 const path = '/desk/cases';
@@ -288,32 +313,51 @@ function button(label, click) {
 byId('tour').onclick=()=>{byId('guide').open=true};
 const languageName = row => ({hi:'Hindi',ta:'Tamil',hinglish:'Hinglish',en:'English'})[row.language]||row.language;
 function stateOf(row){
- if(row.mode==='suppressed')return ['blocked','Contact stopped',5];
+ if(row.mode==='suppressed')return ['blocked','Do not contact',5];
  if(row.receipt==='conflict')return ['check','Conflicting evidence',2];
  if(['review','uncertain'].includes(row.state))return ['check','Check carrier',2];
- if(row.state==='sending')return ['check','In flight',4];
+ if(row.state==='sending')return ['neutral','In flight',4];
  if(row.state==='rejected')return ['check','Rejected',2];
  if(row.state==='accepted'&&row.receipt==='applied')return ['done','Change verified',3];
- if(row.state==='accepted')return ['check','Awaiting proof',4];
+ if(row.state==='accepted')return ['neutral','Awaiting proof',4];
  if(row.mode==='closed')return ['neutral','Closed',3];
  if(row.mine)return ['active','Assigned to you',1];
  if(row.mode==='human')return row.owner?['active','With operator',1]:['check','Needs operator',4];
  return ['active','Automated',6];
 }
-const matches = (row, mode) => mode === 'all' || (mode==='attention' && stateOf(row)[0]==='check') || (mode==='review' && ['review','uncertain'].includes(row.state)) || (mode === 'mine' ? row.mine : row.mode === mode);
+const matches = (row, mode) => mode === 'all' || (mode==='verified' && stateOf(row)[0]==='done' && ['address','payment-mode','reattempt'].includes(row.action)) || (mode==='attention' && stateOf(row)[0]==='check') || (mode==='review' && ['review','uncertain'].includes(row.state)) || (mode === 'mine' ? row.mine : row.mode === mode);
 let pageIndex=0;
 const pageSize=60;
-function renderQueue() {
+const compact=matchMedia('(max-width:940px)');
+let queuePosition=0;
+function showQueue(){
+  stopPreview();
+  document.body.classList.remove('caseOpen');
+  const active=queue.querySelector('[aria-pressed=true]') || search;
+  active.focus({preventScroll:true});
+  window.scrollTo(0,queuePosition);
+}
+byId('backQueue').onclick=showQueue;
+compact.addEventListener('change',()=>document.body.classList.toggle('caseOpen',compact.matches && !!selected && byId('workspace').contains(document.activeElement)));
+function renderQueue(navigated=false) {
   const mode = filter.value || 'all';
   filter.replaceChildren(...Object.entries(modes).map(([key, label]) =>
     new Option(label + (queueReady ? ' · ' + rows.filter(row => matches(row,key)).length : ''), key)));
   filter.value = mode;
-  byId('metrics').replaceChildren(...(queueReady ? [
-    ['Needs attention',rows.filter(x=>matches(x,'attention')).length],
-    ['My cases',rows.filter(x=>x.mine).length],
-    ['Automated',rows.filter(x=>x.mode==='auto').length],
-    ['Verified actions',rows.filter(x=>x.receipt==='applied' && x.state==='accepted' && ['address','payment-mode','reattempt'].includes(x.action)).length]
-  ].map(([label,value],i)=>{const box=document.createElement('div'),num=document.createElement('strong');num.textContent=value;box.dataset.tone=['check','neutral','active','done'][i];box.append(icon([2,1,0,3][i]),num,label);return box}) : []));
+  const metrics = byId('metrics');
+  if(queueReady && !metrics.childElementCount){
+    for(const [key,label] of [['all','All cases'],['attention','Needs attention'],['mine','My cases'],['auto','Automated'],['verified','Verified actions']]){
+      const tab=button(label,()=>{filter.value=key;filter.onchange()});
+      tab.dataset.filter=key;
+      tab.append(document.createElement('strong'));
+      metrics.append(tab);
+    }
+  }
+  if(!queueReady)metrics.replaceChildren();
+  for(const tab of metrics.children){
+    tab.setAttribute('aria-pressed',String(mode===tab.dataset.filter));
+    tab.lastElementChild.textContent=rows.filter(row=>matches(row,tab.dataset.filter)).length;
+  }
   const query = search.value.trim().toLowerCase();
   const visible = rows.filter(row => matches(row,mode) &&
     [row.id,row.title || "",stateOf(row)[1],languageName(row),row.owner,row.mode,row.language,row.action,row.state,row.receipt,row.advice]
@@ -324,13 +368,18 @@ function renderQueue() {
   pages.hidden=visible.length<=pageSize;
   pages.replaceChildren();
   if(!pages.hidden){
-    const prev=button('Previous',()=>{pageIndex--;renderQueue();queue.scrollTop=0});
-    const next=button('Next',()=>{pageIndex++;renderQueue();queue.scrollTop=0});
+    const prev=button('Previous',()=>{pageIndex--;renderQueue(true);queue.scrollTop=0});
+    const next=button('Next',()=>{pageIndex++;renderQueue(true);queue.scrollTop=0});
     prev.disabled=pageIndex===0;
     next.disabled=(pageIndex+1)*pageSize>=visible.length;
     pages.append(prev,'Page '+(pageIndex+1)+' of '+Math.ceil(visible.length/pageSize),next);
   }
-  if(!writing && selected && !visible.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).some(row=>row.id===selected)){
+  // Passive updates can move a claimed case out of the current filter.
+  // Keep it open only while it is still present in the authorized queue.
+  const outside = selected && !visible.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).some(row=>row.id===selected);
+  const retain = outside && !navigated && rows.some(row=>row.id===selected);
+  byId('outside').textContent=retain?'This case is outside the current queue results.':'';
+  if(!writing && outside && !retain){
     request++;loading=false;stale=false;selected=revision=undefined;
     byId('events').replaceChildren();status('notice','');renderCase();
   }
@@ -346,7 +395,12 @@ function renderQueue() {
       stale = false;
       byId('events').replaceChildren();
       loadCase();
-      if(matchMedia('(max-width:940px)').matches){byId('workspace').focus({preventScroll:true});byId('workspace').scrollIntoView()}
+      if(compact.matches){
+        queuePosition=window.scrollY;
+        document.body.classList.add('caseOpen');
+        byId('workspace').focus({preventScroll:true});
+        window.scrollTo(0,0);
+      }
     });
     node.dataset.caseId=row.id;node.className = 'row'; node.dataset.urgent=String(matches(row,'review'));
     node.setAttribute('aria-pressed', String(row.id === selected));
@@ -377,8 +431,9 @@ function renderCase() {
     byId('events').replaceChildren();
     status('notice','Case changed. Refresh before taking action.',true);
   }
+  if(!selected && document.body.classList.contains('caseOpen'))showQueue();
   byId('caseTitle').textContent = selected ? (row?.title || 'Case details') : 'Select a case';
-  byId('meta').textContent = [selected,row?.action==='-'?null:row?.action,row?.receipt==='-'?null:row?.receipt,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
+  byId('meta').textContent = [selected,row?.action==='-'?null:row?.action,revision === undefined ? '' : 'Revision ' + revision].filter(Boolean).join(' · ');
   byId('brief').hidden = !row;
   const [tone,label]=row?stateOf(row):['neutral',''];
   byId('workspace').dataset.tone=tone;
@@ -386,6 +441,19 @@ function renderCase() {
   if(row)byId('meta').textContent+=' · '+languageName(row);
   byId('advice').textContent = row?.advice || 'No next-step advice available.';
   if(row?.state==='uncertain'&&row.mode!=='suppressed'&&row.receipt!=='conflict')byId('advice').textContent='The request may have succeeded. Check the original booking in the carrier timeline before any retry.';
+  const proof=byId('proof');
+  proof.replaceChildren();
+  proof.hidden=true;
+  if(row && !stale && !loading && row.version===revision && revision!==undefined && row.mode!=='suppressed'){
+    for(const [role,title] of [['dispatch','Latest dispatch event'],['verification','Carrier verification']]){
+      const event=Array.from(byId('events').children).reverse().find(item=>item.dataset.role===role);
+      if(!event)continue;
+      const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=title;
+      dd.textContent=event.querySelector('p').textContent;
+      cell.append(dt,dd);proof.append(cell);proof.hidden=false;
+    }
+  }
   byId('voice').hidden=!(reviewing&&selected==='BAY-5931'&&!row?.mine&&row?.mode==='human');
   if(byId('voice').hidden)stopPreview();else showScript();
   byId('history').hidden = revision === undefined || stale;
@@ -415,7 +483,7 @@ async function poll() {
   const current = polling = session;
   try {
     const response = await api(path);
-    if (response.status===401 && current===session) { token=''; document.body.classList.remove('connected');byId('access').open=true; byId('welcome').hidden=false; rows=[]; byId('outcomes').textContent=''; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
+    if (response.status===401 && current===session) { token=''; document.body.classList.remove('connected');byId('access').open=true; byId('welcome').hidden=false; rows=[]; byId('snapshot').textContent='';byId('outcomes').textContent=''; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
     if (!response.ok) throw Error(response.status);
     const data = await response.json();
     if (current !== session) return;
@@ -429,6 +497,7 @@ async function poll() {
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
         const med=m.median_resolution_seconds===null?'—':Math.round(m.median_resolution_seconds/60)+' min';
         const rescued=m.rescued_percent==null?'Awaiting delivery data':m.rescued_percent.toFixed(1)+'%';
+        byId('snapshot').textContent=[m.contacted+' contacted',m.resolved==null?null:m.resolved+' resolved','Median '+med,'Rescue rate · '+rescued].filter(Boolean).join('   /   ');
         if(current===session) byId('outcomes').replaceChildren(...[
           m.contacted+' contacted (simulated chats)',m.responded+' responded',
           m.resolved+' resolved (incl. verified returns)',m.unresolved+' without verified resolution',
@@ -437,7 +506,7 @@ async function poll() {
           ratio+' verified recovery actions',m.on_time+' opened within 30 min',m.late+' late',m.unknown_time+' timing unknown'
         ].map(label=>{const el=document.createElement('span');el.textContent=label;return el}));
       }
-    } catch { if(current===session) byId('outcomes').textContent='Recovery metrics unavailable.'; }
+    } catch { if(current===session){byId('snapshot').textContent='';byId('outcomes').textContent='Recovery metrics unavailable.';} }
 
     if(current!==session)return;
     document.body.classList.toggle('connected',!reviewing);byId('welcome').hidden=true;queueReady = true;
@@ -529,7 +598,7 @@ byId('auth').onsubmit = event => {
   const input = byId('token');
   if (!input.value.trim()) return;
   token = input.value.trim();
-  byId('outcomes').textContent='';pageIndex=0;
+  byId('snapshot').textContent='';byId('outcomes').textContent='';pageIndex=0;
   input.value = '';
   session++;
   request++;
@@ -545,14 +614,14 @@ byId('auth').onsubmit = event => {
 };
 byId('logout').onclick = () => location.reload();
 byId('refresh').onclick = async () => {await poll(); await loadCase()};
-search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue();queue.scrollTop=0};
+search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue(true);queue.scrollTop=0};
 renderQueue();
 if(reviewing){
  document.title='Relay · Reviewer demo';
  byId('access').hidden=true;byId('auth').hidden=true;byId('welcome').hidden=true;byId('practice').hidden=false;
  byId('switch').textContent='Operator sign-in';byId('switch').href='/';
  byId('reset').hidden=false;byId('reset').onclick=()=>location.reload();
- poll().then(()=>{if(rows.length){selected=rows[0].id;loadCase()}});
+ poll().then(()=>{if(rows.length && !compact.matches){selected=rows[0].id;loadCase()}});
 }else setInterval(poll,4000);
 </script>
 </body>
