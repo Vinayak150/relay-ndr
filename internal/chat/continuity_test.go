@@ -97,3 +97,20 @@ func TestContinuityWithdrawAndReject(t *testing.T) {
 		}
 	}
 }
+func TestM16ResidualRejection(t *testing.T) {
+	for _, text := range []string{"reject morning, keep slot unchanged", "I decline morning; keep current slot", "सुबह का प्रस्ताव अस्वीकार", "I reject the afternoon slot", "Do not cease all messages", "संदेश रोकें मत"} {
+		s := Session{Language: "en"}
+		s.Turn("tomorrow morning", wed, nil)
+		r := s.Turn(text, wed, nil)
+		if r.Decision != nil || s.Turn("yes", wed, nil).Decision != nil {
+			t.Error(text)
+		}
+	}
+	for _, text := range []string{"Kindly cease all further messages.", "संदेश रोकें, हमेशा।", "please discontinue future notifications"} {
+		s := Session{Language: "hi", Taken: true}
+		s.Turn(text, wed, nil)
+		if !s.OptedOut {
+			t.Error(text)
+		}
+	}
+}

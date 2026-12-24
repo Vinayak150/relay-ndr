@@ -75,7 +75,12 @@ var background = strings.NewReplacer(
 
 // Mentioning a shipment action is not authorization to propose it. Require
 // direct intent for high-impact actions and reject conflicting scope.
+var directReturn = regexp.MustCompile(`^(?:कृपया )?(?:(?:पैकेज|पार्सल|ऑर्डर)(?: को)? (?:प्रेषक को )?(?:लौटाएँ|लौटाएं|रिटर्न करें)|वापसी करें,? प्रेषक को)$|^(?:please )?(?:parcel|package|order) ko (?:sender ko )?return (?:karo|kar do|kijiye)(?:,? please)?$`)
+
 func returnIntent(t string) bool {
+	if directReturn.MatchString(t) {
+		return true
+	}
 	return word(t, "cancel", "wapas", "वापस", "रद्द", "ரத்து") || has(t, "return it", "return parcel to sender", "return the order", "return to the sender", "send parcel back", "return this package", "रिटर्न टू सेंडर", "return this parcel", "return to sender", "returned to the sender", "return the package", "return the shipment", "send the package back", "sender ko bhej", "return my order", "return the parcel", "send it back", "send this back", "send the parcel back", "send this parcel back", "send my order back", "திருப்பி")
 }
 func paymentIntent(t string) bool {
@@ -85,11 +90,17 @@ func paymentIntent(t string) bool {
 	return word(t, "upi", "prepaid") || has(t, "pay online", "pay digitally", "pay in advance", "pay via link", "ऑनलाइन", "इलेक्ट्रॉनिक भुगतान", "இணையத்தில் பணம்", "online pay", "प्रीपेड", "प्रीपैड", "ஆன்லை", "முன்பணமா")
 }
 
+var previousObject = regexp.MustCompile(`(?:reject|decline) (?:the )?(?:old|previous|earlier) (?:slot|time|window)|(?:old|previous|earlier) (?:time|slot) reject|(?:पिछले|पिछला|पुराना|पुराने|पहले वाले) (?:समय|स्लॉट)(?: को)? (?:स्पष्ट रूप से )?अस्वीकार`)
 var oldTimeVeto = regexp.MustCompile(`(?:பழைய|முன்|முன்னாள்|முந்தைய) நேரத்தை (?:மறுக்கிறேன்|நிராகரிக்கிறேன்)`)
 
 func requiresClarification(t string) bool {
 	// A veto of an earlier offer does not negate the new time. Remove
 	// only the verb bound to that old object for this veto test.
+	// Run after signed-window resolution. A surviving rejection cannot
+	// authorize a slot, even if a later turn is a bare confirmation.
+	if residual := previousObject.ReplaceAllString(t, " "); word(residual, "reject", "decline", "refuse", "declined", "rejected", "अस्वीकार", "नकारता", "नाकाम") && word(residual, "morning", "afternoon", "evening", "slot", "window", "subah", "shaam", "dopahar", "सुबह", "शाम", "दोपहर", "स्लॉट", "समय") {
+		return true
+	}
 	if has(t, "doesn't work", "does not work", "won't work", "won’t work", "not available", "not possible", "வராது", "வேறு நேரம்", "நேற்று", "நாள் முழுக்க") || word(t, "raat", "raath", "रात", "இரவு", "overnight", "tonight") && clockSlot(t, nil) != "evening" {
 		return true
 	}
@@ -252,6 +263,9 @@ func nonShipmentObject(t string) bool {
 		(paymentIntent(t) && has(t, "confirm the online payment", "payment status", "விருப்பமா", "வேண்டுமா", "विकल्प बताएं", "विकल्प बताएँ"))
 }
 
+// Anchor commands to the channel, so "stop the delivery" and quoted
+// or conditional instructions cannot become marketing withdrawals.
+var directMessageStop = regexp.MustCompile(`^(?:(?:kindly|please) )?(?:stop|end|cease|halt|discontinue) (?:sending (?:me )?)?(?:all |any )?(?:more |future |further )?(?:messages|texts|notifications|updates|communication|contact)(?: please| permanently| forever)?$|^(?:कृपया )?(?:मैसेज|संदेश|सूचनाएँ|संदेशों को) (?:भेजना )?(?:रोकें|रोको|बंद कीजिए)(?:,? हमेशा(?: के लिए)?)?$`)
 var endSubscription = regexp.MustCompile(`^(?:कृपया )?(?:मेरी )?सदस्यता समाप्त (?:करें|करो|कीजिए|कर दीजिए)$`)
 var rejectTamilMessages = regexp.MustCompile(`^(?:தயவுசெய்து )?(?:இனிமேல் |இனி )?(?:எந்த |எனக்கு )?(?:மெசேஜு?ம்|மெசேஜ்|செய்தியும்|செய்தி|அறிவிப்பும்) வேண்டாம்(?: நிரந்தரமாக)?$`)
 
@@ -261,7 +275,7 @@ func rejectsChannel(t string) bool {
 	if has(t, "how do", "how can", "they said", "मत", "नहीं", "कैसे", "क्या", "कहा", "என்று", "வேண்டாமா", "எப்படி", "நீக்காத") {
 		return false
 	}
-	if endSubscription.MatchString(t) || rejectTamilMessages.MatchString(t) {
+	if directMessageStop.MatchString(t) || endSubscription.MatchString(t) || rejectTamilMessages.MatchString(t) {
 		return true
 	}
 	if word(t, "सूचनाओं", "सूचना", "संदेशों", "संपर्क") && word(t, "सदस्यता") && word(t, "समाप्त", "रद्द") {
