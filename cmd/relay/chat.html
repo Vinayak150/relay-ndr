@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Delivery conversation</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer chat | Dellivery NDR Rescue: save failed deliveries on WhatsApp</title><style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ink:#1b211f;--muted:#56605c;--line:#dcded8;--accent:#b84b2b;--paper:#f4f3ef;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
@@ -71,13 +71,80 @@ header{background:#0c3d4c;border-bottom:3px solid #ffab55}
 #start input:focus-visible,#message:focus-visible{outline-color:#007573}
 #thread{background:#eff5f5}
 #thread p.me{background:#0d5261;color:white}
-</style></head><body><main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><div class="sandbox">REVIEWER SETUP</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
+body:has(#start:not([hidden])){grid-template-columns:minmax(0,490px) minmax(0,500px);gap:6vw;justify-content:center;padding:34px 5%}
+body:has(#start[hidden]) #samples{display:none}
+#samples{width:100%;color:#eaf7fa;min-width:0}
+#samples .eyebrow{color:#ffc48b}
+#samples h2{margin:16px 0 24px;font-size:clamp(36px,4.3vw,57px);line-height:1.04;letter-spacing:-.05em}
+#samples em{font-style:normal;color:#ffb66e}
+#langs{display:flex;gap:5px;flex-wrap:wrap}
+#langs button{min-height:44px;background:#0b3442;color:#fff;border-color:#759ba6;border-radius:24px;padding:6px 15px}
+#langs button:hover{border-color:#fff}
+#langs button[aria-pressed=true]{background:#dcf7ee;color:#0c3b40;border-color:#dcf7ee}
+#samples :focus-visible{outline-color:#ffbd70;box-shadow:none}
+#exchange{display:grid;align-content:center;gap:12px;min-height:228px;margin:14px 0;background:radial-gradient(#ffffff20 1px,transparent 1px) 0 0/16px 16px}
+#exchange p{width:fit-content;max-width:90%;padding:13px 18px;font-size:16px;line-height:1.65;box-shadow:0 8px 18px #00212c33}
+#exchange p:before{display:block;font:600 12px/1.6 system-ui}
+#exchange p:first-child{justify-self:end;background:#bfeee1;color:#0a3d3d;border-radius:18px 18px 3px 18px}
+#exchange p:first-child:before{content:"Customer";color:#22605d}
+#exchange p:last-child{background:#fff;color:#103441;border-radius:18px 18px 18px 3px}
+#exchange p:last-child:before{content:"Relay";color:#a23a0c}
+.sampleFooter{font-size:13px;color:#c0dae1}
+#inspect{display:inline-flex;align-items:center;min-height:44px;color:#ffbf82;font-weight:600}
+#thread:not(:empty){background:radial-gradient(#d5e4e3 1px,transparent 1px) 0 0/19px 19px,#eef6f6}
+#status[data-stopped]{border-left:4px solid #a6331e}
+#start input{background:#f7fbfb;border-color:#91acb0}
+#start button{background:#0c5260;border-color:#0c5260}
+#start button:hover{background:#073b46}
+@media(max-width:875px){
+ body:has(#start:not([hidden])){grid-template-columns:minmax(0,540px);gap:22px;padding:20px 4%}
+ #samples{grid-row:1}
+ #samples h2{font-size:30px;margin:10px 0}
+ #langs button{font-size:13px;padding:6px 9px;flex:auto}
+ #exchange{min-height:0;padding:10px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #exchange p{animation:reveal .25s ease-out both}
+ #exchange p:last-child{animation-delay:.14s}
+}
+.skip{display:none}@media(max-width:875px){.skip{display:inline-flex;align-items:center;min-height:44px;color:white}}
+</style></head><body>
+<aside id="samples" aria-label="Example conversations">
+<div class="eyebrow">Dellivery NDR Rescue · Examples</div><a class="skip" href="#awb">Use a sandbox key ↓</a>
+<h2>Delivery help.<br><em>Four languages.</em></h2>
+<div id="langs" role="group" aria-label="Example language">
+<button aria-pressed="true">Hinglish</button><button aria-pressed="false">हिन्दी</button><button aria-pressed="false">தமிழ்</button><button aria-pressed="false">English</button>
+</div>
+<div id="exchange" aria-live="polite" aria-atomic="true"><p></p><p></p></div>
+<div class="sampleFooter">Sample only · No messages sent</div>
+<a id="inspect" href="/review#SKY-1042">Inspect this case →</a>
+</aside>
+<main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery help · Evaluation sandbox</p></div></header><form id="start"><div class="sandbox">REVIEWER SETUP</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
 <script>
 "use strict";const $=id=>document.getElementById(id);let handle="",busy=false,cursor=0,suppressed=false;
+// Illustrative exchanges are separate from the live thread and never call the API.
+const examples=[
+ ["hi-Latn","Subah nahi. Shaam ka slot milega?","Kal shaam ke liye confirm karein?","SKY-1042"],
+ ["hi","अब मुझे संदेश मत भेजिए।","अब कोई संदेश नहीं भेजा जाएगा।","OAK-4820"],
+ ["ta","புதிய முகவரிக்கு அனுப்புங்கள்.","புதிய முகவரியை உறுதி செய்கிறீர்களா?","SUN-3105"],
+ ["en","Tomorrow afternoon, please.","Confirm tomorrow afternoon?","SEA-2187"]
+];
+const languages=Array.from($("langs").children);
+function example(i){
+ const [lang,customer,agent,id]=examples[i];
+ languages.forEach((button,j)=>button.setAttribute("aria-pressed",String(i===j)));
+ $("exchange").replaceChildren(...[customer,agent].map(text=>{
+   const bubble=document.createElement("p");
+   bubble.lang=lang;bubble.textContent=text;return bubble;
+ }));
+ $("inspect").href="/review#"+id;
+}
+languages.forEach((button,i)=>button.onclick=()=>example(i));
+example(0);
 function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;p.dataset.who=me?"You":"Relay";p.dir="auto";if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);$("thread").scrollTop=$("thread").scrollHeight}
 async function api(path,data){const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});return await r.json()}
 function messages(d){for(const m of d.messages||[])add(m.text)}
-function lock(x){busy=x;for(const b of document.querySelectorAll("button"))b.disabled=x}
+function lock(x){busy=x;for(const b of document.querySelectorAll("main button"))b.disabled=x}
 let syncFailures=0, uncertain=false;
 function notify(text,warn=false){$("status").textContent=text;$("status").classList.toggle("warn",warn)}
 function reopen(){

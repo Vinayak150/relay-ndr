@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Relay · Operator Desk</title>
+<title>Dellivery NDR Rescue: save failed deliveries on WhatsApp | Relay</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -236,7 +236,7 @@ main:has(#welcome:not([hidden])){margin-top:clamp(14px,2.2vw,36px)}
 .vista{/*city*/isolation:isolate;position:relative;padding:clamp(36px,4.1vw,66px)}
 .vista:before,.vista:after{content:"";position:absolute;inset:0;z-index:-1}
 .vista:before{background:var(--city,none) right 53%/69% auto no-repeat}
-.vista:after{background:linear-gradient(90deg,#082e3b 30%,#082e3bf5 36%,#082e3bbf 43%,transparent 65%)}
+.vista:after{background:linear-gradient(90deg,#082e3b 30%,#082e3bf5 36%,#082e3bd9 46%,transparent 65%)}
 .vista .eyebrow,.vista em,.manifest .eyebrow{color:#ffc07c}
 .vista h2{font-size:clamp(44px,4.9vw,74px);line-height:1.02;margin:22px 0 16px}
 .vista p{color:#d6e8ec;max-width:min(43%,41ch);font-size:clamp(16px,1.28vw,19px)}
@@ -331,18 +331,85 @@ main:has(#welcome:not([hidden])) #guide a{color:#ffbc7c}
  #chapters button{transition:background-color .18s,border-color .18s}
 }
 @media(min-width:941px){#inbox{position:sticky;top:0}.queue{max-height:calc(100dvh - 166px);min-height:260px}}
+/* Desk masthead and area filters */
+.heading{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(104deg,#072b36,#135361);border-radius:17px;color:white;padding:18px 24px;min-height:109px}
+.heading .eyebrow{color:#ffc585}
+.crossing{position:absolute;z-index:-1;bottom:0;right:32%;width:37%;max-height:112px}
+#practice{display:grid;justify-items:end;color:#c4dfe2}
+#practice strong{background:transparent;border:1px solid #84b0b7;color:#eafffa;margin:0;padding:6px 10px}
+#metrics{background:none;padding:0;gap:9px}
+#metrics button{background:white;border:1px solid var(--line);min-height:56px;gap:8px}
+#metrics button:hover{border-color:#087065}
+#metrics button[aria-pressed=true]{background:#0b4250;border-color:#0b4250}
+#metrics svg{width:20px;height:20px;flex:none}
+#metrics strong,#metrics button:not([aria-pressed=true]) strong{margin-left:auto;font:700 20px system-ui;background:none;color:inherit}
+#metrics [data-filter=attention]:not([aria-pressed=true]) svg{color:#a35904}
+#metrics [data-filter=verified]:not([aria-pressed=true]) svg{color:#087058}
+#guide[open]{padding:14px 18px;border:1px solid var(--line);background:white;border-radius:14px}
+main:has(#welcome:not([hidden])) #guide[open]{background:#0d3946;border-color:#45646d}
+#detailStats[open] #outcomes{border-radius:12px;overflow:hidden}
+#detailStats #outcomes span{display:grid;gap:5px;padding:14px}
+#outcomes b{font:600 19px/1.25 system-ui;color:#0b4950}
+#workspace .brief{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+#brief svg{width:25px;height:25px;grid-row:1/3;color:var(--fg)}
+#brief p{grid-column:2}
+#workspace #proof div{position:relative;padding:13px 16px 13px 34px;border-style:dashed}
+#proof dt:before{content:"";position:absolute;top:17px;left:13px;width:8px;height:8px;border-radius:50%;border:2px solid var(--fg)}
+#proof dd{font-weight:600}
+#workspace #actions button:first-child:not(.primary){border-color:#0b4950;color:#0b4950}
+#events li:is([data-role=dispatch],[data-role=verification],[data-role=control]){position:relative;margin-left:12px;padding-left:21px;background:#f3f8f9;border:1px solid var(--line)}
+#events li:is([data-role=dispatch],[data-role=verification],[data-role=control]):before{content:"";position:absolute;top:14px;left:-7px;border:3px solid white;box-shadow:0 0 0 1px var(--fg);background:var(--fg);width:8px;height:8px;border-radius:50%}
+#events li[data-role=assistant]{background:#e1f2ef;border-color:#bee4db}
+#events li[data-role=customer]{border-left-color:#477181}
+#workspace #voice{border-radius:16px;padding:18px;background:#103e4b;color:white;border:0}
+#voice #scriptCopy{background:#fff;color:var(--ink);padding:14px;border-radius:9px;font-size:16px;line-height:1.8}
+#voice :is(#audioNote,h3){color:#e1f5f6}
+#listen,#speech{color:#0c3440}
+#listen{background:#ffc47d;border-color:#ffc47d}
+#elapsed{width:100%;height:9px;accent-color:#ffb060;margin:10px 0 3px}
+#route svg{width:22px;height:22px;color:#0f646a}
+#route button{align-content:start;gap:6px}
+@media(max-width:1100px){.crossing{width:30%;right:36%}#metrics button{padding:8px;font-size:13px}}
+@media(max-width:940px){.crossing{right:1%;width:49%}#practice{justify-items:start}.heading{display:grid;gap:8px}#practice strong{padding:0;border:0}#metrics svg{display:none}}
+@media(max-width:720px){.heading{padding:15px 16px}.crossing{width:41%;bottom:auto;top:0}#metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#metrics button{grid-column:span 2;min-width:0;white-space:normal;gap:3px;font-size:12px;text-align:left;padding:6px;min-height:46px}#metrics button:nth-child(-n+2){grid-column:span 3}#metrics strong,#metrics button:not([aria-pressed=true]) strong{font-size:16px;padding:0}}
+@media(max-width:460px){.crossing{width:35%;top:8px}.heading h2{font-size:23px}#practice{font-size:12px}.heading .eyebrow{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes crossBay{to{stroke-dashoffset:-176}}
+ .headlights{animation:crossBay 3s ease-out both}
+ #metrics button:hover{transform:translateY(-2px)}
+ #guide[open] #route,#economics,#workspace[data-enter] #proof{animation:reveal .22s ease-out}
+}
+@media(forced-colors:active){.crossing{display:none}}
+
+.wordmark{font-size:24px;letter-spacing:-.04em}
+.heading h1{font-size:clamp(22px,2.5vw,32px)}
+.vista h1{font-size:clamp(36px,3.9vw,56px);max-width:50%;line-height:1.06;letter-spacing:-.05em;margin:18px 0}
+.vista h1 em{display:block;text-wrap:balance}
+#route button span{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:1000px){.vista h1{max-width:59%}}
+@media(max-width:740px){.vista h1{max-width:none;font-size:clamp(24px,6.9vw,40px);margin:13px 0}}
+@media(max-width:390px){.crossing{width:32%;top:11px}}
+@media(min-width:850px){#route:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:849px){#route:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#route button:last-child{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center}#route button:last-child span{grid-row:1/3;gap:8px;margin-right:10px}}
+@media(max-width:500px){
+ body>header:has(#reset:not([hidden])){display:grid;grid-template-columns:1fr auto}
+ body>header:has(#reset:not([hidden])) nav{display:contents}
+ #reset{grid-area:1/2}
+ #switch{justify-self:end}
+ nav a{display:inline-flex;min-height:38px;align-items:center}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="brand"><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><h1>Relay</h1><span>Operator desk</span></div>
+<div class="brand"><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><strong class="wordmark">Relay</strong><span>Operator desk</span></div>
 <nav><a href="/chat">Customer chat</a><a id="switch" href="/review">Reviewer demo</a><button id="reset" hidden>Reset demo</button><button type="button" id="logout">Disconnect</button></nav>
 
 </header>
 <main>
 <section id="welcome" class="welcome">
-<div class="vista"><div class="eyebrow">Delivery recovery &nbsp; / &nbsp; India AI Open</div>
-<h2>Missed delivery.<br><em>Second chance.</em></h2>
+<div class="vista"><div class="eyebrow">India AI Open &nbsp; / &nbsp; FDE Build</div>
+<h1>Dellivery NDR Rescue: <em>save failed deliveries on WhatsApp</em></h1>
 <p>A customer said yes. The carrier went silent. Replay the conversation and decide whether it’s safe to book again.</p>
 <div class="ctas"><a class="cta primary" href="/review#SEA-2187">Open reviewer demo <span aria-hidden="true">→</span></a><a class="cta" id="tour" href="#guide">90-second guide</a></div>
 <small>5 synthetic cases &nbsp; · &nbsp; No sign-in or live messages</small></div>
@@ -361,7 +428,20 @@ main:has(#welcome:not([hidden])) #guide a{color:#ffbc7c}
 <input id="token" type="password" aria-label="Operator bearer token" placeholder="Operator bearer token" required>
 <button class="primary">Connect</button>
 </form></details>
-<div class="heading"><div><div class="eyebrow">Delivery operations</div><h2>Recovery desk</h2></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
+<div class="heading"><svg class="crossing" viewBox="0 0 510 116" fill="none" aria-hidden="true">
+<defs>
+ <pattern id="windows" width="13" height="12" patternUnits="userSpaceOnUse"><path stroke="#6bb9b3" d="M1 4h5"/><path stroke="#ffcc85" d="M7 10h4"/></pattern>
+ <g id="pylon"><path d="M-55 80 0 20 55 80M-43 80 0 27 43 80M-30 80 0 33 30 80M-18 80 0 40 18 80" stroke="#76b9bb"/><path d="M-9 94 0 14 9 94" stroke="#e0f5ed" stroke-width="3"/></g>
+</defs>
+<circle cx="355" cy="53" r="38" fill="#ffb369"/>
+<path fill="#1b5865" d="M20 80V55h18V37h24v19h9V24h17v41h23V53h28v27h130V65h45V47h23V33h15v25h14V39h25V23h26v38h23V47h26V31h16v49Z"/>
+<path fill="url(#windows)" d="M36 80V42h24v19h13V26h13v54h230V50h21V35h14v45h18V42h19v38h7V26h20v54h30V50h18v30Z"/>
+<use href="#pylon" x="135"/><use href="#pylon" x="250"/>
+<path stroke="#82b8bf" stroke-width="2" d="M6 84H500M83 95h205m-171 7h58m38 5h82m-56-6h123m-21-7h83" opacity=".6"/>
+<path stroke="#ffbb6a" stroke-width="2" d="M0 80H485"/>
+<path class="headlights" stroke="white" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 60 2 110" d="M0 78H485"/>
+<path fill="#ff9a52" stroke="#073442" stroke-width="2" d="M444 76q-22-26-22-38a22 22 0 0 1 44 0q0 12-22 38Z"/><circle cx="444" cy="38" r="8" fill="#103743"/>
+</svg><div><div class="eyebrow">Dellivery NDR Rescue</div><h1>Recovery desk</h1></div><section id="practice" hidden><strong>Reviewer demo · Synthetic cases</strong> Changes stay in this tab.</section></div>
 <details id="guide"><summary>How to evaluate Relay in 90 seconds</summary><div id="route" hidden aria-label="Open a demonstration case" role="group"></div>
 <p>Claim the Hinglish case, choose Request details, preview the reply and release the case. Compare the missing receipt with the verified address. Check why STOP disables contact and listen to the no-reply voice preview.</p>
 <p>These five cases stay in this tab. For live sandbox changes, open <a href="/chat">customer chat</a> with your own sandbox key and open AWB. The operator queue is private.</p><p>Contacted counts simulated chat openings. A verified return counts as a resolution. A rescue requires delivery evidence. Check the timeline before retrying any uncertain write.</p></details>
@@ -401,7 +481,7 @@ main:has(#welcome:not([hidden])) #guide a{color:#ffbc7c}
 <small id="eventAt"></small></div>
 </div></details>
 <dl id="proof" hidden></dl>
-<section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
+<section id="voice" hidden><h3>Voice fallback</h3><div class="voicebar"><select id="speech" aria-label="Voice language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select><button id="listen">Play preview</button></div><progress id="elapsed" max="1" value="0" aria-label="Voice preview playback"></progress><p id="audioNote" role="status" class="status"></p><p id="scriptCopy"></p></section>
 <div class="actions">
 
 <div id="actions" class="actions"></div>
@@ -435,7 +515,8 @@ const voicePrompts={/*voice*/};
 const speech=byId('speech'), preview=byId('listen');
 let speaking;
 function stopPreview(){
- if(speaking){speaking.onended=speaking.onerror=null;speaking.pause();speaking=null}
+ byId('elapsed').value=0;
+ if(speaking){speaking.ontimeupdate=null;speaking.onended=speaking.onerror=null;speaking.pause();speaking=null}
  preview.textContent='Play preview';
 }
 function showScript(){
@@ -449,6 +530,9 @@ preview.onclick=()=>{
  if(speaking){stopPreview();return}
  const audio=new Audio('data:audio/mpeg;base64,'+voicePrompts[speech.value].audio);
  speaking=audio;
+ audio.ontimeupdate=()=>{
+   if(speaking===audio && audio.duration>0)byId('elapsed').value=audio.currentTime/audio.duration;
+ };
  preview.textContent='Stop preview';
  byId('audioNote').textContent='Playing a simulated call. No call is placed.';
  audio.onended=()=>{if(speaking===audio)showScript()};
@@ -600,6 +684,7 @@ function renderQueue(navigated=false) {
     for(const [key,label] of [['all','All cases'],['attention','Needs attention'],['mine','My cases'],['auto','Automated'],['verified','Verified actions']]){
       const tab=button(label,()=>{filter.value=key;filter.onchange()});
       tab.dataset.filter=key;
+      tab.prepend(icon(({all:6,attention:2,mine:1,auto:0,verified:3})[key]));
       tab.append(document.createElement('strong'));
       metrics.append(tab);
     }
@@ -721,7 +806,13 @@ function renderCase() {
   byId('brief').hidden = !row;
   const [tone,label]=row?stateOf(row):['neutral',''];
   byId('workspace').dataset.tone=tone;
-  byId('brief').querySelector('small').textContent=label;
+  const brief=byId('brief');
+  brief.querySelector('small').textContent=label;
+  if(brief.dataset.tone!==tone){
+    brief.querySelector('svg')?.remove();
+    if(row)brief.prepend(icon(stateOf(row)[2]));
+    brief.dataset.tone=tone;
+  }
   if(row)byId('meta').textContent+=' · '+languageName(row);
   byId('advice').textContent = row?.advice || 'No next-step advice available.';
   if(row?.state==='uncertain'&&row.mode!=='suppressed'&&row.receipt!=='conflict')byId('advice').textContent='The request may have succeeded. Check the original booking in the carrier timeline before any retry.';
@@ -809,7 +900,13 @@ async function poll() {
           'Median time to resolve '+med,'Rescue rate · '+rescued,
           'Cost per rescue '+(m.cost_per_rescue==null?'· Awaiting cost and delivery data':'₹'+m.cost_per_rescue.toFixed(2)),
           ratio+' verified recovery actions',m.on_time+' opened within 30 min',m.late+' late',m.unknown_time+' timing unknown'
-        ].map(label=>{const el=document.createElement('span');el.textContent=label;return el}));
+        ].map(label=>{const el=document.createElement('span');
+          const metric=label.match(/^(\d+(?:\.\d+)?%?) (.*)$/);
+          if(metric){
+            const value=document.createElement('b');
+            value.textContent=metric[1];el.append(value,' '+metric[2]);
+          }else el.textContent=label;
+          return el}));
       }
     } catch { if(current===session){byId('snapshot').textContent='';byId('outcomes').textContent='Recovery metrics unavailable.';} }
 
@@ -999,7 +1096,7 @@ byId('refresh').onclick = async () => {await poll(); await loadCase()};
 search.oninput = filter.onchange = ()=>{pageIndex=0;renderQueue(true);queue.scrollTop=0};
 renderQueue();
 if(reviewing){
- document.title='Relay · Reviewer demo';
+ document.title='Recovery desk | Dellivery NDR Rescue: save failed deliveries on WhatsApp';
  const route=byId('route');
  const steps=[
   ['SKY-1042','Take over','Hinglish chat'],
@@ -1024,7 +1121,7 @@ if(reviewing){
    step.dataset.ref=id;
    const number=document.createElement('span'),caption=document.createElement('small');
    number.textContent='0'+(i+1);caption.textContent=hint;
-   step.append(number,title,caption);route.append(step);
+   number.prepend(icon([1,2,3,5,4][i]));step.append(number,title,caption);route.append(step);
  });
  route.hidden=false;
  const spend=byId('spend'),rescues=byId('rescues'),unitCost=byId('unitCost');

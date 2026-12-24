@@ -1,4 +1,6 @@
-# Relay
+# Dellivery NDR Rescue: save failed deliveries on WhatsApp
+
+**Relay** · India AI Open · Round 2 · Forward Deployed Engineer (Build)
 
 Relay helps a delivery desk recover failed cash-on-delivery shipments in English, Hindi, Hinglish and Tamil.<br>
 Customers can change a slot, correct an address, switch to prepaid or request a return, with explicit confirmation.<br>
