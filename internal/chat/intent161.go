@@ -105,6 +105,9 @@ func (s *Session) turn(raw string, now time.Time, check PinCheck, useFocus bool)
 	if r.Kind == "confirm" && s.Pending != nil && s.Pending.Revision > before && (unresolvedConsent20(raw) || s.Pending.Action != "address" && (differentObject19(raw) || outside19(raw))) {
 		return s.withhold18()
 	}
+	if proposal && s.Pending.Action == "reattempt" && options == nil && unsupportedSchedule(raw, prior, now) {
+		return s.withhold18()
+	}
 	if prior != nil && prior.Revision == before && before > 0 && (r.Kind == "redirect" || proposal) {
 		state := prior.Action
 		if state == "reattempt" {
