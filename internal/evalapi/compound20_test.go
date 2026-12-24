@@ -134,7 +134,7 @@ func runCompoundBatch(t testing.TB, dir, name, digest string, count int) {
 		}
 	}
 	t.Log(scores)
-	if scores["all"] < map[string]int{"cases": 32, "second": 62, "third": 64, "final": 59}[name] {
+	if scores["all"] < map[string]int{"cases": 32, "second": 62, "third": 64, "final": 59, "corrections": 45, "transfer28": 27}[name] {
 		t.Error("compound outcome regression")
 	}
 }

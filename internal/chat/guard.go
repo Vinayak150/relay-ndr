@@ -15,6 +15,9 @@ var tamilUnsubscribe = regexp.MustCompile(`^(?:தயவுசெய்து )?
 // An instruction about the parcel is distinct from withdrawing contact.
 // Evaluate before takeover/closure, since contact preferences remain actionable.
 func withdrawsContact(t string) bool {
+	if strings.HasPrefix(t, "स्टॉप ") && has(t, "सब्सक्रिप्शन बंद करें", "संदेश मत भेज", "मैसेज मत भेज") || t == "स्टॉप" {
+		return true
+	}
 	if explicitWithdrawal(t) {
 		return true
 	}
@@ -33,6 +36,12 @@ func withdrawsContact(t string) bool {
 	// Restrict continuations to clause starts, not objects like "my order".
 	if strings.HasPrefix(t, "stop ") {
 		rest := strings.TrimSpace(strings.TrimPrefix(t, "stop "))
+		// A courtesy after a standalone command starts a separate clause.
+		first, _, _ := strings.Cut(rest, " ")
+		switch strings.TrimRight(first, ",.!।") {
+		case "thanks", "धन्यवाद", "शुक्रिया", "நன்றி", "shukriya", "dhanyavaad":
+			return true
+		}
 		// Read a separate contact prohibition even if the first clause mentions delivery.
 		if word(rest, "call", "calls", "texts", "text", "messages", "sms") && has(rest, "no more calls", "no more texts", "no more messages", "no more sms", "call ya text na", "call ya message mat", "message ya call mat") {
 			return true

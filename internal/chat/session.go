@@ -152,7 +152,7 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	if nonShipmentObject(text) || otherTask(text) {
 		return s.Question(TopicScope)
 	}
-	if has(text, "discount", "refund", "free delivery", "छूट", "डिस्काउंट", "डिस्काउन्ट", "டிஸ்கவுண்ட்", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
+	if has(text, "धनवापसी", "धन वापसी", "பணத்தைத் திரும்ப", "பணத்தை திரும்ப", "discount", "refund", "free delivery", "छूट", "डिस्काउंट", "डिस्काउन्ट", "டிஸ்கவுண்ட்", "रिफंड", "தள்ளுபடி", "பணம் திரும்ப", "பணம் திருப்பி", "பணத்தை திருப்பி", "பணத்தைத் திருப்பி", "தொகையை திருப்பி", "ரீஃபண்ட்", "पैसा वापस", "पैसे लौट", "paise wapas", "paisa wapas", "money back", "पैसे वापस", "இலவச டெலிவரி", "waive shipping") {
 		return s.say("no_promise")
 	}
 	// A report of payment is never authorisation to request another payment.
@@ -161,6 +161,11 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 	}
 	if repeatsWithoutContext(text, prior, now) {
 		return s.Question(TopicScope)
+	}
+	// The bare Tamil "following day" has two possible anchors during
+	// a revision. Ask for a date instead of silently moving the offer.
+	if prior != nil && prior.Action == "reattempt" && prior.Revision > 0 && oldOptions == nil && word(text, "மறுநாள்") && !strings.Contains(text, "நாளை மறுநாள்") {
+		return s.Question(TopicDay)
 	}
 	if r, ok := s.composeWindows(text, prior, oldOptions, now); ok {
 		return r
@@ -202,7 +207,11 @@ func (s *Session) interpret(raw string, now time.Time, check PinCheck) Reply {
 		return s.Question(TopicScope)
 	}
 	// Remove a closing courtesy only for whole-turn productions.
-	core := contrastWindow(thanks20.ReplaceAllString(text, ""), prior, now)
+	core := thanks20.ReplaceAllString(text, "")
+	if slot := resolveEdit28(core, prior, deadline, now); slot != "" {
+		return s.offerWindow("", prior.Fields["date"], slot, now)
+	}
+	core = contrastWindow(core, prior, now)
 	text = bindShift20(correction20(core), prior, now)
 	if text == "" {
 		return s.Question(TopicSlot)
