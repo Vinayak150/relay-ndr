@@ -163,7 +163,7 @@ main header p{color:#d4e6eb}
 <div class="sampleFooter">Sample only · No messages sent</div></div>
 <a id="inspect" href="/review#SKY-1042">Inspect this case →</a>
 </aside>
-<main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery sandbox</p></div></header><form id="start"><div class="sandbox">TEST SHIPMENT</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
+<main><header><svg class="logo" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e74a16"/><path d="M7 24l8-12 6 9 8-12M20 9h9v9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="3" fill="white"/></svg><div><h1>Relay Delivery Care</h1><p>Delivery sandbox</p></div></header><form id="start"><div class="sandbox">TEST SHIPMENT</div><h2>Start a delivery chat</h2><p>Use a tracking number and key from the same sandbox. Confirmed changes update the test shipment.</p><label for="awb">Tracking number (AWB)</label><input id="awb" required autocomplete="off"><label for="key">Sandbox API key (reviewer)</label><input id="key" type="password" autocomplete="off" required><button class="primary">Start conversation</button></form><section id="thread" tabindex="0" role="log" aria-label="Delivery messages" aria-live="polite"></section><p id="status" role="status" tabindex="-1"></p><form id="send" hidden><textarea rows="1" id="message" placeholder="Type your message…" aria-label="Message" aria-description="Press Enter to send or Shift and Enter for a new line." autocomplete="off" required maxlength="4000"></textarea><button class="primary">Send</button></form><footer><a href="/review">← Try without a key</a><a href="/">Operator desk</a></footer></main>
 <script>
 "use strict";const $=id=>document.getElementById(id);let handle="",busy=false,cursor=0,suppressed=false;
 // Illustrative exchanges are separate from the live thread and never call the API.
@@ -195,71 +195,104 @@ window.addEventListener('hashchange',showLinkedExample);
 function add(t,me=false){if(!t)return;const p=document.createElement("p");p.textContent=t;p.dataset.who=me?"You":"Relay";p.dir="auto";if(/[\u0900-\u097f]/.test(t))p.lang="hi";if(/[\u0b80-\u0bff]/.test(t))p.lang="ta";if(me)p.className="me";$("thread").append(p);$("thread").scrollTop=$("thread").scrollHeight}
 // The sync cursor can include an unseen proposal. Only adopt a reply version
 // supplied by the server, and only after reading the complete response.
-let seen=null,retry=null;
+let seen=null,retry=null,poll=null,syncFailures=0,checkingStop=false;
+const input=$("message"),sendButton=$("send").querySelector("button");
 async function api(path,data,headers={}){
  const r=await fetch("/api/eval/conversations"+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(75000)});
  if(!r.ok)throw Object.assign(Error("Request failed"),{status:r.status});
  const d=await r.json(),version=r.headers.get("X-Relay-Version");
- if(version!==null)seen=version;
- return d;
+ if(!Array.isArray(d.messages)||d.messages.some(m=>typeof m?.text!=="string"))throw Error();
+ if(version!==null&&(!/^\d+$/.test(version)||!Number.isSafeInteger(Number(version))))throw Error();
+ return {d,version};
 }
-function messages(d){for(const m of d.messages||[])add(m.text)}
-function lock(x){busy=x;for(const b of document.querySelectorAll("main button"))b.disabled=x}
-let syncFailures=0, uncertain=false;
+function messages(d){for(const m of d.messages)add(m.text)}
+function updateButton(){
+ sendButton.disabled=busy||checkingStop||suppressed;
+ sendButton.textContent=checkingStop?"Checking…":busy&&handle?"Sending…":retry?.text===input.value.trim()?"Retry":"Send";
+}
+input.addEventListener("input",updateButton);
+function lock(x){
+ busy=x;
+ for(const b of document.querySelectorAll("main button"))b.disabled=x;
+ updateButton();
+}
 function notify(text,warn=false){$("status").textContent=text;$("status").classList.toggle("warn",warn)}
 function reopen(){
- handle="";cursor=0;seen=null;retry=null;syncFailures=0;$("message").value="";
+ handle="";cursor=0;seen=null;retry=null;poll=null;syncFailures=0;checkingStop=false;input.value="";
  $("start").hidden=false;$("send").hidden=true;
  $("thread").replaceChildren();
  notify("Session unavailable. Reopen the same shipment and check its status before repeating any change.",true);
  $("key").focus();
 }
+function stopMessages(){
+ suppressed=true;checkingStop=false;retry=null;poll=null;input.value="";$("send").hidden=true;
+ $("status").dataset.stopped="";
+ notify("Messages stopped. No further replies can be sent.");
+ $("status").focus();
+}
 $("start").onsubmit=async e=>{
- e.preventDefault();if(busy)return;lock(true);
+ e.preventDefault();if(busy||handle||suppressed)return;lock(true);
  notify("Opening shipment… The sandbox may take a minute to wake.");
  try{
-  const d=await api("",{awb:$("awb").value.trim(),tms_api_key:$("key").value.trim()});
-  if(!d.conversation_id)throw Error();
-  $("key").value="";handle=d.conversation_id;uncertain=false;
-  $("start").hidden=true;$("send").hidden=false;messages(d);$("thread").scrollTop=$("thread").scrollHeight;notify("Connected");$("message").focus();
+  const {d,version}=await api("",{awb:$("awb").value.trim(),tms_api_key:$("key").value.trim()});
+  if(typeof d.conversation_id!=="string"||!d.conversation_id)throw Error();
+  $("key").value="";handle=d.conversation_id;seen=version;
+  $("start").hidden=true;$("send").hidden=false;messages(d);notify("Connected");
+  if(d.suppressed)stopMessages();else input.focus();
  }catch(err){
   notify(err.status===409?"This shipment is busy. Check its status and try again shortly.":err.status===404?"No open NDR found for this AWB and key.":"Could not open the shipment. Check the sandbox and credentials.",true)
  }finally{lock(false)}
 };
-$("message").onkeydown=e=>{
- if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!busy){
-  e.preventDefault();$("send").requestSubmit();
+input.onkeydown=e=>{
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
+  e.preventDefault();if(!busy&&!e.repeat)$("send").requestSubmit();
  }
 };
 $("send").onsubmit=async e=>{
- e.preventDefault();if(busy||suppressed||!handle)return;
- const text=$("message").value.trim();if(!text)return;
- lock(true);$("message").value="";add(text,true);notify("Checking shipment…");
+ e.preventDefault();if(busy||checkingStop||suppressed||!handle)return;
+ const draft=input.value,text=draft.trim();if(!text){input.focus();return}
+ // A poll started before this turn cannot update the transcript or session.
+ poll=null;syncFailures=0;
+ if(retry?.text!==text){
+  const headers={"X-Request-ID":crypto.getRandomValues(new Uint32Array(4)).join("-")};
+  if(seen!==null)headers["X-Relay-Version"]=seen;
+  retry={text,headers};
+ }
+ input.focus();lock(true);notify("Checking shipment…");
  try{
-  if(retry?.text!==text){
-   const headers={"X-Request-ID":crypto.getRandomValues(new Uint32Array(4)).join("-")};
-   if(seen!==null)headers["X-Relay-Version"]=seen;
-   retry={text,headers};
-  }
-  messages(await api("/"+encodeURIComponent(handle)+"/messages",{text},retry.headers));retry=null;uncertain=false;notify("");
+  const {d,version}=await api("/"+encodeURIComponent(handle)+"/messages",{text},retry.headers);
+  if(version!==null&&Number(version)<Math.max(cursor,Number(seen)))throw Error();
+  if(version!==null)seen=version;
+  add(text,true);messages(d);retry=null;
+  if(input.value===draft)input.value="";
+  notify("");
+  if(d.suppressed)stopMessages();
+  else if(/^stop$/i.test(text)){checkingStop=true;notify("Checking contact status…")}
  }catch(err){
-  uncertain=true;
   if(err.status===404||err.status===409)reopen();
-  else notify("Response unavailable. Check the shipment before repeating a request. Nothing was resent.",true);
+  else notify("Delivery unconfirmed. Check the shipment before retrying. Nothing was resent.",true);
  }finally{lock(false)}
+ if(checkingStop)await sync();
 };
 async function sync(){
- if(busy||!handle||suppressed)return;lock(true);
+ if(busy||poll||!handle||suppressed)return;
+ const current=poll={};
  try{
-  const d=await api("/"+encodeURIComponent(handle)+"/sync",{after:cursor});
-  cursor=d.version;messages(d);
-  if(d.suppressed){suppressed=true;$("message").value="";$("send").hidden=true;$("status").dataset.stopped="";notify("Messages stopped. No further replies can be sent.")}
-  else if(!uncertain)notify(d.human?"Support is reviewing your delivery.":"Connected");
+  const {d,version}=await api("/"+encodeURIComponent(handle)+"/sync",{after:cursor});
+  if(poll!==current)return;
+  if(!Number.isSafeInteger(d.version)||d.version<cursor||d.version<Number(seen)||
+     (version!==null&&Number(version)!==d.version))return;
   syncFailures=0;
+  if(d.suppressed){stopMessages();return}
+  if(checkingStop){checkingStop=false;updateButton()}
+  if(version!==null)seen=version;
+  if(d.version>cursor){cursor=d.version;messages(d)}
+  if(!retry)notify(d.human?"Support is reviewing your delivery.":"Connected");
  }catch(err){
+  if(poll!==current)return;
   if(err.status===404||err.status===409&&++syncFailures>=3)reopen();
-  else if(!uncertain)notify("Sync interrupted. Checking again shortly.",true);
- }finally{lock(false)}
+  else if(!retry)notify("Sync interrupted. Checking again shortly.",true);
+ }finally{if(poll===current)poll=null}
 }
 // Reconnect by reading the timeline. Never replay a customer POST.
 window.addEventListener('online',sync);

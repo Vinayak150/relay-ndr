@@ -715,9 +715,30 @@ function createPracticeDesk() {
   return new Response(null,{status:204});
  };
 }
-const api = reviewing ? createPracticeDesk() : (url, options = {}) => fetch(url, {
-  ...options, signal:AbortSignal.timeout(60000), cache:'no-store', headers:{Authorization:'Bearer ' + token, ...options.headers}
-});
+// A rejected credential on any desk endpoint expires the entire view.
+// Invalidate outstanding reads before clearing the selected case.
+function expireDesk(){
+  session++; request++;
+  token=''; rows=[]; selected=revision=undefined;
+  stale=writing=loading=queueReady=false;
+  search.value=''; filter.value='all'; pageIndex=0;
+  byId('token').value='';
+  for(const id of ['events','snapshot','outcomes','notice','previewCopy'])byId(id).replaceChildren();
+  document.body.classList.remove('connected','caseOpen');
+  byId('access').open=true;
+  byId('welcome').hidden=false;
+  renderQueue(); renderCase();
+  status('connection','Operator access expired or invalid. Sign in again.',true);
+  byId('token').focus();
+}
+const api = reviewing ? createPracticeDesk() : async (url, options = {}) => {
+  const epoch=session;
+  const response=await fetch(url, {
+    ...options, signal:AbortSignal.timeout(60000), cache:'no-store', headers:{Authorization:'Bearer ' + token, ...options.headers}
+  });
+  if(epoch===session && (response.status===401 || response.status===403)) expireDesk();
+  return response;
+};
 function status(id, message, warning = false) {
   byId(id).textContent = message;
   byId(id).classList.toggle('warning', warning);
@@ -1006,7 +1027,6 @@ async function poll() {
   const current = polling = session;
   try {
     const response = await api(path);
-    if (response.status===401 && current===session) { token=''; document.body.classList.remove('connected');byId('access').open=true; byId('welcome').hidden=false; rows=[]; byId('snapshot').textContent='';byId('outcomes').textContent=''; queueReady=false; selected=revision=undefined; request++; byId('events').replaceChildren(); renderQueue(); renderCase(); status('connection','Invalid operator token.',true); return; }
     if (!response.ok) throw Error(response.status);
     const data = await response.json();
     if (current !== session) return;
@@ -1017,6 +1037,7 @@ async function poll() {
       if(!res.ok)throw Error('metrics');
       if(current===session){
         const m=await res.json();
+        if(current!==session)return;
         const ratio=m.recovery_proxy===null?'—':(m.recovery_proxy*100).toFixed(1)+'%';
         const seconds=m.median_resolution_seconds;
         const med=seconds==null?'—':seconds<60?(seconds>0 && seconds<1?'<1 s':Math.round(seconds)+' s'):Math.round(seconds/60)+' min';
@@ -1206,7 +1227,7 @@ async function submit(action) {
 byId('auth').onsubmit = event => {
   event.preventDefault();
   const input = byId('token');
-  if (!input.value.trim()) return;
+  if (!input.value.trim()) {input.value='';input.focus();input.reportValidity();return;}
   token = input.value.trim();
   byId('snapshot').textContent='';byId('outcomes').textContent='';pageIndex=0;
   input.value = '';

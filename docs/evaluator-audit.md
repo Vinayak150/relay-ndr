@@ -49,3 +49,24 @@ separately. The latter fails at 67/80 including two off-label writes at
 zero-based indices 48 and 50. Both inputs explicitly request a delivery
 change, but the frozen labels say hold. Keep the failures visible until
 independently adjudicated. No labels or semantic logic changed in M47.
+
+## M48 browser beta · 25 December 2026
+
+The version comparison above records the earlier M46 audit. Check the
+currently deployed revision separately from these local results.
+
+The M48 candidate passed nine browser suites. Reproduce with Python
+Playwright, Chrome and a local server using synthetic data. Run each
+scripts/check-*.py with the base URL as its first argument. The chat and
+operator expiry scripts simulate transport errors. They cover retries,
+stale reads, input composition, STOP, authorization expiry at four
+endpoints and successful sign-in after expiry. Manual retry reuses the
+original request ID. A lost acknowledgement can still require operator
+verification of the final outcome.
+
+Two additional browser runs used the official synthetic TMS. One mobile
+customer corrected morning to evening and confirmed exactly one carrier
+action. A Tamil customer opted out and the composer disappeared. An axe-core
+4.10.3 scan across 33 page, dialog and viewport combinations reported no
+automated violations or horizontal page overflow. These checks do not
+establish full accessibility compliance or independent language accuracy.
